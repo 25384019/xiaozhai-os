@@ -1,0 +1,27 @@
+id:1
+event:task.queued
+data:{"goal":"契约审查测试任务（只读检索）","agentRunId":"agr_bf72a8cde70c4511b340a919e207aa76","sourceType":"CHAT_AGENT"}
+
+id:2
+event:plan.updated
+data:{"model":"mock-xiaozhai-v1","steps":[{"args":{"limit":5,"query":"【XiaoZhaiOS Mock 回复】已收到您的问题：「用户目标：契约审查测试任务（只读检索）\n这是查询类目标，请只做只读检索。」。\n当前模型：`mock-xiaozhai-v1`。\n这是确定性流式分段输出，可用于验证前端 fetch SSE 渲染与断线重放。"},"stepNo":1,"summary":"检索知识库并汇总结果","toolKey":"kb.search","toolVersion":"1.0.0"}],"agentRunId":"agr_bf72a8cde70c4511b340a919e207aa76","planVersion":1}
+
+id:3
+event:task.clarification_required
+data:{"hint":"请通过 POST /api/v1/tasks/runs/{taskRunId}/clarification 补充授权后继续","reason":"缺少授权范围（grantIds 为空）","stepId":"stp_20e6affec6e34d06bb0b6d160526487f","toolKey":"kb.search","grantIds":[],"reasonCode":"GRANT_REQUIRED_OR_REVOKED","requiredActionScope":"READ","requiredResourceDomain":"KB"}
+
+id:4
+event:task.paused
+data:{"reason":"USER_PAUSE"}
+
+id:5
+event:task.resumed
+data:{"note":"恢复后每个步骤执行前都会重新校验授权","reason":"USER_RESUME"}
+
+id:6
+event:task.cancelled
+data:{"reason":"USER_CANCEL"}
+
+event:task.stream.end
+data:{"latestSeq":6,"taskRunId":"tsk_2467c30104324515af5f6340b4e926f1","status":"CANCELLED"}
+

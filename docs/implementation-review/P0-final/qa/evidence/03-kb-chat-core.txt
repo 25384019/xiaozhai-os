@@ -1,0 +1,50 @@
+﻿TOKENS alice=46 bob=46  time=2026-12-07T18:23:18.1894969+08:00
+
+########## AC-CORE-002 最近使用排序与去重 ##########
+C2.1 连续打开 kb->music->kb 后 recent=kb,music,files
+C2.2 首项=kb kb 出现次数=1
+C2.VERDICT=PASS
+
+########## AC-CHAT-001 两会话交替提问、历史隔离 ##########
+C1.1 A会话消息数=4 B会话消息数=2
+C1.2 A 含香蕉=False  B 含苹果/橙子=False
+C1.VERDICT=PASS
+
+########## AC-CHAT-003 引用定位当时版本；越权不展示原文 ##########
+C3.1 检索 hits=2 doc=doc_c38080101a6f4dc9a92380e41b398458 rev=rev_0d38be58a19d470e9e61a50576783877 char=0-28
+C3.2 原版本 resolve -> [200] {"docId":"doc_c38080101a6f4dc9a92380e41b398458","docTitle":"CHAT003 引用","revisionId":"rev_0d38be58a19d470e9e61a50576783877","headingPath":"引用","charStart":0,"charEnd":28,"excerpt":"# 引用\n\n引文定位3301 这段文字用于引用定位验证。"}
+C3.3 改写新版本 -> [200] {"docId":"doc_c38080101a6f4dc9a92380e41b398458","kbId":"kbb_alice_default","folderId":null,"title":"CHAT003 引用 新版本","currentRevisionId":"rev_0f7a78f2fc43411d9629502734435b36","version":2,"status":"ACTIVE","sourceFileId":null,"contentMarkdown":"# 引用新版本\n\n内容已改写为第二版。"}
+C3.4 旧 revision resolve（应仍定位当时版本） -> [200] {"docId":"doc_c38080101a6f4dc9a92380e41b398458","docTitle":"CHAT003 引用 新版本","revisionId":"rev_0d38be58a19d470e9e61a50576783877","headingPath":"引用","charStart":0,"charEnd":28,"excerpt":"# 引用\n\n引文定位3301 这段文字用于引用定位验证。"}
+C3.5 bob resolve alice 引用 -> [404] {"code":"RESOURCE_NOT_FOUND_OR_UNAUTHORIZED","message":"资源不存在或无权访问","traceId":"trc_9099d23b7ad64c659dadc793","retryable":false}
+C3.VERDICT=PASS
+
+########## AC-KB-001 移动目录后旧引用定位、层级无环 ##########
+K1.1 移动文档 -> [200] {"docId":"doc_30a3bb37af5a40a883614528cfa9802b","kbId":"kbb_alice_default","folderId":"kbf_36445ba47a384603bd73b1a37d467889","title":"KB001 移动","currentRevisionId":"rev_2752d49498184a289ec9ff40316af42c","version":2,"status":"ACTIVE","sourceFileId":null,"contentMarkdown":"# 移动\n\n移动引用9866 移动后引用定位词。"}
+K1.2 移动后旧引用 resolve -> [200] {"docId":"doc_30a3bb37af5a40a883614528cfa9802b","docTitle":"KB001 移动","revisionId":"rev_2752d49498184a289ec9ff40316af42c","headingPath":"移动","charStart":0,"charEnd":24,"excerpt":"# 移动\n\n移动引用9866 移动后引用定位词。"}
+K1.3 移动后再检索 hits=4 folderId=
+K1.4 三层成环提交 -> [404] {"code":"NOT_FOUND","message":"资源不存在或无权访问","traceId":"trc_3f0364cabd314d389fcd5adf","retryable":false}
+K1.VERDICT=PARTIAL
+
+########## AC-KB-002 两标签页版本冲突 ##########
+K2.1 提交 v2 -> [200] {"docId":"doc_a2285e6a8f164dbb8b420afa251ac46d","kbId":"kbb_alice_default","folderId":null,"title":"KB002 版本冲突","currentRevisionId":"rev_94c53c972d44472a8c5f926d623e1410","version":2,"status":"ACTIVE","sourceFileId":null,"contentMarkdown":"# v2 第一次保存"}
+K2.2 用旧版本再提交 -> [409] {"code":"VERSION_CONFLICT","message":"版本冲突，请刷新最新内容后重试","traceId":"trc_405421027c1f406bbd873af4","retryable":false}
+K2.3 库内当前正文=# v2 第一次保存 version=2
+K2.VERDICT=PASS
+
+########## AC-KB-003 导出后重新导入保留标题与段落 ##########
+K3.1 export title=KB003 导出导入 mdLen=40
+K3.2 上传导出文件 fileId=fil_1297ea41838e4040ae814409916a095e
+K3.3 PREVIEW -> [200] {"previewMarkdown":"# 一级标题\n\n第一段：导出导入验证。\n\n## 二级标题\n\n第二段：段落应保留。","title":"qa-reimport","sourceHash":"e7df7e8db3b32e6497317d32a33b56987f2fa5ea81946a11f97213f9fb4017b6","document":null}
+K3.4 COMMIT -> [200] {"previewMarkdown":"# 一级标题\n\n第一段：导出导入验证。\n\n## 二级标题\n\n第二段：段落应保留。","title":"KB003 导出导入","sourceHash":"e7df7e8db3b32e6497317d32a33b56987f2fa5ea81946a11f97213f9fb4017b6","document":{"docId":"doc_cbfc22b52be343128fad04696ce45d39","kbId":"kbb_alice_default","folderId":null,"title":"KB003 导出导入","currentRevisionId":"rev_79e1ae60519e4cee93a5e97fd51cd912","version":1,"status":"ACTIVE","sourceFileId":"fil_1297ea41838e4040ae814409916a095e","contentMarkdown":"# 一级标题\n\n第一段：导出导入验证。\n\n## 二级标题\n\n第二段：段落应保留。"}}
+K3.VERDICT=PARTIAL
+
+########## AC-KB-005 删除后立即检索与模型上下文均无 ##########
+K5.1 删除前 hits=1
+K5.2 DELETE -> 204; 删除后 hits=0
+K5.3 删文后新消息 citations=0
+K5.VERDICT=PASS
+
+########## AC-AGENT-009 跨用户引用拒绝 + 产物可打开 ##########
+A9.1 任务=tsk_9f84de3683ef4a08931d8917ad6f798f artifact docId=doc_8144a8b870b444d5869df6814b43580b verified=True
+A9.2 alice 打开产物 -> 200；bob 打开产物 -> 404；bob 读任务 -> 404
+A9.VERDICT=PASS

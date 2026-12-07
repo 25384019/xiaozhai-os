@@ -1,0 +1,22 @@
+﻿{
+    "taskRunId":  "tsk_4e96ebdf02cf483381a6c401e53e86ec",
+    "status":  "FAILED",
+    "subStatus":  null,
+    "artifacts":  [
+
+                  ],
+    "createdAt":  "2026-12-07T10:47:05.841Z",
+    "planVersion":  1,
+    "steps":  [
+                  {
+                      "stepId":  "stp_37618b0fb3274d41b15e175d911f912e",
+                      "stepNo":  1,
+                      "status":  "SKIPPED",
+                      "toolKey":  "kb.create_note",
+                      "summary":  "写入：Mock Agent 自动生成笔记"
+                  }
+              ],
+    "latestSeq":  6,
+    "notificationPending":  true,
+    "errorCode":  "BUDGET_TIMEOUT"
+}

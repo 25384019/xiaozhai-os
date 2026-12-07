@@ -1,0 +1,36 @@
+id:1
+event:text.delta
+data:{"seq":1,"text":"【XiaoZhaiOS Mock 回复】","type":"delta","delta":"【XiaoZhaiOS Mock 回复】","index":0,"messageId":"msg_f36c75f7a0c54cfcbaae0ddaf6087e42"}
+
+id:2
+event:text.delta
+data:{"seq":2,"text":"已收到您的问题：","type":"delta","delta":"已收到您的问题：","index":1,"messageId":"msg_f36c75f7a0c54cfcbaae0ddaf6087e42"}
+
+id:3
+event:text.delta
+data:{"seq":3,"text":"「你好，测试契约」。\n","type":"delta","delta":"「你好，测试契约」。\n","index":2,"messageId":"msg_f36c75f7a0c54cfcbaae0ddaf6087e42"}
+
+id:4
+event:text.delta
+data:{"seq":4,"text":"当前模型：`","type":"delta","delta":"当前模型：`","index":3,"messageId":"msg_f36c75f7a0c54cfcbaae0ddaf6087e42"}
+
+id:5
+event:text.delta
+data:{"seq":5,"text":"mock-x","type":"delta","delta":"mock-x","index":4,"messageId":"msg_f36c75f7a0c54cfcbaae0ddaf6087e42"}
+
+id:6
+event:text.delta
+data:{"seq":6,"text":"`。\n","type":"delta","delta":"`。\n","index":5,"messageId":"msg_f36c75f7a0c54cfcbaae0ddaf6087e42"}
+
+id:7
+event:text.delta
+data:{"seq":7,"text":"这是确定性流式分段输出，可用于验证前端 fetch SSE 渲染与断线重放。","type":"delta","delta":"这是确定性流式分段输出，可用于验证前端 fetch SSE 渲染与断线重放。","index":6,"messageId":"msg_f36c75f7a0c54cfcbaae0ddaf6087e42"}
+
+id:8
+event:usage
+data:{"seq":8,"type":"usage","estimated":true,"messageId":"msg_f36c75f7a0c54cfcbaae0ddaf6087e42","promptTokens":3,"latencyTotalMs":550,"completionTokens":46,"latencyFirstTokenMs":1}
+
+id:9
+event:stream.completed
+data:{"seq":9,"type":"done","usage":{"estimated":true,"promptTokens":3,"completionTokens":46},"messageId":"msg_f36c75f7a0c54cfcbaae0ddaf6087e42","finishReason":"stop"}
+

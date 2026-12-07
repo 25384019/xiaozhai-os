@@ -1,0 +1,1 @@
+{"taskRunId":"tsk_97acb91989b043e69a4fc5cbac9471ff","status":"FAILED","subStatus":null,"artifacts":[],"createdAt":"2026-12-07T09:00:01.061Z","planVersion":1,"steps":[{"stepId":"stp_b303d61040654e09a599b35bf74456f8","stepNo":1,"status":"FAILED","toolKey":"kb.create_note","summary":"写入：Mock Agent 自动生成笔记"}],"latestSeq":6,"notificationPending":true,"errorCode":"APPROVAL_REJECTED"}

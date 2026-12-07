@@ -1,0 +1,18 @@
+﻿TOKENS 46/46 time=2026-12-07T18:26:56.6812846+08:00
+
+########## AC-PROV-003 生成中切换模型（providerId/model 正确字段） ##########
+P3.1 A=prv_ffb07ce9aba94f57b47cdbd222467c8e/qa7-model-A-66729 B=prv_5108ce018cac4da2a10db08d7334d027/qa7-model-B-66729 初始status=AVAILABLE/AVAILABLE
+P3.2 PATCH 会话->A -> [200] {"sessionId":"chs_97ff5108893d4f6fb2c5842a806345bf","title":"PROV3 正确字段","mode":"QA","activeProviderId":"prv_ffb07ce9aba94f57b47cdbd222467c8e","activeModel":"qa7-model-A-66729","boundKbIds":[],"createdAt":"2026-12-07T10:26:56.746","updatedAt":"2026-12-07T10:26:56.7599853"}
+P3.3 PATCH 会话->B -> [200] {"sessionId":"chs_97ff5108893d4f6fb2c5842a806345bf","title":"PROV3 正确字段","mode":"QA","activeProviderId":"prv_5108ce018cac4da2a10db08d7334d027","activeModel":"qa7-model-B-66729","boundKbIds":[],"createdAt":"2026-12-07T10:26:56.746","updatedAt":"2026-12-07T10:26:59.8280424"}
+P3.4 msg1 初始 snapshot={"mock":true,"mode":"QA","model":"qa7-model-A-66729","providerId":"prv_ffb07ce9aba94f57b47cdbd222467c8e","providerName":"QA7A-66729"}
+P3.5 msg2 snapshot={"mock":true,"mode":"QA","model":"qa7-model-B-66729","providerId":"prv_5108ce018cac4da2a10db08d7334d027","providerName":"QA7B-66729"}
+P3.6 重读 msg1={"mock":true,"mode":"QA","model":"qa7-model-A-66729","providerId":"prv_ffb07ce9aba94f57b47cdbd222467c8e","providerName":"QA7A-66729"}
+P3.7 msg1 未被改写=True 两消息模型不同=True
+P3.VERDICT=PASS
+
+########## AC-PROV-001b 删除凭据后新请求不能使用 ##########
+P1b.1 建供应商=prv_0c1117d63f3049f9a1f84826852b7b75 maskedKey=sk-***7766 含明文=False
+P1b.2 删除=204 删除后status=DISABLED
+P1b.3 PATCH 指定已删除凭据 -> [200] {"sessionId":"chs_bf9e306250e04dac93b31facb06314bc","title":"PROV1b 删除后","mode":"QA","activeProviderId":"prv_0c1117d63f3049f9a1f84826852b7b75","activeModel":"gpt-4o-mini","boundKbIds":[],"createdAt":"2026-12-07T10:27:02.985","updatedAt":"2026-12-07T10:27:02.9983689"}
+P1b.4 发消息 -> [409] {"code":"CONFLICT","message":"该模型供应商已停用，请先在供应商页启用","traceId":"trc_0c01a41b9a934bf79d612611","retryable":false}
+P1b.VERDICT=PASS

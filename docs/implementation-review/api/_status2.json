@@ -1,0 +1,541 @@
+[
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/register",
+  "status": "CREATED",
+  "file": "auth/controller/AuthController.java",
+  "line": 31
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/login",
+  "status": null,
+  "file": "auth/controller/AuthController.java",
+  "line": 37
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/logout",
+  "status": null,
+  "file": "auth/controller/AuthController.java",
+  "line": 42
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/auth/me",
+  "status": null,
+  "file": "auth/controller/AuthController.java",
+  "line": 48
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/auth/grants",
+  "status": null,
+  "file": "auth/controller/AuthController.java",
+  "line": 53
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/grants",
+  "status": "CREATED",
+  "file": "auth/controller/AuthController.java",
+  "line": 61
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/grants/{grantId}/revoke",
+  "status": null,
+  "file": "auth/controller/AuthController.java",
+  "line": 67
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/auth/approvals",
+  "status": null,
+  "file": "auth/controller/AuthController.java",
+  "line": 72
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/approvals/{approvalId}/decision",
+  "status": null,
+  "file": "auth/controller/AuthController.java",
+  "line": 80
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/chat/sessions",
+  "status": null,
+  "file": "chat/web/ChatController.java",
+  "line": 55
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/chat/sessions",
+  "status": "CREATED",
+  "file": "chat/web/ChatController.java",
+  "line": 62
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/chat/sessions/{sessionId}",
+  "status": null,
+  "file": "chat/web/ChatController.java",
+  "line": 69
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/chat/sessions/{sessionId}/messages",
+  "status": null,
+  "file": "chat/web/ChatController.java",
+  "line": 76
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/chat/sessions/{sessionId}/messages",
+  "status": "ACCEPTED",
+  "file": "chat/web/ChatController.java",
+  "line": 85
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/chat/messages/{messageId}",
+  "status": null,
+  "file": "chat/web/ChatController.java",
+  "line": 93
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/chat/streams/{messageId}",
+  "status": null,
+  "file": "chat/web/ChatController.java",
+  "line": 103
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/chat/messages/{messageId}/cancel",
+  "status": null,
+  "file": "chat/web/ChatController.java",
+  "line": 116
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/music/tracks",
+  "status": null,
+  "file": "core/controller/MusicController.java",
+  "line": 45
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/music/tracks",
+  "status": "CREATED",
+  "file": "core/controller/MusicController.java",
+  "line": 54
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/music/tracks/{trackId}",
+  "status": null,
+  "file": "core/controller/MusicController.java",
+  "line": 60
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/music/queue",
+  "status": null,
+  "file": "core/controller/MusicController.java",
+  "line": 66
+ },
+ {
+  "method": "PUT",
+  "path": "/api/v1/music/queue",
+  "status": null,
+  "file": "core/controller/MusicController.java",
+  "line": 71
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/music/tracks/{trackId}/stream",
+  "status": null,
+  "file": "core/controller/MusicController.java",
+  "line": 76
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/tools/timers",
+  "status": "CREATED",
+  "file": "core/controller/TimerController.java",
+  "line": 29
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/tools/timers/{timerId}",
+  "status": null,
+  "file": "core/controller/TimerController.java",
+  "line": 35
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/tools/timers/{timerId}",
+  "status": null,
+  "file": "core/controller/TimerController.java",
+  "line": 40
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/workspace/apps",
+  "status": null,
+  "file": "core/controller/WorkspaceController.java",
+  "line": 33
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/workspace/apps/{appKey}",
+  "status": null,
+  "file": "core/controller/WorkspaceController.java",
+  "line": 38
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/workspace/recent",
+  "status": null,
+  "file": "core/controller/WorkspaceController.java",
+  "line": 47
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/workspace/recent",
+  "status": null,
+  "file": "core/controller/WorkspaceController.java",
+  "line": 53
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/workspace/notifications",
+  "status": null,
+  "file": "core/controller/WorkspaceController.java",
+  "line": 62
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/workspace/notifications/{id}/read",
+  "status": "NO_CONTENT",
+  "file": "core/controller/WorkspaceController.java",
+  "line": 69
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/extensions/tools",
+  "status": null,
+  "file": "extension/controller/ExtensionToolController.java",
+  "line": 37
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/extensions/tools/{toolKey}",
+  "status": null,
+  "file": "extension/controller/ExtensionToolController.java",
+  "line": 44
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/files",
+  "status": null,
+  "file": "file/controller/FileController.java",
+  "line": 40
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/files/upload",
+  "status": "CREATED",
+  "file": "file/controller/FileController.java",
+  "line": 52
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/files/{fileId}",
+  "status": "NO_CONTENT",
+  "file": "file/controller/FileController.java",
+  "line": 61
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/files/{fileId}/content",
+  "status": null,
+  "file": "file/controller/FileController.java",
+  "line": 67
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/bases",
+  "status": null,
+  "file": "kb/controller/KbController.java",
+  "line": 35
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/kb/bases",
+  "status": "CREATED",
+  "file": "kb/controller/KbController.java",
+  "line": 41
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/bases/{kbId}/folders",
+  "status": null,
+  "file": "kb/controller/KbController.java",
+  "line": 49
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/kb/bases/{kbId}/folders",
+  "status": "CREATED",
+  "file": "kb/controller/KbController.java",
+  "line": 57
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/kb/bases/{kbId}/folders/{folderId}",
+  "status": null,
+  "file": "kb/controller/KbController.java",
+  "line": 64
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/documents",
+  "status": null,
+  "file": "kb/controller/KbController.java",
+  "line": 73
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/kb/documents",
+  "status": "CREATED",
+  "file": "kb/controller/KbController.java",
+  "line": 81
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/documents/{docId}",
+  "status": null,
+  "file": "kb/controller/KbController.java",
+  "line": 92
+ },
+ {
+  "method": "PUT",
+  "path": "/api/v1/kb/documents/{docId}",
+  "status": null,
+  "file": "kb/controller/KbController.java",
+  "line": 97
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/kb/documents/{docId}",
+  "status": "NO_CONTENT",
+  "file": "kb/controller/KbController.java",
+  "line": 108
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/kb/documents/{docId}/location",
+  "status": null,
+  "file": "kb/controller/KbController.java",
+  "line": 114
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/kb/documents/import",
+  "status": null,
+  "file": "kb/controller/KbController.java",
+  "line": 127
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/documents/{docId}/export",
+  "status": null,
+  "file": "kb/controller/KbController.java",
+  "line": 132
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/kb/search",
+  "status": null,
+  "file": "kb/controller/KbController.java",
+  "line": 139
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/citations/resolve",
+  "status": null,
+  "file": "kb/controller/KbController.java",
+  "line": 149
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/memories",
+  "status": null,
+  "file": "memory/web/MemoryController.java",
+  "line": 39
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/memories",
+  "status": "CREATED",
+  "file": "memory/web/MemoryController.java",
+  "line": 48
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/memories/{memoryId}",
+  "status": null,
+  "file": "memory/web/MemoryController.java",
+  "line": 55
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/memories/{memoryId}",
+  "status": "NO_CONTENT",
+  "file": "memory/web/MemoryController.java",
+  "line": 63
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/providers",
+  "status": null,
+  "file": "provider/web/ProviderController.java",
+  "line": 41
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/providers",
+  "status": "CREATED",
+  "file": "provider/web/ProviderController.java",
+  "line": 48
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/providers/{providerId}",
+  "status": null,
+  "file": "provider/web/ProviderController.java",
+  "line": 56
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/providers/{providerId}",
+  "status": "NO_CONTENT",
+  "file": "provider/web/ProviderController.java",
+  "line": 64
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/providers/{providerId}/probe",
+  "status": null,
+  "file": "provider/web/ProviderController.java",
+  "line": 72
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/sys/health",
+  "status": null,
+  "file": "sys/controller/SysController.java",
+  "line": 47
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/sys/audit-events",
+  "status": null,
+  "file": "sys/controller/SysController.java",
+  "line": 57
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/tasks/runs",
+  "status": null,
+  "file": "task/controller/TaskRunController.java",
+  "line": 49
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/tasks/runs",
+  "status": "CREATED",
+  "file": "task/controller/TaskRunController.java",
+  "line": 58
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/tasks/runs/{taskRunId}",
+  "status": null,
+  "file": "task/controller/TaskRunController.java",
+  "line": 65
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/tasks/runs/{taskRunId}/pause",
+  "status": null,
+  "file": "task/controller/TaskRunController.java",
+  "line": 71
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/tasks/runs/{taskRunId}/resume",
+  "status": null,
+  "file": "task/controller/TaskRunController.java",
+  "line": 76
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/tasks/runs/{taskRunId}/cancel",
+  "status": null,
+  "file": "task/controller/TaskRunController.java",
+  "line": 81
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/tasks/runs/{taskRunId}/reconcile",
+  "status": null,
+  "file": "task/controller/TaskRunController.java",
+  "line": 86
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/tasks/runs/{taskRunId}/clarification",
+  "status": null,
+  "file": "task/controller/TaskRunController.java",
+  "line": 92
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/tasks/runs/{taskRunId}/provider",
+  "status": null,
+  "file": "task/controller/TaskRunController.java",
+  "line": 98
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/tasks/runs/{taskRunId}/events",
+  "status": null,
+  "file": "task/controller/TaskRunController.java",
+  "line": 110
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/tasks/todos",
+  "status": null,
+  "file": "task/controller/TaskTodoController.java",
+  "line": 35
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/tasks/todos",
+  "status": "CREATED",
+  "file": "task/controller/TaskTodoController.java",
+  "line": 42
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/tasks/todos/{todoId}",
+  "status": null,
+  "file": "task/controller/TaskTodoController.java",
+  "line": 48
+ }
+]

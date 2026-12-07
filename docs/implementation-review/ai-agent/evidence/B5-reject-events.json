@@ -1,0 +1,51 @@
+{
+  "url": "http://127.0.0.1:8080/api/v1/tasks/runs/tsk_97acb91989b043e69a4fc5cbac9471ff/events",
+  "rawLines": 27,
+  "frameCount": 7,
+  "events": [
+    "task.queued",
+    "plan.updated",
+    "approval.required",
+    "step.failed",
+    "approval.rejected",
+    "task.completed",
+    "task.stream.end"
+  ],
+  "frames": [
+    {
+      "id": "1",
+      "event": "task.queued",
+      "data": "{\"goal\":\"请帮我写一篇笔记，记录拒绝审批的验证结果\",\"agentRunId\":\"agr_00da805116e4446b9b251649622f41e7\",\"sourceType\":\"CHAT_AGENT\"}"
+    },
+    {
+      "id": "2",
+      "event": "plan.updated",
+      "data": "{\"model\":\"mock-xiaozhai-v1\",\"steps\":[{\"args\":{\"kbId\":\"kbb_alice_default\",\"title\":\"Mock Agent 自动生成笔记\",\"contentMarkdown\":\"# 自动笔记\\n\\n根据您的请求生成：\\n\\n> 用户目标：请帮我写一篇笔记，记录拒绝审批的验证结果\\n请调用 kb.create_note 工具创建笔记并写入知识库，标题与正文由你根据目标拟定。\"},\"stepNo\":1,\"summary\":\"写入：Mock Agent 自动生成笔记\",\"toolKey\":\"kb.create_note\",\"toolVersion\":\"1.0.0\"}],\"agentRunId\":\"agr_00da805116e4446b9b251649622f41e7\",\"planVersion\":1}"
+    },
+    {
+      "id": "3",
+      "event": "approval.required",
+      "data": "{\"stepId\":\"stp_b303d61040654e09a599b35bf74456f8\",\"targetId\":\"kbb_alice_default\",\"expiresAt\":\"2026-12-07T09:15:03.071748900\",\"riskLevel\":\"MEDIUM\",\"taskRunId\":\"tsk_97acb91989b043e69a4fc5cbac9471ff\",\"actionType\":\"kb.create_note\",\"approvalId\":\"apr_41a9e521cb944dff8250342a464f8862\",\"impactSummary\":\"Agent 将在您的私有资源上执行高风险写操作：kb.create_note（风险等级 MEDIUM），标题「Mock Agent 自动生成笔记」，目标 kbb_alice_default，任务 tsk_97acb91989b043e69a4fc5cbac9471ff。批准后该操作会被执行一次并记录审计；拒绝则不会产生任何写入。\",\"targetVersion\":null,\"canonicalParamsHash\":\"b0879f037c2244d694c6542d159d6d7b028e7fac89d396d655e06391f33ad002\"}"
+    },
+    {
+      "id": "4",
+      "event": "step.failed",
+      "data": "{\"reason\":\"审批被拒绝或失效，未执行写入\",\"status\":\"FAILED\",\"stepId\":\"stp_b303d61040654e09a599b35bf74456f8\",\"stepNo\":1,\"toolKey\":\"kb.create_note\",\"artifact\":{\"errorCode\":\"APPROVAL_REJECTED\",\"errorMessage\":\"审批被拒绝或失效，未执行写入\"},\"errorCode\":\"APPROVAL_REJECTED\"}"
+    },
+    {
+      "id": "5",
+      "event": "approval.rejected",
+      "data": "{\"status\":\"REJECTED\",\"stepId\":\"stp_b303d61040654e09a599b35bf74456f8\",\"targetId\":\"kbb_alice_default\",\"actionType\":\"kb.create_note\",\"approvalId\":\"apr_41a9e521cb944dff8250342a464f8862\",\"canonicalParamsHash\":\"b0879f037c2244d694c6542d159d6d7b028e7fac89d396d655e06391f33ad002\"}"
+    },
+    {
+      "id": "6",
+      "event": "task.completed",
+      "data": "{\"failed\":1,\"status\":\"FAILED\",\"skipped\":0,\"artifacts\":[],\"cancelled\":0,\"errorCode\":\"APPROVAL_REJECTED\",\"succeeded\":0,\"taskRunId\":\"tsk_97acb91989b043e69a4fc5cbac9471ff\",\"agentRunId\":\"agr_00da805116e4446b9b251649622f41e7\",\"planVersion\":1}"
+    },
+    {
+      "id": null,
+      "event": "task.stream.end",
+      "data": "{\"latestSeq\":6,\"taskRunId\":\"tsk_97acb91989b043e69a4fc5cbac9471ff\",\"status\":\"FAILED\"}"
+    }
+  ]
+}

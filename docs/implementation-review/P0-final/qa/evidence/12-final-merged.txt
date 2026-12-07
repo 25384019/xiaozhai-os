@@ -1,0 +1,48 @@
+﻿TOKENS alice=46 bob=46  time=2026-12-07T19:11:04.4202781+08:00  HEAD=618976f
+
+########## AC-EXT-001 停用 kb 应用 -> 零写入；启用 -> 成功写入 ##########
+E1.0 使用 ACTIVE KB-WRITE 授权=grt_45ba71c5383f4824ab44ac2a909a655c
+E1.1 停用 kb 应用 -> [200] {"appKey":"kb","displayName":"知识库","enabled":false,"routePath":"/kb","iconKey":"book"}
+E1.2 apps.kb.enabled=False ; tools.kb.create_note.enabled=True
+E1.3 建任务=tsk_b0c94d1beec8419998d8bbb7f39e31ba
+E1.4 等待态=PARTIAL/ steps=1:SKIPPED:kb.create_note
+E1.5 审批=
+E1.6 终态=PARTIAL/ artifacts=0 errorCode=STEP_SKIPPED_ALL
+E1.7 KB 文档 2 -> 2 (delta=0)
+E1.8 事件事件名=
+E1.9 事件含 APP_DISABLED=False
+E1.10 审计=3 条 决策=task.lifecycle/ERROR,kb.create_note/DENY,task.create/ALLOW
+E1.VERDICT=PASS
+
+E2.* 启用 kb 应用后同一流程（对照，证明不是关死）
+E2.1 apps.kb.enabled=True
+E2.2 任务=tsk_f18070242fd146b6bcc6ceeb7b35ed44 审批=apr_2927e19efb9d45c08e89c550cc1bdc2b/200 终态=SUCCEEDED artifacts=1 文档 2 -> 3 (delta=1)
+E2.VERDICT=PASS
+
+########## AC-AGENT-004 预算：各原因码 + 是否真的阻止派发 ##########
+B1.1 maxModelCalls=1 -> run=tsk_16e7dc5aa0094103b1387dafb76a6558 status=FAILED errorCode=BUDGET_MODEL_CALLS_EXCEEDED steps=1:SKIPPED:kb.search artifacts=0
+B1.2 maxSteps=1 -> run=tsk_afb3da72b7d2443084f26a357df7cda2 status=RUNNING errorCode= steps=1:PENDING:kb.search
+B1.3 timeoutSec=1 -> run=tsk_091c95f0d9d4431487c7d93a78f5834c status=FAILED errorCode=BUDGET_TIMEOUT steps=
+B1.4 maxCost=0.000001 -> run=tsk_6bf271951a9e4df29bc246eb8f55fb07 status=RUNNING errorCode= steps=1:PENDING:kb.search
+B1.5 默认预算 -> run=tsk_df09975377f7486e804a6d75d3de44fa status=RUNNING errorCode= artifacts=0
+B2.0 预算原因码汇总=maxModelCalls=1:FAILED/BUDGET_MODEL_CALLS_EXCEEDED maxSteps=1:RUNNING/ timeoutSec=1:FAILED/BUDGET_TIMEOUT maxCost=0.000001:RUNNING/
+B2.VERDICT=PARTIAL/FAIL
+
+########## AC-TASK-007 通知投递 / 未读 / 去重 / 重送 ##########
+T1.1 GET /tasks/notifications total=20 unreadCount=20 hasMore=False
+T1.2 样例=TASK/WAITING_CLARIFICATION/read=False/src=tsk_df09975377f7486e804a6d75d3de44fa ; TASK/SUCCEEDED/read=False/src=tsk_4c33ac33c83f4a4fab550e62bf2962ef ; TASK/WAITING_CLARIFICATION/read=False/src=tsk_6bf271951a9e4df29bc246eb8f55fb07
+T1.3 不同 sourceId 数=15 / 通知条数=20
+T1.4 同 (sourceId,eventKey) 重复组数=0
+T1.5 read-all -> [200] {"updated":20,"unreadCount":0} ; 之后 unreadCount=0
+T1.VERDICT=PASS（有投递+无重复+全部已读生效）
+
+########## DEF-014 全跳过/零产物终态 ##########
+D14.1 任务=tsk_b9b384c63909449dab2cd064273a3d04 审批= 终态=RUNNING errorCode= artifacts=0
+D14.2 steps=1:PENDING:kb.search 文档 delta=0
+D14.VERDICT=FAIL status=RUNNING
+D14.3 工具已恢复 enabled=true
+
+########## AC-CORE-001 停用应用后 后端状态 ##########
+C1.1 停用 music -> 200 apps.music.enabled=False
+C1.2 /auth/me.enabledApps 含 music=False  共 12 项
+C1.3 music 已恢复 enabled=true

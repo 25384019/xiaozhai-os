@@ -1,0 +1,16 @@
+﻿{
+    "taskRunId":  "tsk_38893ab7bc884b7fa8bbf44d839d6c37",
+    "status":  "FAILED",
+    "subStatus":  null,
+    "artifacts":  [
+
+                  ],
+    "createdAt":  "2026-12-07T10:47:38.913Z",
+    "planVersion":  1,
+    "steps":  [
+
+              ],
+    "latestSeq":  3,
+    "notificationPending":  true,
+    "errorCode":  "LOOP_DETECTED"
+}

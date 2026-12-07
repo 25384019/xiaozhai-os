@@ -1,0 +1,8 @@
+﻿mvn.cmd : Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstra
+p classpath has been appended
+所在位置 行:2 字符: 1
++ & "C:\Program Files\JetBrains\IntelliJ IDEA 2025.3\plugins\maven\lib\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Java HotSpot(TM...s been appended:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

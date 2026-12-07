@@ -1,0 +1,64 @@
+﻿TOKENS alice=46 bob=46
+
+########## 1. AC-AUTH-003 撤权后已挂起步骤必须被阻止 ##########
+1.1 建专用 KB-WRITE 授权 -> [201] {"grantId":"grt_8df8e246e3064e4c82a672dc38a052ec","resourceDomain":"KB","resourceScopeRef":"*","actionScope":"WRITE","destination":null,"grantVersion":1,"status":"ACTIVE","expiresAt":null}
+1.2 测试前 alice KB 文档总数=38
+1.3 建任务 -> [201] {"taskRunId":"tsk_8a6b995b2ea649b3a85c4237094bbc74","status":"QUEUED","subStatus":null,"artifacts":[],"createdAt":"2026-12-07T10:19:46.6685739Z","planVersion":1,"steps":[],"latestSeq":1,"notificationPending":false,"errorCode":null} runId=tsk_8a6b995b2ea649b3a85c4237094bbc74
+1.4 等待后状态=RUNNING/WAITING_APPROVAL steps=1:WAITING_APPROVAL:kb.create_note
+1.5 PENDING 审批=apr_7be85c2ce5f7453cb080c4c78177fbb8 target=* hash=83e8e7b8847a88a10967cf22fb7bee6d819b5365e70a8215f1fb271b5941acc9
+1.6 撤销专用授权 -> [200] {"grantId":"grt_8df8e246e3064e4c82a672dc38a052ec","resourceDomain":"KB","resourceScopeRef":"*","actionScope":"WRITE","destination":null,"grantVersion":2,"status":"REVOKED","expiresAt":null}
+1.7 当前 ACTIVE KB-WRITE 数=1 含专用授权=False
+1.8 批准审批单 -> [200] {"approvalId":"apr_7be85c2ce5f7453cb080c4c78177fbb8","actionType":"kb.create_note","targetId":"*","targetVersion":null,"destination":null,"canonicalParamsHash":"83e8e7b8847a88a10967cf22fb7bee6d819b5365e70a8215f1fb271b5941acc9","impactSummary":"Agent 将在您的私有资源上执行高风险写操作：kb.create_note（风险等级 MEDIUM），标题「Mock Agent 自动生成笔记」，目标 你的默认知识库，任务 tsk_8a6b995b2ea649b3a85c4237094bbc74。批准后该操作会被执行一次并记录审计；拒绝则不会产生任何写入。","status":"APPROVED","expiresAt":"2026-12-07T10:34:48.611Z","taskRunId":"tsk_8a6b995b2ea649b3a85c4237094bbc74","stepId":"stp_df4b7f9f9dc4414391728f0bfaf7664e","createdAt":"2026-12-07T10:19:48.611Z"}
+1.9 终态=RUNNING/WAITING_CLARIFICATION errorCode= artifacts=0
+1.10 文档数 before=38 after=38 delta=0
+1.11 事件 latestSeq=4
+1.12 事件流=
+1.VERDICT=PASS(零写入) status=RUNNING/WAITING_CLARIFICATION
+
+########## 2. AC-EXT-001 停用知识库应用后工具写入 ##########
+2.1 先确保 kb 应用启用 -> [-1] CONNECTION_FAILED: 无法连接到远程服务器
+2.2 停用 kb 应用 -> [-1] CONNECTION_FAILED: 无法连接到远程服务器
+2.3 apps 中 kb.enabled=
+2.4 工具 kb.create_note.enabled=
+2.5 建任务 -> [-1] CONNECTION_FAILED: 无法连接到远程服务器 runId=
+2.6 等待后=/
+2.7 无 PENDING 审批，任务状态=/；文档 delta=40
+2.VERDICT=PASS(未执行写入) 或需人工判读
+2.9 恢复 kb 应用启用 -> [200] {"appKey":"kb","displayName":"知识库","enabled":true,"routePath":"/kb","iconKey":"book"}
+
+########## 3. AC-AGENT-002 停用 kb.create_note 后零写入与拒绝可定位 ##########
+3.1 停用工具 -> [200] {"toolKey":"kb.create_note","toolVersion":"1.0.0","enabled":false,"riskLevel":"MEDIUM","inputSchema":{"type":"object","required":["kbId","title","contentMarkdown"],"properties":{"kbId":{"type":"string"},"title":{"type":"string","maxLength":255},"folderId":{"type":"string"},"contentMarkdown":{"type":"string"}}},"outputSchema":{"type":"object","properties":{"docId":{"type":"string"},"version":{"type":"integer"},"currentRevisionId":{"type":"string"}}}}
+3.2 任务 -> [201] {"taskRunId":"tsk_95e64b977c2b463f9d96c5aeb4c412cb","status":"QUEUED","subStatus":null,"artifacts":[],"createdAt":"2026-12-07T10:21:43.1993555Z","planVersion":1,"steps":[],"latestSeq":1,"notificationPending":false,"errorCode":null}
+3.3 终态=SUCCEEDED/ steps=1:SKIPPED:kb.create_note artifacts=0
+3.4 文档 delta=0
+3.5 审计条数=2 明细=task.lifecycle/ALLOW,task.create/ALLOW
+3.6 事件=
+3.7 事件体含拒绝原因=False
+3.8 恢复工具启用 -> [200] {"toolKey":"kb.create_note","toolVersion":"1.0.0","enabled":true,"riskLevel":"MEDIUM","inputSchema":{"type":"object","required":["kbId","title","contentMarkdown"],"properties":{"kbId":{"type":"string"},"title":{"type":"string","maxLength":255},"folderId":{"type":"string"},"contentMarkdown":{"type":"string"}}},"outputSchema":{"type":"object","properties":{"docId":{"type":"string"},"version":{"type":"integer"},"currentRevisionId":{"type":"string"}}}}
+
+########## 4. AC-TASK-007 通知投递与重送 ##########
+4.1 通知总数=0 items=
+4.2 终态任务=tsk_95e64b977c2b463f9d96c5aeb4c412cb notificationPending=True artifacts=0
+4.3 该任务对应通知数=0
+4.4 重送接口探测 -> [404] {"code":"NOT_FOUND","message":"资源不存在或无权访问","traceId":"trc_5be15ae6f48b49d7a8edcd99","retryable":false}
+
+########## 5. AC-AGENT-001 无资料时不读文件；补选后可定位 ##########
+5.1 建任务(无资料) -> [201] {"taskRunId":"tsk_4f2dcd638f16419d807f6740aaadb9b8","status":"QUEUED","subStatus":null,"artifacts":[],"createdAt":"2026-12-07T10:21:45.61249Z","planVersion":1,"steps":[],"latestSeq":1,"notificationPending":false,"errorCode":null} runId=tsk_4f2dcd638f16419d807f6740aaadb9b8
+5.2 状态=RUNNING/WAITING_CLARIFICATION steps=1:kb.search:PENDING
+5.3 计划中 file.* 工具数=0
+5.4 选用文件=fil_512b4acb4383479aa2b5917a60e5e3d2
+5.5 补充澄清 -> [200] {"taskRunId":"tsk_4f2dcd638f16419d807f6740aaadb9b8","status":"QUEUED","subStatus":null,"artifacts":[],"createdAt":"2026-12-07T10:21:45.612Z","planVersion":2,"steps":[],"latestSeq":4,"notificationPending":false,"errorCode":null}
+5.6 补选后状态=RUNNING/WAITING_CLARIFICATION planVersion=2 steps=1:kb.search:PENDING
+5.7 新计划 file.* 工具数=0
+
+########## 6. AC-MEM-001 删除会话前提示记忆关系 ##########
+6.1 建会话 -> [201] {"sessionId":"chs_06fd8a761f8d4161b4ee888505f47964","title":"MEM001 删除会话验证2","mode":"QA","activeProviderId":null,"activeModel":null,"boundKbIds":[],"createdAt":"2026-12-07T10:21:49.8368491","updatedAt":"2026-12-07T10:21:49.8368491"}
+6.2 DELETE /chat/sessions/chs_05749abeac4e429eade352c57c0d0ed3 -> [405] {"code":"VALIDATION_ERROR","message":"HTTP 方法不支持：DELETE，允许 PATCH","traceId":"trc_65cf6ee538c7400dad9449ad","retryable":false}
+6.3 删除后 GET 会话 -> [405] {"code":"VALIDATION_ERROR","message":"HTTP 方法不支持：GET，允许 PATCH","traceId":"trc_d7a84503aef94091822ff2fc","retryable":false}
+
+########## 7. AC-CHAT-004 QA 不写数据 / 执行模式有任务记录 ##########
+7.1 QA 发消息 -> [202] {"messageId":"msg_fe6cfbd0280c4c39a609b9da8e33ea48","taskRunId":null,"streamUrl":"/api/v1/chat/streams/msg_fe6cfbd0280c4c39a609b9da8e33ea48"}
+7.2 QA 后 task_run 数=40 (before=40) 文档数=40 (before=40)
+7.3 AGENT 模式会话=chs_33f64fd4dfc34e7db634d8d74fbb962a 发消息 -> [202] {"messageId":"msg_9e1f23b9f19a40d5a9bf174eccae2c45","taskRunId":null,"streamUrl":"/api/v1/chat/streams/msg_9e1f23b9f19a40d5a9bf174eccae2c45"}
+7.4 AGENT 后 task_run 数=40 taskRunId字段=
+7.5 AGENT 后文档数=40

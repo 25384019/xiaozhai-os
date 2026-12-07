@@ -1,0 +1,69 @@
+﻿TOKENS 46/46 time=2026-12-07T18:25:11.0588390+08:00
+
+########## AC-TASK-001 同名待办与 AI 任务独立（正确口径） ##########
+T1.1 待办=tdo_1e688ad877fc4514821952b265c2d37d
+T1.2 AI任务=tsk_38cd8ea7f32f445eb72a013edd011348 独立=True
+T1.3 勾选 DONE -> 200；task_run 数 创建后=43 完成后=43 diff=0
+T1.4 AI任务状态=RUNNING/WAITING_CLARIFICATION（不应被待办完成影响）
+T1.VERDICT=PASS
+
+########## AC-AUTH-001 退出后旧 token 失效；响应无密码原文 ##########
+A1.1 退出前 GET files=200 logout=204 退出后 GET files=401
+A1.2 登录响应键=accessToken,expiresAt,user 含password=False
+A1.VERDICT=PASS
+
+########## AC-AUTH-002 跨账户文档/文件/任务/记忆全拒 ##########
+A2.1 alice 资源数 files=10 docs=10 runs=10 mem=10
+A2.2 bob下载file=404 ; bob删file=404 ; bob读doc=404 ; bob删doc=404 ; bob读run=404 ; bob取消run=404 ; bob读mem=405 ; bob patch mem(带version)=404
+A2.VERDICT=PARTIAL
+
+########## AC-PROV-001 脱敏；删除凭据后不可用 ##########
+P1.1 POST provider -> [201] {"providerId":"prv_f4e33ca9c33f43f49dad15981d19591d","name":"QA 脱敏供应商","baseUrl":"http://93.184.216.34","maskedKey":"sk-***7890","defaultModel":"gpt-4o-mini","isMock":false,"status":"UNVERIFIED"}
+P1.2 列表明文泄露=False maskedKey=sk-***7890 apiKey字段=False
+P1.3 删除 -> 204 删除后 status=DISABLED
+P1.4 会话指定已删除凭据 -> PATCH=400 发消息=202 
+P1.VERDICT=PARTIAL
+
+########## AC-PROV-002 mock probe 能力与未知能力 ##########
+P2.1 可用 mock provider=prv_0af4896118824f9cbc38f3bd9d49d05f status=AVAILABLE
+P2.2 probe -> [200] {"status":"AVAILABLE","latencyMs":12,"capabilities":{"streaming":"VERIFIED","tools":"VERIFIED","vision":"UNSUPPORTED"}}
+P2.3 能力快照={"streaming":"VERIFIED","tools":"VERIFIED","vision":"UNSUPPORTED"}
+P2.4 三类错误(AUTH_FAILED/TIMEOUT/RATE_LIMITED) 无真实端点，未实测；未知能力不标 VERIFIED 由代码静态确认
+
+########## AC-PROV-003 生成中切换模型，历史仍指向原模型 ##########
+P3.1 建两个 mock 供应商 A=prv_f54b32736aa84c1f83e00a922e68f3ef/qa-mock-A-33397 B=prv_5d7599bd2a8849c5a1fd9ee64155f60d/qa-mock-B-33397
+P3.2 msg1 初始 snapshot={"mock":true,"mode":"QA","model":"mock-b","providerId":"prv_0af4896118824f9cbc38f3bd9d49d05f","providerName":"P3 MockB"}
+P3.3 msg2 snapshot={"mock":true,"mode":"QA","model":"mock-b","providerId":"prv_0af4896118824f9cbc38f3bd9d49d05f","providerName":"P3 MockB"}
+P3.4 重读 msg1 snapshot={"mock":true,"mode":"QA","model":"mock-b","providerId":"prv_0af4896118824f9cbc38f3bd9d49d05f","providerName":"P3 MockB"}
+P3.5 msg1 模型标记未被改写=True  msg1.model=mock-b msg2.model=mock-b
+P3.VERDICT=PARTIAL
+
+########## AC-MEM-001 新会话注入 CONFIRMED 记忆 ##########
+M1.1 建 CONFIRMED 记忆=mem_c8fa89f1150c45baa45c1a7f3ec07ff6 status=CONFIRMED v=1
+M1.2 新会话 memoryRefs=mem_c8fa89f1150c45baa45c1a7f3ec07ff6,mem_f2c2ae16eb9246e5873c6df84fbb131e,mem_86d47b543cda4b4bb20e2f02541d1a3b,mem_e37c8cb8352e458b9cf23fa9ca669c7c,mem_0eeb11ec7d0747e98055990f4b883191 含该记忆=True
+M1.3 删除会话接口 DELETE /chat/sessions/{id} -> 405（405=无删除能力）
+M1.VERDICT=PARTIAL（注入✔，删除前提示无从实现）
+
+########## AC-MEM-003 过期/他人记忆不进入；引用可查 ##########
+M3.1 过期记忆=mem_628dfe0621d34cedaa0ce3b8321d3f4e validTo=2020-01-01T00:00:00；新消息 refs 含过期记忆=False
+M3.2 bob refs=mem_f32fdb9dd64a4530b1f46422512a65f7,mem_26b3d3b846cc449c9e824daec9eea293 含 alice 记忆=False
+M3.VERDICT=PASS
+
+########## AC-MEM-004 住杭州->搬到南京 当前值/历史 ##########
+M4.1 old=mem_066f1d62375f431c9d621f3c955f7383:CONFIRMED new=mem_6a587ec079bf48238e4826d5e57d78b2:CONFLICT_PENDING
+M4.2 CONFIRM 新值 -> [200] {"memoryId":"mem_6a587ec079bf48238e4826d5e57d78b2","category":"FACT","topicKey":"qa.city.33397","scope":"GLOBAL","contentText":"我搬到南京了","status":"CONFIRMED","allowExternalSend":true,"isSensitive":false,"version":2,"sourceType":"MANUAL","sourceRefId":null,"validFrom":"2026-12-07T10:25:27.312","validTo":null,"statementType":"USER_EXPLICIT"}
+M4.3 提问 refs=mem_6a587ec079bf48238e4826d5e57d78b2,mem_066f1d62375f431c9d621f3c955f7383,mem_c8fa89f1150c45baa45c1a7f3ec07ff6,mem_f2c2ae16eb9246e5873c6df84fbb131e,mem_86d47b543cda4b4bb20e2f02541d1a3b 含新=True 含旧=True
+M4.4 条目=我搬到南京了:CONFIRMED:v2:to= | 我住在杭州:CONFIRMED:v1:to=
+M4.VERDICT=PARTIAL
+
+########## AC-MEM-005 撤回外发仍本地可读；新模型请求不带 ##########
+M5.1 PATCH false -> status=CONFIRMED allowExternalSend=False 本地列表可读=True status=CONFIRMED
+M5.2 Mock 下提问 refs 含该记忆=True（门禁仅对外部端点生效）
+M5.3 PATCH true -> CONFIRMED
+M5.VERDICT=PARTIAL（本地可读✔；外部模型子句无真实凭据未测）
+
+########## AC-SYS-001 配置读取/日志/导出不返回原值 ##########
+S1.1 providers 含明文密钥=False 含 apiKey=False
+S1.2 audit 含 Password123=False 含 sk-=False 含 token=False
+S1.3 系统配置读取接口: GET /sys/config -> 404；数据导出接口探测 -> 404
+S1.VERDICT=PARTIAL（脱敏✔；无配置读取/导出接口）

@@ -1,0 +1,14 @@
+{
+    "approvalId":  "apr_5960c9a5e3314a35a2edae24eba04ceb",
+    "actionType":  "kb.create_note",
+    "targetId":  "kbb_alice_default",
+    "targetVersion":  null,
+    "destination":  null,
+    "canonicalParamsHash":  "be469ca204a1a58299720418cdc2e6fdf9fc65635e4976eaa947ca648fd3a562",
+    "impactSummary":  "Agent 将在您的私有资源上执行高风险写操作：kb.create_note（风险等级 MEDIUM），标题「Mock Agent 自动生成笔记」，目标 kbb_alice_default，任务 tsk_0a327fe48e834a08ac0cc43e20f12a46。批准后该操作会被执行一次并记录审计；拒绝则不会产生任何写入。",
+    "status":  "APPROVED",
+    "expiresAt":  "2026-12-07T10:46:45.970Z",
+    "taskRunId":  "tsk_0a327fe48e834a08ac0cc43e20f12a46",
+    "stepId":  "stp_72fdb18715d046fa9a91ff2140e6f85e",
+    "createdAt":  "2026-12-07T10:31:45.970Z"
+}

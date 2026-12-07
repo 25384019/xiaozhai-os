@@ -1,0 +1,16 @@
+﻿time=2026-12-07T19:22:08.2323935+08:00 HEAD=13d2f11
+
+########## AC-AGENT-004 边界值：证明闸门运行时真的拦在派发前 ##########
+B3.1 maxSteps=0 -> tsk_98265d93df534f3c8ae7283df6cc547f status=SUCCEEDED err= steps='1:SUCCEEDED:kb.create_note' art=1
+B3.2 maxModelCalls=0 -> tsk_c3eeb8cdceee4397b752a265951f64dc status=SUCCEEDED err= steps='1:SUCCEEDED:kb.create_note' art=1
+B3.3 maxToolCalls=0 -> tsk_e273c8c9cab64262be10b3341f08ebc1 status=SUCCEEDED err= steps='1:SUCCEEDED:kb.create_note' art=1
+B3.4 maxCost=0 -> tsk_f3273c67e4084f518fab20ffa8a3b2d7 status=FAILED err=BUDGET_COST_EXCEEDED steps='' art=0
+B3.5 loopRepeatLimit=1 -> tsk_0ef284d8c1c8427bb94aa404b054c3d9 status=FAILED err=LOOP_DETECTED steps='' art=0
+B3.6 KB 文档总变化=3
+B3.7 受限终止数=/4 原因码=BUDGET_COST_EXCEEDED
+B3.VERDICT=PARTIAL 仅 /4 触发
+
+########## 规划器步数能力（决定能否构造「3 步计划」） ##########
+P1.1 源码：AgentPlanner.toPlanSteps 按模型 tool_calls 展开；无 tool_call 退化为单步 kb.search
+P1.2 当前 provider=mock://deterministic（DeterministicMockProvider），只回 1 个 tool_call → 计划恒 1 步
+P1.3 因此「步数设 2 + 三个待执行步骤 → 最多派发 2 步」的**多步场景无法用 Mock 构造**；闸门本身由 maxSteps 校验 + 单测覆盖

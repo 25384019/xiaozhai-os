@@ -1,0 +1,64 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: xiaozhaios-backend
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 缺陷修复（P0 集成验证 R1，高危）：数据库时间基准统一为 UTC。
+    # 原缺陷：DDL 的 DEFAULT CURRENT_TIMESTAMP(3) / ON UPDATE 走「会话时区」（本机为 +08），
+    # 而 Java 侧统一用 utcNow() 写 UTC；两者混写导致：
+    #   ① API 把本地时间当 UTC 输出（如存 17:43 标成 ...17:43Z，真实 UTC 是 09:43），前端差 8 小时；
+    #   ② 同一行 created_at 比 updated_at 晚 480 分钟；③ 按 updated_at 排序的列表顺序失真。
+    # 修法：连接串强制会话时区为 UTC（forceConnectionTimeZoneToSession=true），
+    # 让 MySQL 的 CURRENT_TIMESTAMP 与 Java 的 utcNow() 落在同一基准上。
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/xiaozhaios?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 55MB
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: UTC
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    default-enum-type-handler: org.apache.ibatis.type.EnumTypeHandler
+  global-config:
+    db-config:
+      id-type: INPUT
+
+xiaozhai:
+  storage:
+    root-dir: ${APP_STORAGE_ROOT:./data/storage}
+    max-file-size-bytes: 52428800
+  security:
+    # 生产环境必须通过环境变量 APP_MASTER_KEY 注入至少 32 字节强随机密钥
+    master-key: ${APP_MASTER_KEY:dev-only-32-byte-master-key-0001}
+    key-version: 1
+    outbound:
+      # 默认阻断回环与内网 IP；仅当明确配置白名单主机时放行。
+      # 可用环境变量 APP_OUTBOUND_ALLOWLIST 覆盖（逗号分隔），便于在
+      # 需要接真实 OpenAI 兼容供应商的部署环境做「定点放行」，而不放宽全局策略。
+      # 例：APP_OUTBOUND_ALLOWLIST=euueu.com,api.openai.com
+      allowlist: ${APP_OUTBOUND_ALLOWLIST:}
+      connect-timeout-ms: 10000
+      read-timeout-ms: 60000
+  auth:
+    session-ttl-hours: 168
+
+logging:
+  level:
+    com.xiaozhaios: INFO
+    org.springframework.security: INFO

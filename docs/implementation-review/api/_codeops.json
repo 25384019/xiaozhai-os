@@ -1,0 +1,541 @@
+[
+ {
+  "file": "auth/controller/AuthController.java",
+  "line": 31,
+  "method": "POST",
+  "path": "/api/v1/auth/register",
+  "sig": "public AuthDtos.UserProfileView register(@RequestBody AuthDtos.RegisterRequest request) {"
+ },
+ {
+  "file": "auth/controller/AuthController.java",
+  "line": 37,
+  "method": "POST",
+  "path": "/api/v1/auth/login",
+  "sig": "public AuthDtos.LoginResponse login(@RequestBody AuthDtos.LoginRequest request) {"
+ },
+ {
+  "file": "auth/controller/AuthController.java",
+  "line": 42,
+  "method": "POST",
+  "path": "/api/v1/auth/logout",
+  "sig": "public ResponseEntity<Void> logout() {"
+ },
+ {
+  "file": "auth/controller/AuthController.java",
+  "line": 48,
+  "method": "GET",
+  "path": "/api/v1/auth/me",
+  "sig": "public AuthDtos.UserProfileView me() {"
+ },
+ {
+  "file": "auth/controller/AuthController.java",
+  "line": 53,
+  "method": "GET",
+  "path": "/api/v1/auth/grants",
+  "sig": "public PageResponse<AuthDtos.GrantView> listGrants("
+ },
+ {
+  "file": "auth/controller/AuthController.java",
+  "line": 61,
+  "method": "POST",
+  "path": "/api/v1/auth/grants",
+  "sig": "public AuthDtos.GrantView createGrant(@RequestBody AuthDtos.CreateGrantRequest request) {"
+ },
+ {
+  "file": "auth/controller/AuthController.java",
+  "line": 67,
+  "method": "POST",
+  "path": "/api/v1/auth/grants/{grantId}/revoke",
+  "sig": "public AuthDtos.GrantView revokeGrant(@PathVariable String grantId) {"
+ },
+ {
+  "file": "auth/controller/AuthController.java",
+  "line": 72,
+  "method": "GET",
+  "path": "/api/v1/auth/approvals",
+  "sig": "public PageResponse<AuthDtos.ApprovalView> listApprovals("
+ },
+ {
+  "file": "auth/controller/AuthController.java",
+  "line": 80,
+  "method": "POST",
+  "path": "/api/v1/auth/approvals/{approvalId}/decision",
+  "sig": "public AuthDtos.ApprovalView decideApproval(@PathVariable String approvalId,"
+ },
+ {
+  "file": "chat/web/ChatController.java",
+  "line": 55,
+  "method": "GET",
+  "path": "/api/v1/chat/sessions",
+  "sig": "public PageResult<ChatSessionView> listSessions(@RequestParam(defaultValue = \"50\") int limit,"
+ },
+ {
+  "file": "chat/web/ChatController.java",
+  "line": 62,
+  "method": "POST",
+  "path": "/api/v1/chat/sessions",
+  "sig": "public ChatSessionView createSession(@RequestBody ChatSessionCreateRequest request) {"
+ },
+ {
+  "file": "chat/web/ChatController.java",
+  "line": 69,
+  "method": "PATCH",
+  "path": "/api/v1/chat/sessions/{sessionId}",
+  "sig": "public ChatSessionView patchSession(@PathVariable String sessionId,"
+ },
+ {
+  "file": "chat/web/ChatController.java",
+  "line": 76,
+  "method": "GET",
+  "path": "/api/v1/chat/sessions/{sessionId}/messages",
+  "sig": "public PageResult<ChatMessageView> listMessages(@PathVariable String sessionId,"
+ },
+ {
+  "file": "chat/web/ChatController.java",
+  "line": 85,
+  "method": "POST",
+  "path": "/api/v1/chat/sessions/{sessionId}/messages",
+  "sig": "public ChatSendResponse sendMessage(@PathVariable String sessionId,"
+ },
+ {
+  "file": "chat/web/ChatController.java",
+  "line": 93,
+  "method": "GET",
+  "path": "/api/v1/chat/messages/{messageId}",
+  "sig": "public ChatMessageView getMessage(@PathVariable String messageId) {"
+ },
+ {
+  "file": "chat/web/ChatController.java",
+  "line": 103,
+  "method": "GET",
+  "path": "/api/v1/chat/streams/{messageId}",
+  "sig": "public SseEmitter stream(@PathVariable String messageId,"
+ },
+ {
+  "file": "chat/web/ChatController.java",
+  "line": 116,
+  "method": "POST",
+  "path": "/api/v1/chat/messages/{messageId}/cancel",
+  "sig": "public ChatMessageView cancel(@PathVariable String messageId) {"
+ },
+ {
+  "file": "core/controller/MusicController.java",
+  "line": 45,
+  "method": "GET",
+  "path": "/api/v1/music/tracks",
+  "sig": "public PageResponse<CoreDtos.TrackView> listTracks("
+ },
+ {
+  "file": "core/controller/MusicController.java",
+  "line": 54,
+  "method": "POST",
+  "path": "/api/v1/music/tracks",
+  "sig": "public CoreDtos.TrackView createTrack(@RequestBody CoreDtos.TrackCreateRequest request) {"
+ },
+ {
+  "file": "core/controller/MusicController.java",
+  "line": 60,
+  "method": "PATCH",
+  "path": "/api/v1/music/tracks/{trackId}",
+  "sig": "public CoreDtos.TrackView updateTrack(@PathVariable String trackId,"
+ },
+ {
+  "file": "core/controller/MusicController.java",
+  "line": 66,
+  "method": "GET",
+  "path": "/api/v1/music/queue",
+  "sig": "public CoreDtos.QueueView getQueue(@RequestParam String deviceId) {"
+ },
+ {
+  "file": "core/controller/MusicController.java",
+  "line": 71,
+  "method": "PUT",
+  "path": "/api/v1/music/queue",
+  "sig": "public CoreDtos.QueueView putQueue(@RequestBody CoreDtos.QueuePutRequest request) {"
+ },
+ {
+  "file": "core/controller/MusicController.java",
+  "line": 76,
+  "method": "GET",
+  "path": "/api/v1/music/tracks/{trackId}/stream",
+  "sig": "public void stream(@PathVariable String trackId,"
+ },
+ {
+  "file": "core/controller/TimerController.java",
+  "line": 29,
+  "method": "POST",
+  "path": "/api/v1/tools/timers",
+  "sig": "public CoreDtos.TimerCreateResponse create(@RequestBody CoreDtos.TimerCreateRequest request) {"
+ },
+ {
+  "file": "core/controller/TimerController.java",
+  "line": 35,
+  "method": "GET",
+  "path": "/api/v1/tools/timers/{timerId}",
+  "sig": "public CoreDtos.TimerView get(@PathVariable String timerId) {"
+ },
+ {
+  "file": "core/controller/TimerController.java",
+  "line": 40,
+  "method": "PATCH",
+  "path": "/api/v1/tools/timers/{timerId}",
+  "sig": "public CoreDtos.TimerView patch(@PathVariable String timerId,"
+ },
+ {
+  "file": "core/controller/WorkspaceController.java",
+  "line": 33,
+  "method": "GET",
+  "path": "/api/v1/workspace/apps",
+  "sig": "public PageResponse<CoreDtos.AppView> listApps() {"
+ },
+ {
+  "file": "core/controller/WorkspaceController.java",
+  "line": 38,
+  "method": "PATCH",
+  "path": "/api/v1/workspace/apps/{appKey}",
+  "sig": "public CoreDtos.AppView setAppEnabled(@PathVariable String appKey,"
+ },
+ {
+  "file": "core/controller/WorkspaceController.java",
+  "line": 47,
+  "method": "GET",
+  "path": "/api/v1/workspace/recent",
+  "sig": "public PageResponse<CoreDtos.RecentView> listRecent(@RequestParam(required = false) String cursor,"
+ },
+ {
+  "file": "core/controller/WorkspaceController.java",
+  "line": 53,
+  "method": "POST",
+  "path": "/api/v1/workspace/recent",
+  "sig": "public CoreDtos.RecentView upsertRecent(@RequestBody CoreDtos.RecentCreateRequest request) {"
+ },
+ {
+  "file": "core/controller/WorkspaceController.java",
+  "line": 62,
+  "method": "GET",
+  "path": "/api/v1/workspace/notifications",
+  "sig": "public PageResponse<CoreDtos.NotificationView> listNotifications("
+ },
+ {
+  "file": "core/controller/WorkspaceController.java",
+  "line": 69,
+  "method": "POST",
+  "path": "/api/v1/workspace/notifications/{id}/read",
+  "sig": "public void markRead(@PathVariable String id) {"
+ },
+ {
+  "file": "extension/controller/ExtensionToolController.java",
+  "line": 37,
+  "method": "GET",
+  "path": "/api/v1/extensions/tools",
+  "sig": "public Map<String, Object> listTools(@RequestParam(value = \"cursor\", required = false) String cursor,"
+ },
+ {
+  "file": "extension/controller/ExtensionToolController.java",
+  "line": 44,
+  "method": "PATCH",
+  "path": "/api/v1/extensions/tools/{toolKey}",
+  "sig": "public ToolCatalogItem updateToolState(@PathVariable(\"toolKey\") String toolKey,"
+ },
+ {
+  "file": "file/controller/FileController.java",
+  "line": 40,
+  "method": "GET",
+  "path": "/api/v1/files",
+  "sig": "public FileDtos.FileListResponse list("
+ },
+ {
+  "file": "file/controller/FileController.java",
+  "line": 52,
+  "method": "POST",
+  "path": "/api/v1/files/upload",
+  "sig": "public FileDtos.FileObjectView upload("
+ },
+ {
+  "file": "file/controller/FileController.java",
+  "line": 61,
+  "method": "DELETE",
+  "path": "/api/v1/files/{fileId}",
+  "sig": "public void delete(@PathVariable String fileId) {"
+ },
+ {
+  "file": "file/controller/FileController.java",
+  "line": 67,
+  "method": "GET",
+  "path": "/api/v1/files/{fileId}/content",
+  "sig": "public void content(@PathVariable String fileId,"
+ },
+ {
+  "file": "kb/controller/KbController.java",
+  "line": 35,
+  "method": "GET",
+  "path": "/api/v1/kb/bases",
+  "sig": "public PageResponse<KbDtos.KbBaseView> listBases(@RequestParam(required = false) String cursor,"
+ },
+ {
+  "file": "kb/controller/KbController.java",
+  "line": 41,
+  "method": "POST",
+  "path": "/api/v1/kb/bases",
+  "sig": "public KbDtos.KbBaseView createBase(@RequestBody KbDtos.CreateKbBaseRequest request) {"
+ },
+ {
+  "file": "kb/controller/KbController.java",
+  "line": 49,
+  "method": "GET",
+  "path": "/api/v1/kb/bases/{kbId}/folders",
+  "sig": "public PageResponse<KbDtos.FolderView> listFolders(@PathVariable String kbId,"
+ },
+ {
+  "file": "kb/controller/KbController.java",
+  "line": 57,
+  "method": "POST",
+  "path": "/api/v1/kb/bases/{kbId}/folders",
+  "sig": "public KbDtos.FolderView createFolder(@PathVariable String kbId,"
+ },
+ {
+  "file": "kb/controller/KbController.java",
+  "line": 64,
+  "method": "PATCH",
+  "path": "/api/v1/kb/bases/{kbId}/folders/{folderId}",
+  "sig": "public KbDtos.FolderView moveFolder(@PathVariable String kbId,"
+ },
+ {
+  "file": "kb/controller/KbController.java",
+  "line": 73,
+  "method": "GET",
+  "path": "/api/v1/kb/documents",
+  "sig": "public PageResponse<KbDtos.KbDocumentView> listDocuments(@RequestParam String kbId,"
+ },
+ {
+  "file": "kb/controller/KbController.java",
+  "line": 81,
+  "method": "POST",
+  "path": "/api/v1/kb/documents",
+  "sig": "public KbDtos.KbDocumentView createDocument(@RequestBody KbDtos.CreateDocumentRequest request) {"
+ },
+ {
+  "file": "kb/controller/KbController.java",
+  "line": 92,
+  "method": "GET",
+  "path": "/api/v1/kb/documents/{docId}",
+  "sig": "public KbDtos.KbDocumentView getDocument(@PathVariable String docId) {"
+ },
+ {
+  "file": "kb/controller/KbController.java",
+  "line": 97,
+  "method": "PUT",
+  "path": "/api/v1/kb/documents/{docId}",
+  "sig": "public KbDtos.KbDocumentView updateDocument(@PathVariable String docId,"
+ },
+ {
+  "file": "kb/controller/KbController.java",
+  "line": 108,
+  "method": "DELETE",
+  "path": "/api/v1/kb/documents/{docId}",
+  "sig": "public void deleteDocument(@PathVariable String docId) {"
+ },
+ {
+  "file": "kb/controller/KbController.java",
+  "line": 114,
+  "method": "PATCH",
+  "path": "/api/v1/kb/documents/{docId}/location",
+  "sig": "public KbDtos.KbDocumentView moveDocument(@PathVariable String docId,"
+ },
+ {
+  "file": "kb/controller/KbController.java",
+  "line": 127,
+  "method": "POST",
+  "path": "/api/v1/kb/documents/import",
+  "sig": "public KbDtos.ImportResponse importDocument(@RequestBody KbDtos.ImportRequest request) {"
+ },
+ {
+  "file": "kb/controller/KbController.java",
+  "line": 132,
+  "method": "GET",
+  "path": "/api/v1/kb/documents/{docId}/export",
+  "sig": "public KbDtos.ExportResponse exportDocument(@PathVariable String docId) {"
+ },
+ {
+  "file": "kb/controller/KbController.java",
+  "line": 139,
+  "method": "POST",
+  "path": "/api/v1/kb/search",
+  "sig": "public KbDtos.SearchResponse search(@RequestBody KbDtos.SearchRequest request) {"
+ },
+ {
+  "file": "kb/controller/KbController.java",
+  "line": 149,
+  "method": "GET",
+  "path": "/api/v1/kb/citations/resolve",
+  "sig": "public KbDtos.CitationSnippetView resolveCitation(@RequestParam String docId,"
+ },
+ {
+  "file": "memory/web/MemoryController.java",
+  "line": 39,
+  "method": "GET",
+  "path": "/api/v1/memories",
+  "sig": "public PageResult<MemoryEntryView> list(@RequestParam(required = false) String status,"
+ },
+ {
+  "file": "memory/web/MemoryController.java",
+  "line": 48,
+  "method": "POST",
+  "path": "/api/v1/memories",
+  "sig": "public MemoryEntryView create(@RequestBody MemoryCreateRequest request) {"
+ },
+ {
+  "file": "memory/web/MemoryController.java",
+  "line": 55,
+  "method": "PATCH",
+  "path": "/api/v1/memories/{memoryId}",
+  "sig": "public MemoryEntryView patch(@PathVariable String memoryId,"
+ },
+ {
+  "file": "memory/web/MemoryController.java",
+  "line": 63,
+  "method": "DELETE",
+  "path": "/api/v1/memories/{memoryId}",
+  "sig": "public void revoke(@PathVariable String memoryId,"
+ },
+ {
+  "file": "provider/web/ProviderController.java",
+  "line": 41,
+  "method": "GET",
+  "path": "/api/v1/providers",
+  "sig": "public PageResult<ProviderConfigView> list() {"
+ },
+ {
+  "file": "provider/web/ProviderController.java",
+  "line": 48,
+  "method": "POST",
+  "path": "/api/v1/providers",
+  "sig": "public ProviderConfigView create(@RequestBody ProviderCreateRequest request) {"
+ },
+ {
+  "file": "provider/web/ProviderController.java",
+  "line": 56,
+  "method": "PATCH",
+  "path": "/api/v1/providers/{providerId}",
+  "sig": "public ProviderConfigView patch(@PathVariable String providerId,"
+ },
+ {
+  "file": "provider/web/ProviderController.java",
+  "line": 64,
+  "method": "DELETE",
+  "path": "/api/v1/providers/{providerId}",
+  "sig": "public void delete(@PathVariable String providerId) {"
+ },
+ {
+  "file": "provider/web/ProviderController.java",
+  "line": 72,
+  "method": "POST",
+  "path": "/api/v1/providers/{providerId}/probe",
+  "sig": "public ProviderProbeView probe(@PathVariable String providerId) {"
+ },
+ {
+  "file": "sys/controller/SysController.java",
+  "line": 47,
+  "method": "GET",
+  "path": "/api/v1/sys/health",
+  "sig": "public SysDtos.HealthView health() {"
+ },
+ {
+  "file": "sys/controller/SysController.java",
+  "line": 57,
+  "method": "GET",
+  "path": "/api/v1/sys/audit-events",
+  "sig": "public PageResponse<SysDtos.AuditEventView> auditEvents("
+ },
+ {
+  "file": "task/controller/TaskRunController.java",
+  "line": 49,
+  "method": "GET",
+  "path": "/api/v1/tasks/runs",
+  "sig": "public Map<String, Object> list(@RequestParam(value = \"status\", required = false) String status,"
+ },
+ {
+  "file": "task/controller/TaskRunController.java",
+  "line": 58,
+  "method": "POST",
+  "path": "/api/v1/tasks/runs",
+  "sig": "public TaskRunView create(@RequestBody(required = false) CreateAgentTaskRequest request) {"
+ },
+ {
+  "file": "task/controller/TaskRunController.java",
+  "line": 65,
+  "method": "GET",
+  "path": "/api/v1/tasks/runs/{taskRunId}",
+  "sig": "public TaskRunView get(@PathVariable(\"taskRunId\") String taskRunId) {"
+ },
+ {
+  "file": "task/controller/TaskRunController.java",
+  "line": 71,
+  "method": "POST",
+  "path": "/api/v1/tasks/runs/{taskRunId}/pause",
+  "sig": "public TaskRunView pause(@PathVariable(\"taskRunId\") String taskRunId) {"
+ },
+ {
+  "file": "task/controller/TaskRunController.java",
+  "line": 76,
+  "method": "POST",
+  "path": "/api/v1/tasks/runs/{taskRunId}/resume",
+  "sig": "public TaskRunView resume(@PathVariable(\"taskRunId\") String taskRunId) {"
+ },
+ {
+  "file": "task/controller/TaskRunController.java",
+  "line": 81,
+  "method": "POST",
+  "path": "/api/v1/tasks/runs/{taskRunId}/cancel",
+  "sig": "public TaskRunView cancel(@PathVariable(\"taskRunId\") String taskRunId) {"
+ },
+ {
+  "file": "task/controller/TaskRunController.java",
+  "line": 86,
+  "method": "POST",
+  "path": "/api/v1/tasks/runs/{taskRunId}/reconcile",
+  "sig": "public TaskRunView reconcile(@PathVariable(\"taskRunId\") String taskRunId,"
+ },
+ {
+  "file": "task/controller/TaskRunController.java",
+  "line": 92,
+  "method": "POST",
+  "path": "/api/v1/tasks/runs/{taskRunId}/clarification",
+  "sig": "public TaskRunView clarification(@PathVariable(\"taskRunId\") String taskRunId,"
+ },
+ {
+  "file": "task/controller/TaskRunController.java",
+  "line": 98,
+  "method": "POST",
+  "path": "/api/v1/tasks/runs/{taskRunId}/provider",
+  "sig": "public TaskRunView switchProvider(@PathVariable(\"taskRunId\") String taskRunId,"
+ },
+ {
+  "file": "task/controller/TaskRunController.java",
+  "line": 110,
+  "method": "GET",
+  "path": "/api/v1/tasks/runs/{taskRunId}/events",
+  "sig": "public SseEmitter events(@PathVariable(\"taskRunId\") String taskRunId,"
+ },
+ {
+  "file": "task/controller/TaskTodoController.java",
+  "line": 35,
+  "method": "GET",
+  "path": "/api/v1/tasks/todos",
+  "sig": "public Map<String, Object> list(@RequestParam(value = \"cursor\", required = false) String cursor,"
+ },
+ {
+  "file": "task/controller/TaskTodoController.java",
+  "line": 42,
+  "method": "POST",
+  "path": "/api/v1/tasks/todos",
+  "sig": "public TaskTodoView create(@RequestBody(required = false) CreateTodoRequest request) {"
+ },
+ {
+  "file": "task/controller/TaskTodoController.java",
+  "line": 48,
+  "method": "PATCH",
+  "path": "/api/v1/tasks/todos/{todoId}",
+  "sig": "public TaskTodoView update(@PathVariable(\"todoId\") String todoId,"
+ }
+]

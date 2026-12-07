@@ -1,0 +1,30 @@
+﻿{
+    "taskRunId":  "tsk_1e6d0c7f78d44adfb29db3b785492249",
+    "status":  "SUCCEEDED",
+    "subStatus":  null,
+    "artifacts":  [
+                      {
+                          "kbId":  "kbb_alice_default",
+                          "kind":  "kb_document",
+                          "docId":  "doc_a5bb3e26ccbc4f02a021147309ac2fed",
+                          "title":  "Mock Agent 自动生成笔记",
+                          "version":  1,
+                          "verified":  true,
+                          "revisionId":  "rev_11ba62c1be774d23bd084cd0b5fad677"
+                      }
+                  ],
+    "createdAt":  "2026-12-07T10:46:09.891Z",
+    "planVersion":  1,
+    "steps":  [
+                  {
+                      "stepId":  "stp_763cc3baec6342e993d93d707ef95c02",
+                      "stepNo":  1,
+                      "status":  "SUCCEEDED",
+                      "toolKey":  "kb.create_note",
+                      "summary":  "写入：Mock Agent 自动生成笔记"
+                  }
+              ],
+    "latestSeq":  7,
+    "notificationPending":  true,
+    "errorCode":  null
+}

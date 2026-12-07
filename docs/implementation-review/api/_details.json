@@ -1,0 +1,6098 @@
+{
+ "ops": [
+  {
+   "path": "/api/v1/auth/register",
+   "method": "POST",
+   "req_props": {
+    "username": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "password": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "timezone": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "username",
+    "password"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "201": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/UserProfile"
+     }
+    },
+    "409": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/auth/login",
+   "method": "POST",
+   "req_props": {
+    "username": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "password": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "deviceLabel": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "username",
+    "password"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "required": [
+       "accessToken",
+       "expiresAt",
+       "user"
+      ],
+      "properties": {
+       "accessToken": {
+        "type": "string"
+       },
+       "expiresAt": {
+        "type": "string",
+        "format": "date-time"
+       },
+       "user": {
+        "$ref": "#/components/schemas/UserProfile"
+       }
+      }
+     }
+    },
+    "401": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    },
+    "429": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/auth/logout",
+   "method": "POST",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "204": {
+     "ct": null,
+     "schema": {}
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/auth/grants",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "items": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/AuthGrant"
+        }
+       }
+      }
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/auth/grants",
+   "method": "POST",
+   "req_props": {
+    "granteeType": {
+     "type": "string",
+     "enum": [
+      "AGENT",
+      "TASK",
+      "MCP"
+     ],
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "resourceDomain": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "resourceScopeRef": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "actionScope": {
+     "type": "string",
+     "enum": [
+      "READ",
+      "WRITE",
+      "DELETE",
+      "EXTERNAL_SEND"
+     ],
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "destination": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": true,
+     "format": null
+    },
+    "expiresAt": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": true,
+     "format": "date-time"
+    }
+   },
+   "req_required": [
+    "granteeType",
+    "resourceDomain",
+    "actionScope"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "201": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/AuthGrant"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/auth/grants/{grantId}/revoke",
+   "method": "POST",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "grantId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/AuthGrant"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/auth/approvals/{approvalId}/decision",
+   "method": "POST",
+   "req_props": {
+    "decision": {
+     "type": "string",
+     "enum": [
+      "APPROVED",
+      "REJECTED"
+     ],
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "comment": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "decision"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "approvalId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ApprovalTicket"
+     }
+    },
+    "409": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/workspace/apps",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "appKey": {
+           "type": "string"
+          },
+          "displayName": {
+           "type": "string"
+          },
+          "enabled": {
+           "type": "boolean"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/files/upload",
+   "method": "POST",
+   "req_props": {
+    "workspaceId": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "folderId": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "file": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": "binary"
+    }
+   },
+   "req_required": [
+    "workspaceId",
+    "file"
+   ],
+   "req_content_type": "multipart/form-data",
+   "params": [
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "201": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/FileObject"
+     }
+    },
+    "413": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/files/{fileId}/content",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "fileId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "Range",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string",
+      "example": "bytes=0-1048575"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/octet-stream",
+     "schema": {
+      "type": "string",
+      "format": "binary"
+     }
+    },
+    "206": {
+     "ct": "application/octet-stream",
+     "schema": {
+      "type": "string",
+      "format": "binary"
+     }
+    },
+    "404": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    },
+    "416": {
+     "ct": null,
+     "schema": {}
+    }
+   }
+  },
+  {
+   "path": "/api/v1/kb/documents",
+   "method": "POST",
+   "req_props": {
+    "kbId": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "folderId": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "title": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "contentMarkdown": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "kbId",
+    "title",
+    "contentMarkdown"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "201": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/KbDocument"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/kb/documents",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    {
+     "name": "kbId",
+     "in": "query",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "folderId",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "items": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/KbDocument"
+        }
+       },
+       "nextCursor": {
+        "type": "string",
+        "nullable": true
+       },
+       "hasMore": {
+        "type": "boolean"
+       },
+       "total": {
+        "type": "integer",
+        "nullable": true
+       }
+      },
+      "required": [
+       "items",
+       "hasMore"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/kb/documents/{docId}",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "docId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/KbDocument"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/kb/documents/{docId}",
+   "method": "PUT",
+   "req_props": {
+    "expectedVersion": {
+     "type": "integer",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": "int64"
+    },
+    "title": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "contentMarkdown": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "expectedVersion",
+    "title",
+    "contentMarkdown"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "docId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/KbDocument"
+     }
+    },
+    "409": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/kb/documents/{docId}",
+   "method": "DELETE",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "docId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "204": {
+     "ct": null,
+     "schema": {}
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/kb/search",
+   "method": "POST",
+   "req_props": {
+    "kbIds": {
+     "type": "array<string>",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "query": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "limit": {
+     "type": "integer",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "query"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "required": [
+       "indexStatus",
+       "items"
+      ],
+      "properties": {
+       "indexStatus": {
+        "type": "string",
+        "enum": [
+         "HEALTHY",
+         "DEGRADED",
+         "REBUILDING"
+        ]
+       },
+       "items": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/CitationSnippet"
+        }
+       }
+      }
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/providers",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "items": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/ProviderConfigView"
+        }
+       }
+      }
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/providers",
+   "method": "POST",
+   "req_props": {
+    "name": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "baseUrl": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": "uri"
+    },
+    "apiKey": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "defaultModel": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "isMock": {
+     "type": "boolean",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "name",
+    "baseUrl",
+    "apiKey",
+    "defaultModel"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "201": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ProviderConfigView"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/providers/{providerId}/probe",
+   "method": "POST",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "providerId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "status": {
+        "type": "string",
+        "enum": [
+         "AVAILABLE",
+         "AUTH_FAILED",
+         "RATE_LIMITED",
+         "TIMEOUT",
+         "ERROR"
+        ]
+       },
+       "latencyMs": {
+        "type": "integer"
+       },
+       "capabilities": {
+        "type": "object",
+        "properties": {
+         "streaming": {
+          "type": "string",
+          "enum": [
+           "VERIFIED",
+           "UNKNOWN",
+           "UNSUPPORTED"
+          ]
+         },
+         "tools": {
+          "type": "string",
+          "enum": [
+           "VERIFIED",
+           "UNKNOWN",
+           "UNSUPPORTED"
+          ]
+         },
+         "vision": {
+          "type": "string",
+          "enum": [
+           "VERIFIED",
+           "UNKNOWN",
+           "UNSUPPORTED"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/chat/sessions/{sessionId}/messages",
+   "method": "POST",
+   "req_props": {
+    "content": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "mode": {
+     "type": "string",
+     "enum": [
+      "QA",
+      "AGENT"
+     ],
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "kbIds": {
+     "type": "array<string>",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "grantIds": {
+     "type": "array<string>",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "providerId": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "model": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "fileIds": {
+     "type": "array<string>",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "maxSteps": {
+     "type": "integer",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "maxModelCalls": {
+     "type": "integer",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "timeoutSec": {
+     "type": "integer",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "content",
+    "mode"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "sessionId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "202": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "messageId": {
+        "type": "string"
+       },
+       "taskRunId": {
+        "type": "string",
+        "nullable": true
+       },
+       "streamUrl": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/chat/sessions/{sessionId}/messages",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "sessionId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "messageId": {
+           "type": "string"
+          },
+          "role": {
+           "type": "string",
+           "enum": [
+            "USER",
+            "ASSISTANT",
+            "SYSTEM_SUMMARY"
+           ]
+          },
+          "contentText": {
+           "type": "string"
+          },
+          "status": {
+           "type": "string",
+           "enum": [
+            "STREAMING",
+            "COMPLETED",
+            "INTERRUPTED",
+            "CANCELLED",
+            "FAILED"
+           ]
+          },
+          "modelSnapshot": {
+           "type": "object"
+          },
+          "citations": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/CitationSnippet"
+           }
+          },
+          "memoryRefs": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
+          "lastSeq": {
+           "type": "integer",
+           "format": "int64"
+          }
+         },
+         "required": [
+          "messageId",
+          "role",
+          "status",
+          "contentText"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "nextCursor": {
+        "type": "string",
+        "nullable": true
+       },
+       "hasMore": {
+        "type": "boolean"
+       },
+       "total": {
+        "type": "integer",
+        "nullable": true
+       }
+      },
+      "required": [
+       "items",
+       "hasMore"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/tasks/runs/{taskRunId}",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "taskRunId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/TaskRunView"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/tasks/runs/{taskRunId}/events",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "taskRunId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "Last-Event-ID",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "text/event-stream",
+     "schema": {
+      "type": "string"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/memories",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "items": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/MemoryEntry"
+        }
+       }
+      }
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/memories",
+   "method": "POST",
+   "req_props": {
+    "category": {
+     "type": "string",
+     "enum": [
+      "PREFERENCE",
+      "GOAL",
+      "PROJECT",
+      "FACT",
+      "HEALTH",
+      "FINANCE"
+     ],
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "topicKey": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "scope": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "contentText": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "confirmed": {
+     "type": "boolean",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "allowExternalSend": {
+     "type": "boolean",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "statementType": {
+     "type": "string",
+     "enum": [
+      "USER_EXPLICIT",
+      "MODEL_INFERRED",
+      "UNCONFIRMED_GUESS"
+     ],
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "sourceType": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "sourceRefId": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "validFrom": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": "date-time"
+    },
+    "validTo": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": "date-time"
+    }
+   },
+   "req_required": [
+    "category",
+    "topicKey",
+    "contentText",
+    "confirmed"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "201": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/MemoryEntry"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/music/tracks/{trackId}/stream",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "trackId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "Range",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/octet-stream",
+     "schema": {
+      "type": "string",
+      "format": "binary"
+     }
+    },
+    "206": {
+     "ct": "application/octet-stream",
+     "schema": {
+      "type": "string",
+      "format": "binary"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    },
+    "416": {
+     "ct": null,
+     "schema": {}
+    }
+   }
+  },
+  {
+   "path": "/api/v1/tools/timers",
+   "method": "POST",
+   "req_props": {
+    "mode": {
+     "type": "string",
+     "enum": [
+      "POMODORO",
+      "COUNTDOWN"
+     ],
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "durationSec": {
+     "type": "integer",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "mode",
+    "durationSec"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "201": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "timerId": {
+        "type": "string"
+       },
+       "endAtUtc": {
+        "type": "string",
+        "format": "date-time"
+       },
+       "status": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/sys/health",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "status": {
+        "type": "string",
+        "enum": [
+         "UP",
+         "DEGRADED"
+        ]
+       },
+       "components": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/auth/me",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/UserProfile"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/auth/approvals",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    {
+     "name": "status",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "items": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/ApprovalTicket"
+        }
+       },
+       "nextCursor": {
+        "type": "string",
+        "nullable": true
+       },
+       "hasMore": {
+        "type": "boolean"
+       },
+       "total": {
+        "type": "integer",
+        "nullable": true
+       }
+      },
+      "required": [
+       "items",
+       "hasMore"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/workspace/apps/{appKey}",
+   "method": "PATCH",
+   "req_props": {
+    "enabled": {
+     "type": "boolean",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "enabled"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "appKey",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "appKey": {
+        "type": "string"
+       },
+       "displayName": {
+        "type": "string"
+       },
+       "enabled": {
+        "type": "boolean"
+       },
+       "routePath": {
+        "type": "string"
+       },
+       "iconKey": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "appKey",
+       "enabled"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/workspace/recent",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "appKey": {
+           "type": "string"
+          },
+          "targetRefId": {
+           "type": "string"
+          },
+          "lastOpenedAt": {
+           "type": "string",
+           "format": "date-time"
+          }
+         },
+         "required": [
+          "appKey",
+          "lastOpenedAt"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "nextCursor": {
+        "type": "string",
+        "nullable": true
+       },
+       "hasMore": {
+        "type": "boolean"
+       },
+       "total": {
+        "type": "integer",
+        "nullable": true
+       }
+      },
+      "required": [
+       "items",
+       "hasMore"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/workspace/recent",
+   "method": "POST",
+   "req_props": {
+    "appKey": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "targetRefId": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": true,
+     "format": null
+    }
+   },
+   "req_required": [
+    "appKey"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "appKey": {
+        "type": "string"
+       },
+       "targetRefId": {
+        "type": "string"
+       },
+       "lastOpenedAt": {
+        "type": "string",
+        "format": "date-time"
+       }
+      },
+      "required": [
+       "appKey",
+       "lastOpenedAt"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/workspace/notifications",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "notificationId": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          },
+          "summary": {
+           "type": "string"
+          },
+          "isRead": {
+           "type": "boolean"
+          },
+          "createdAt": {
+           "type": "string",
+           "format": "date-time"
+          }
+         },
+         "required": [
+          "notificationId",
+          "isRead"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "nextCursor": {
+        "type": "string",
+        "nullable": true
+       },
+       "hasMore": {
+        "type": "boolean"
+       },
+       "total": {
+        "type": "integer",
+        "nullable": true
+       }
+      },
+      "required": [
+       "items",
+       "hasMore"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/workspace/notifications/{id}/read",
+   "method": "POST",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "204": {
+     "ct": null,
+     "schema": {}
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/files",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    {
+     "name": "workspaceId",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "folderId",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "items": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/FileObject"
+        }
+       },
+       "nextCursor": {
+        "type": "string",
+        "nullable": true
+       },
+       "hasMore": {
+        "type": "boolean"
+       },
+       "total": {
+        "type": "integer",
+        "nullable": true
+       }
+      },
+      "required": [
+       "items",
+       "hasMore"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/files/{fileId}",
+   "method": "DELETE",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "fileId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "204": {
+     "ct": null,
+     "schema": {}
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/kb/bases",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "kbId": {
+           "type": "string"
+          },
+          "name": {
+           "type": "string"
+          },
+          "description": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "kbId",
+          "name"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "nextCursor": {
+        "type": "string",
+        "nullable": true
+       },
+       "hasMore": {
+        "type": "boolean"
+       },
+       "total": {
+        "type": "integer",
+        "nullable": true
+       }
+      },
+      "required": [
+       "items",
+       "hasMore"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/kb/bases",
+   "method": "POST",
+   "req_props": {
+    "name": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "description": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "name"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "201": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "kbId": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       },
+       "description": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "kbId",
+       "name"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/kb/bases/{kbId}/folders",
+   "method": "POST",
+   "req_props": {
+    "name": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "parentId": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": true,
+     "format": null
+    }
+   },
+   "req_required": [
+    "name"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "kbId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "201": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "folderId": {
+        "type": "string"
+       },
+       "kbId": {
+        "type": "string"
+       },
+       "parentId": {
+        "type": "string",
+        "nullable": true
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "folderId",
+       "kbId",
+       "name"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/kb/bases/{kbId}/folders",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "kbId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    {
+     "name": "parentId",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "folderId": {
+           "type": "string"
+          },
+          "kbId": {
+           "type": "string"
+          },
+          "parentId": {
+           "type": "string",
+           "nullable": true
+          },
+          "name": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "folderId",
+          "kbId",
+          "name"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "nextCursor": {
+        "type": "string",
+        "nullable": true
+       },
+       "hasMore": {
+        "type": "boolean"
+       },
+       "total": {
+        "type": "integer",
+        "nullable": true
+       }
+      },
+      "required": [
+       "items",
+       "hasMore"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/kb/bases/{kbId}/folders/{folderId}",
+   "method": "PATCH",
+   "req_props": {
+    "parentId": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": true,
+     "format": null
+    }
+   },
+   "req_required": [
+    "parentId"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "kbId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "folderId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "folderId": {
+        "type": "string"
+       },
+       "kbId": {
+        "type": "string"
+       },
+       "parentId": {
+        "type": "string",
+        "nullable": true
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "folderId",
+       "kbId",
+       "name"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/kb/documents/{docId}/location",
+   "method": "PATCH",
+   "req_props": {
+    "folderId": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": true,
+     "format": null
+    },
+    "expectedVersion": {
+     "type": "integer",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "folderId",
+    "expectedVersion"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "docId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/KbDocument"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/kb/documents/import",
+   "method": "POST",
+   "req_props": {
+    "kbId": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "folderId": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": true,
+     "format": null
+    },
+    "fileId": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "title": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "mode": {
+     "type": "string",
+     "enum": [
+      "PREVIEW",
+      "COMMIT"
+     ],
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "sourceHash": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "kbId",
+    "fileId",
+    "mode"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "previewMarkdown": {
+        "type": "string"
+       },
+       "title": {
+        "type": "string"
+       },
+       "sourceHash": {
+        "type": "string"
+       },
+       "document": {
+        "$ref": "#/components/schemas/KbDocument"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/kb/documents/{docId}/export",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "docId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "title": {
+        "type": "string"
+       },
+       "markdown": {
+        "type": "string"
+       },
+       "sourceFileId": {
+        "type": "string",
+        "nullable": true,
+        "maxLength": 36
+       },
+       "revisionId": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "title",
+       "markdown",
+       "revisionId"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/kb/citations/resolve",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "docId",
+     "in": "query",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "revisionId",
+     "in": "query",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "charStart",
+     "in": "query",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "format": "int64"
+     }
+    },
+    {
+     "name": "charEnd",
+     "in": "query",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "format": "int64"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/CitationSnippet"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/providers/{providerId}",
+   "method": "PATCH",
+   "req_props": {
+    "name": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "baseUrl": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "apiKey": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "defaultModel": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "enabled": {
+     "type": "boolean",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "providerId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ProviderConfigView"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/providers/{providerId}",
+   "method": "DELETE",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "providerId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "204": {
+     "ct": null,
+     "schema": {}
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/chat/sessions",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "sessionId": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          },
+          "mode": {
+           "type": "string",
+           "enum": [
+            "QA",
+            "AGENT"
+           ]
+          },
+          "activeProviderId": {
+           "type": "string"
+          },
+          "activeModel": {
+           "type": "string"
+          },
+          "boundKbIds": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          }
+         },
+         "required": [
+          "sessionId",
+          "title",
+          "mode"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "nextCursor": {
+        "type": "string",
+        "nullable": true
+       },
+       "hasMore": {
+        "type": "boolean"
+       },
+       "total": {
+        "type": "integer",
+        "nullable": true
+       }
+      },
+      "required": [
+       "items",
+       "hasMore"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/chat/sessions",
+   "method": "POST",
+   "req_props": {
+    "title": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "mode": {
+     "type": "string",
+     "enum": [
+      "QA",
+      "AGENT"
+     ],
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "providerId": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "model": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "kbIds": {
+     "type": "array<string>",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "title",
+    "mode"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "201": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "sessionId": {
+        "type": "string"
+       },
+       "title": {
+        "type": "string"
+       },
+       "mode": {
+        "type": "string",
+        "enum": [
+         "QA",
+         "AGENT"
+        ]
+       },
+       "activeProviderId": {
+        "type": "string"
+       },
+       "activeModel": {
+        "type": "string"
+       },
+       "boundKbIds": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "sessionId",
+       "title",
+       "mode"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/chat/sessions/{sessionId}",
+   "method": "PATCH",
+   "req_props": {
+    "providerId": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "model": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "kbIds": {
+     "type": "array<string>",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "mode": {
+     "type": "string",
+     "enum": [
+      "QA",
+      "AGENT"
+     ],
+     "required": false,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "sessionId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "sessionId": {
+        "type": "string"
+       },
+       "title": {
+        "type": "string"
+       },
+       "mode": {
+        "type": "string",
+        "enum": [
+         "QA",
+         "AGENT"
+        ]
+       },
+       "activeProviderId": {
+        "type": "string"
+       },
+       "activeModel": {
+        "type": "string"
+       },
+       "boundKbIds": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "sessionId",
+       "title",
+       "mode"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/chat/messages/{messageId}",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "messageId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "messageId": {
+        "type": "string"
+       },
+       "role": {
+        "type": "string",
+        "enum": [
+         "USER",
+         "ASSISTANT",
+         "SYSTEM_SUMMARY"
+        ]
+       },
+       "contentText": {
+        "type": "string"
+       },
+       "status": {
+        "type": "string",
+        "enum": [
+         "STREAMING",
+         "COMPLETED",
+         "INTERRUPTED",
+         "CANCELLED",
+         "FAILED"
+        ]
+       },
+       "modelSnapshot": {
+        "type": "object"
+       },
+       "citations": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/CitationSnippet"
+        }
+       },
+       "memoryRefs": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "lastSeq": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "required": [
+       "messageId",
+       "role",
+       "status",
+       "contentText"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/chat/streams/{messageId}",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "messageId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "Last-Event-ID",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "afterSeq",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "format": "int64"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "text/event-stream",
+     "schema": {
+      "type": "string"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/chat/messages/{messageId}/cancel",
+   "method": "POST",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "messageId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "messageId": {
+        "type": "string"
+       },
+       "role": {
+        "type": "string",
+        "enum": [
+         "USER",
+         "ASSISTANT",
+         "SYSTEM_SUMMARY"
+        ]
+       },
+       "contentText": {
+        "type": "string"
+       },
+       "status": {
+        "type": "string",
+        "enum": [
+         "STREAMING",
+         "COMPLETED",
+         "INTERRUPTED",
+         "CANCELLED",
+         "FAILED"
+        ]
+       },
+       "modelSnapshot": {
+        "type": "object"
+       },
+       "citations": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/CitationSnippet"
+        }
+       },
+       "memoryRefs": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "lastSeq": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "required": [
+       "messageId",
+       "role",
+       "status",
+       "contentText"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/tasks/todos",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "todoId": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          },
+          "dueAt": {
+           "type": "string",
+           "format": "date-time"
+          },
+          "status": {
+           "type": "string",
+           "enum": [
+            "OPEN",
+            "DONE"
+           ]
+          }
+         },
+         "required": [
+          "todoId",
+          "title",
+          "status"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "nextCursor": {
+        "type": "string",
+        "nullable": true
+       },
+       "hasMore": {
+        "type": "boolean"
+       },
+       "total": {
+        "type": "integer",
+        "nullable": true
+       }
+      },
+      "required": [
+       "items",
+       "hasMore"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/tasks/todos",
+   "method": "POST",
+   "req_props": {
+    "title": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "dueAt": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": "date-time"
+    }
+   },
+   "req_required": [
+    "title"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "201": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "todoId": {
+        "type": "string"
+       },
+       "title": {
+        "type": "string"
+       },
+       "dueAt": {
+        "type": "string",
+        "format": "date-time"
+       },
+       "status": {
+        "type": "string",
+        "enum": [
+         "OPEN",
+         "DONE"
+        ]
+       }
+      },
+      "required": [
+       "todoId",
+       "title",
+       "status"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/tasks/todos/{todoId}",
+   "method": "PATCH",
+   "req_props": {
+    "title": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "dueAt": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": "date-time"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "OPEN",
+      "DONE"
+     ],
+     "required": false,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "todoId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "todoId": {
+        "type": "string"
+       },
+       "title": {
+        "type": "string"
+       },
+       "dueAt": {
+        "type": "string",
+        "format": "date-time"
+       },
+       "status": {
+        "type": "string",
+        "enum": [
+         "OPEN",
+         "DONE"
+        ]
+       }
+      },
+      "required": [
+       "todoId",
+       "title",
+       "status"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/tasks/runs",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    {
+     "name": "status",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "items": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/TaskRunView"
+        }
+       },
+       "nextCursor": {
+        "type": "string",
+        "nullable": true
+       },
+       "hasMore": {
+        "type": "boolean"
+       },
+       "total": {
+        "type": "integer",
+        "nullable": true
+       }
+      },
+      "required": [
+       "items",
+       "hasMore"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/tasks/runs/{taskRunId}/pause",
+   "method": "POST",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "taskRunId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/TaskRunView"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/tasks/runs/{taskRunId}/resume",
+   "method": "POST",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "taskRunId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/TaskRunView"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/tasks/runs/{taskRunId}/cancel",
+   "method": "POST",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "taskRunId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/TaskRunView"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/tasks/runs/{taskRunId}/reconcile",
+   "method": "POST",
+   "req_props": {
+    "stepId": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "outcome": {
+     "type": "string",
+     "enum": [
+      "CONFIRMED_APPLIED",
+      "CONFIRMED_NOT_APPLIED",
+      "ABANDON"
+     ],
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "evidence": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "stepId",
+    "outcome",
+    "evidence"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "taskRunId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/TaskRunView"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/tasks/runs/{taskRunId}/clarification",
+   "method": "POST",
+   "req_props": {
+    "goal": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "fileIds": {
+     "type": "array<string>",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "kbIds": {
+     "type": "array<string>",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "grantIds": {
+     "type": "array<string>",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "goal",
+    "grantIds"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "taskRunId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/TaskRunView"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/tasks/runs/{taskRunId}/provider",
+   "method": "POST",
+   "req_props": {
+    "providerId": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "model": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "grantIds": {
+     "type": "array<string>",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "providerId",
+    "model",
+    "grantIds"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "taskRunId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/TaskRunView"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/memories/{memoryId}",
+   "method": "PATCH",
+   "req_props": {
+    "expectedVersion": {
+     "type": "integer",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "contentText": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "action": {
+     "type": "string",
+     "enum": [
+      "CORRECT",
+      "CONFIRM",
+      "REJECT",
+      "SUPERSEDE",
+      "REVOKE_EXTERNAL_SEND"
+     ],
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "replacedMemoryId": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": true,
+     "format": null
+    },
+    "validFrom": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": "date-time"
+    },
+    "validTo": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": "date-time"
+    }
+   },
+   "req_required": [
+    "expectedVersion",
+    "action"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "memoryId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/MemoryEntry"
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/memories/{memoryId}",
+   "method": "DELETE",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "memoryId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "expectedVersion",
+     "in": "query",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "format": "int64"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "204": {
+     "ct": null,
+     "schema": {}
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/extensions/tools",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "toolKey": {
+           "type": "string"
+          },
+          "toolVersion": {
+           "type": "string"
+          },
+          "enabled": {
+           "type": "boolean"
+          },
+          "riskLevel": {
+           "type": "string"
+          },
+          "inputSchema": {
+           "type": "object"
+          },
+          "outputSchema": {
+           "type": "object"
+          }
+         },
+         "required": [
+          "toolKey",
+          "toolVersion",
+          "enabled"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "nextCursor": {
+        "type": "string",
+        "nullable": true
+       },
+       "hasMore": {
+        "type": "boolean"
+       },
+       "total": {
+        "type": "integer",
+        "nullable": true
+       }
+      },
+      "required": [
+       "items",
+       "hasMore"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/extensions/tools/{toolKey}",
+   "method": "PATCH",
+   "req_props": {
+    "toolVersion": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "enabled": {
+     "type": "boolean",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "toolVersion",
+    "enabled"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "toolKey",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "toolKey": {
+        "type": "string"
+       },
+       "toolVersion": {
+        "type": "string"
+       },
+       "enabled": {
+        "type": "boolean"
+       },
+       "riskLevel": {
+        "type": "string"
+       },
+       "inputSchema": {
+        "type": "object"
+       },
+       "outputSchema": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "toolKey",
+       "toolVersion",
+       "enabled"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/music/tracks",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    {
+     "name": "artist",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "album",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "trackId": {
+           "type": "string"
+          },
+          "fileId": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          },
+          "artist": {
+           "type": "string"
+          },
+          "album": {
+           "type": "string"
+          },
+          "coverFileId": {
+           "type": "string"
+          },
+          "durationSec": {
+           "type": "number"
+          },
+          "mimeType": {
+           "type": "string"
+          },
+          "status": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "trackId",
+          "fileId",
+          "title",
+          "status"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "nextCursor": {
+        "type": "string",
+        "nullable": true
+       },
+       "hasMore": {
+        "type": "boolean"
+       },
+       "total": {
+        "type": "integer",
+        "nullable": true
+       }
+      },
+      "required": [
+       "items",
+       "hasMore"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/music/tracks",
+   "method": "POST",
+   "req_props": {
+    "fileId": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "title": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "artist": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "album": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "fileId"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": null,
+     "in": null,
+     "required": false,
+     "schema": null
+    }
+   ],
+   "responses": {
+    "201": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "trackId": {
+        "type": "string"
+       },
+       "fileId": {
+        "type": "string"
+       },
+       "title": {
+        "type": "string"
+       },
+       "artist": {
+        "type": "string"
+       },
+       "album": {
+        "type": "string"
+       },
+       "coverFileId": {
+        "type": "string"
+       },
+       "durationSec": {
+        "type": "number"
+       },
+       "mimeType": {
+        "type": "string"
+       },
+       "status": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "trackId",
+       "fileId",
+       "title",
+       "status"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/music/tracks/{trackId}",
+   "method": "PATCH",
+   "req_props": {
+    "title": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "artist": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "album": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "coverFileId": {
+     "type": "string",
+     "enum": null,
+     "required": false,
+     "nullable": true,
+     "format": null
+    }
+   },
+   "req_required": [],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "trackId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "trackId": {
+        "type": "string"
+       },
+       "fileId": {
+        "type": "string"
+       },
+       "title": {
+        "type": "string"
+       },
+       "artist": {
+        "type": "string"
+       },
+       "album": {
+        "type": "string"
+       },
+       "coverFileId": {
+        "type": "string"
+       },
+       "durationSec": {
+        "type": "number"
+       },
+       "mimeType": {
+        "type": "string"
+       },
+       "status": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "trackId",
+       "fileId",
+       "title",
+       "status"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/music/queue",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "deviceId",
+     "in": "query",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "deviceId": {
+        "type": "string"
+       },
+       "trackIds": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "currentIndex": {
+        "type": "integer",
+        "format": "int64"
+       },
+       "positionSec": {
+        "type": "number",
+        "minimum": 0
+       },
+       "playMode": {
+        "type": "string",
+        "enum": [
+         "SEQUENCE"
+        ]
+       },
+       "volume": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       },
+       "version": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "required": [
+       "deviceId",
+       "trackIds",
+       "currentIndex",
+       "positionSec",
+       "version"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/music/queue",
+   "method": "PUT",
+   "req_props": {
+    "deviceId": {
+     "type": "string",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "trackIds": {
+     "type": "array<string>",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "currentIndex": {
+     "type": "integer",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": "int64"
+    },
+    "positionSec": {
+     "type": "number",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    },
+    "volume": {
+     "type": "number",
+     "enum": null,
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "playMode": {
+     "type": "string",
+     "enum": [
+      "SEQUENCE"
+     ],
+     "required": false,
+     "nullable": false,
+     "format": null
+    },
+    "expectedVersion": {
+     "type": "integer",
+     "enum": null,
+     "required": true,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "deviceId",
+    "trackIds",
+    "currentIndex",
+    "positionSec",
+    "expectedVersion"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "deviceId": {
+        "type": "string"
+       },
+       "trackIds": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "currentIndex": {
+        "type": "integer",
+        "format": "int64"
+       },
+       "positionSec": {
+        "type": "number",
+        "minimum": 0
+       },
+       "playMode": {
+        "type": "string",
+        "enum": [
+         "SEQUENCE"
+        ]
+       },
+       "volume": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       },
+       "version": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "required": [
+       "deviceId",
+       "trackIds",
+       "currentIndex",
+       "positionSec",
+       "version"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/tools/timers/{timerId}",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "timerId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "timerId": {
+        "type": "string"
+       },
+       "status": {
+        "type": "string",
+        "enum": [
+         "RUNNING",
+         "PAUSED",
+         "COMPLETED",
+         "CANCELLED"
+        ]
+       },
+       "endAtUtc": {
+        "type": "string",
+        "format": "date-time",
+        "nullable": true
+       },
+       "remainingSec": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "required": [
+       "timerId",
+       "status"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/tools/timers/{timerId}",
+   "method": "PATCH",
+   "req_props": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "PAUSE",
+      "RESUME",
+      "CANCEL"
+     ],
+     "required": true,
+     "nullable": false,
+     "format": null
+    }
+   },
+   "req_required": [
+    "action"
+   ],
+   "req_content_type": "application/json",
+   "params": [
+    {
+     "name": "timerId",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "X-CSRF-Token",
+     "in": "header",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "timerId": {
+        "type": "string"
+       },
+       "status": {
+        "type": "string",
+        "enum": [
+         "RUNNING",
+         "PAUSED",
+         "COMPLETED",
+         "CANCELLED"
+        ]
+       },
+       "endAtUtc": {
+        "type": "string",
+        "format": "date-time",
+        "nullable": true
+       },
+       "remainingSec": {
+        "type": "integer",
+        "format": "int64"
+       }
+      },
+      "required": [
+       "timerId",
+       "status"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  },
+  {
+   "path": "/api/v1/sys/audit-events",
+   "method": "GET",
+   "req_props": {},
+   "req_required": [],
+   "req_content_type": null,
+   "params": [
+    {
+     "name": "cursor",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     }
+    },
+    {
+     "name": "taskRunId",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    },
+    {
+     "name": "traceId",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "responses": {
+    "200": {
+     "ct": "application/json",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "eventId": {
+           "type": "string"
+          },
+          "traceId": {
+           "type": "string"
+          },
+          "taskRunId": {
+           "type": "string"
+          },
+          "stepId": {
+           "type": "string"
+          },
+          "action": {
+           "type": "string"
+          },
+          "decision": {
+           "type": "string"
+          },
+          "reasonCode": {
+           "type": "string"
+          },
+          "createdAt": {
+           "type": "string",
+           "format": "date-time"
+          }
+         },
+         "required": [
+          "eventId",
+          "traceId",
+          "action",
+          "decision",
+          "createdAt"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "nextCursor": {
+        "type": "string",
+        "nullable": true
+       },
+       "hasMore": {
+        "type": "boolean"
+       },
+       "total": {
+        "type": "integer",
+        "nullable": true
+       }
+      },
+      "required": [
+       "items",
+       "hasMore"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "default": {
+     "ct": "application/json",
+     "schema": {
+      "$ref": "#/components/schemas/ErrorResponse"
+     }
+    }
+   }
+  }
+ ],
+ "schemas": {
+  "ErrorResponse": {
+   "code": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "message": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "traceId": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "retryable": {
+    "type": "boolean",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "retryAfterSeconds": {
+    "type": "integer",
+    "enum": null,
+    "required": false,
+    "nullable": true
+   },
+   "userAction": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": true
+   },
+   "details": {
+    "type": "object",
+    "enum": null,
+    "required": false,
+    "nullable": true
+   }
+  },
+  "UserProfile": {
+   "userId": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "username": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "role": {
+    "type": "string",
+    "enum": [
+     "USER",
+     "ADMIN"
+    ],
+    "required": true,
+    "nullable": false
+   },
+   "timezone": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   },
+   "quotaBytes": {
+    "type": "integer",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   },
+   "enabledApps": {
+    "type": "array<string>",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   }
+  },
+  "AuthGrant": {
+   "grantId": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "resourceDomain": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "resourceScopeRef": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   },
+   "actionScope": {
+    "type": "string",
+    "enum": [
+     "READ",
+     "WRITE",
+     "DELETE",
+     "EXTERNAL_SEND"
+    ],
+    "required": true,
+    "nullable": false
+   },
+   "destination": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": true
+   },
+   "grantVersion": {
+    "type": "integer",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "PENDING",
+     "ACTIVE",
+     "REVOKED",
+     "EXPIRED"
+    ],
+    "required": true,
+    "nullable": false
+   }
+  },
+  "CreateGrantRequest": {
+   "granteeType": {
+    "type": "string",
+    "enum": [
+     "AGENT",
+     "TASK",
+     "MCP"
+    ],
+    "required": true,
+    "nullable": false
+   },
+   "resourceDomain": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "resourceScopeRef": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   },
+   "actionScope": {
+    "type": "string",
+    "enum": [
+     "READ",
+     "WRITE",
+     "DELETE",
+     "EXTERNAL_SEND"
+    ],
+    "required": true,
+    "nullable": false
+   },
+   "destination": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": true
+   },
+   "expiresAt": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": true
+   }
+  },
+  "ApprovalTicket": {
+   "approvalId": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "actionType": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "targetId": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "targetVersion": {
+    "type": "integer",
+    "enum": null,
+    "required": false,
+    "nullable": true
+   },
+   "destination": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": true
+   },
+   "canonicalParamsHash": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "impactSummary": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "PENDING",
+     "APPROVED",
+     "REJECTED",
+     "EXPIRED",
+     "CONSUMED",
+     "INVALIDATED"
+    ],
+    "required": true,
+    "nullable": false
+   },
+   "expiresAt": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   }
+  },
+  "FileObject": {
+   "fileId": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "workspaceId": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "displayName": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "mimeType": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   },
+   "sizeBytes": {
+    "type": "integer",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "sha256": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "STAGING",
+     "ACTIVE",
+     "RECYCLED",
+     "PURGING",
+     "PURGED"
+    ],
+    "required": true,
+    "nullable": false
+   }
+  },
+  "KbDocument": {
+   "docId": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "kbId": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "title": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "currentRevisionId": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "version": {
+    "type": "integer",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "ACTIVE",
+     "ARCHIVED",
+     "DELETED"
+    ],
+    "required": true,
+    "nullable": false
+   },
+   "folderId": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": true
+   },
+   "contentMarkdown": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   },
+   "sourceFileId": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": true
+   }
+  },
+  "CitationSnippet": {
+   "docId": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "revisionId": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "headingPath": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   },
+   "charStart": {
+    "type": "integer",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "charEnd": {
+    "type": "integer",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "excerpt": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   }
+  },
+  "ProviderConfigView": {
+   "providerId": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "name": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "baseUrl": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "maskedKey": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "defaultModel": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "isMock": {
+    "type": "boolean",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "UNVERIFIED",
+     "AVAILABLE",
+     "AUTH_FAILED",
+     "RATE_LIMITED",
+     "DISABLED"
+    ],
+    "required": true,
+    "nullable": false
+   }
+  },
+  "TaskRunView": {
+   "taskRunId": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "QUEUED",
+     "RUNNING",
+     "SUCCEEDED",
+     "PARTIAL",
+     "FAILED",
+     "PENDING_RECONCILE",
+     "CANCELLED"
+    ],
+    "required": true,
+    "nullable": false
+   },
+   "subStatus": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": true
+   },
+   "artifacts": {
+    "type": "array<object>",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   },
+   "createdAt": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "planVersion": {
+    "type": "integer",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   },
+   "steps": {
+    "type": "array<object>",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   },
+   "latestSeq": {
+    "type": "integer",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   },
+   "notificationPending": {
+    "type": "boolean",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   },
+   "errorCode": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   }
+  },
+  "MemoryEntry": {
+   "memoryId": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "category": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "topicKey": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "scope": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "contentText": {
+    "type": "string",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "status": {
+    "type": "string",
+    "enum": [
+     "CANDIDATE",
+     "CONFIRMED",
+     "REJECTED",
+     "CONFLICT_PENDING",
+     "EXPIRED",
+     "REVOKED",
+     "SUPERSEDED"
+    ],
+    "required": true,
+    "nullable": false
+   },
+   "allowExternalSend": {
+    "type": "boolean",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   },
+   "version": {
+    "type": "integer",
+    "enum": null,
+    "required": true,
+    "nullable": false
+   },
+   "sourceType": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   },
+   "sourceRefId": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   },
+   "validFrom": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   },
+   "validTo": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   },
+   "statementType": {
+    "type": "string",
+    "enum": null,
+    "required": false,
+    "nullable": false
+   }
+  }
+ }
+}

@@ -1,0 +1,107 @@
+﻿[
+    {
+        "method":  "POST",
+        "path":  "/chat/sessions",
+        "status":  "201",
+        "note":  "expect201",
+        "body":  "{\"sessionId\":\"chs_ede5792cd62440fdb6e1a0b84c68ff52\",\"title\":\"契约审查会话\",\"mode\":\"QA\",\"activeProviderId\":null,\"activeModel\":null,\"boundKbIds\":[],\"createdAt\":\"2026-12-07T09:01:27.0237068\",\"updatedAt\":\"2026-12-07T09:01:27.0237068\"}"
+    },
+    {
+        "method":  "PATCH",
+        "path":  "/chat/sessions/chs_ede5792cd62440fdb6e1a0b84c68ff52",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"sessionId\":\"chs_ede5792cd62440fdb6e1a0b84c68ff52\",\"title\":\"契约审查会话\",\"mode\":\"QA\",\"activeProviderId\":null,\"activeModel\":\"mock-x\",\"boundKbIds\":[],\"createdAt\":\"2026-12-07T09:01:27.024\",\"updatedAt\":\"2026-12-07T09:01:27.1178875\"}"
+    },
+    {
+        "method":  "POST",
+        "path":  "/chat/sessions/chs_ede5792cd62440fdb6e1a0b84c68ff52/messages",
+        "status":  "202",
+        "note":  "expect202",
+        "body":  "{\"messageId\":\"msg_f36c75f7a0c54cfcbaae0ddaf6087e42\",\"taskRunId\":null,\"streamUrl\":\"/api/v1/chat/streams/msg_f36c75f7a0c54cfcbaae0ddaf6087e42\"}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/chat/sessions/chs_ede5792cd62440fdb6e1a0b84c68ff52/messages",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"items\":[{\"messageId\":\"msg_59e48ba2474342a8b61c315e8da7b032\",\"role\":\"USER\",\"contentText\":\"你好，测试契约\",\"status\":\"COMPLETED\",\"modelSnapshot\":null,\"citations\":[],\"memoryRefs\":[],\"lastSeq\":0},{\"messageId\":\"msg_f36c75f7a0c54cfcbaae0ddaf6087e42\",\"role\":\"ASSISTANT\",\"contentText\":\"\",\"status\":\"STREAMING\",\"modelSnapshot\":{\"mock\":true,\"mode\":\"QA\",\"model\":\"mock-x\",\"providerId\":\"prv_alice_mock\",\"providerName\":\"D"
+    },
+    {
+        "method":  "PATCH",
+        "path":  "/workspace/apps/files",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"appKey\":\"files\",\"displayName\":\"文件\",\"enabled\":true,\"routePath\":\"/files\",\"iconKey\":\"folder\"}"
+    },
+    {
+        "method":  "POST",
+        "path":  "/workspace/recent",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"appKey\":\"files\",\"targetRefId\":null,\"lastOpenedAt\":\"2026-12-07T09:01:27.285839400Z\"}"
+    },
+    {
+        "method":  "POST",
+        "path":  "/kb/bases",
+        "status":  "201",
+        "note":  "expect201",
+        "body":  "{\"kbId\":\"kbb_2e51590914f64d848f35e4cb400534c8\",\"name\":\"契约审查库\",\"description\":\"tmp\"}"
+    },
+    {
+        "method":  "POST",
+        "path":  "/kb/bases/kbb_2e51590914f64d848f35e4cb400534c8/folders",
+        "status":  "201",
+        "note":  "expect201",
+        "body":  "{\"folderId\":\"kbf_41cb8aeab8644fdab16c71c591b3dafc\",\"kbId\":\"kbb_2e51590914f64d848f35e4cb400534c8\",\"parentId\":null,\"name\":\"目录A\"}"
+    },
+    {
+        "method":  "PATCH",
+        "path":  "/kb/bases/kbb_2e51590914f64d848f35e4cb400534c8/folders/kbf_41cb8aeab8644fdab16c71c591b3dafc",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"folderId\":\"kbf_41cb8aeab8644fdab16c71c591b3dafc\",\"kbId\":\"kbb_2e51590914f64d848f35e4cb400534c8\",\"parentId\":null,\"name\":\"目录A\"}"
+    },
+    {
+        "method":  "POST",
+        "path":  "/kb/documents",
+        "status":  "201",
+        "note":  "expect201",
+        "body":  "{\"docId\":\"doc_382a131bb70345a78ea9b5d6c646dc09\",\"kbId\":\"kbb_2e51590914f64d848f35e4cb400534c8\",\"folderId\":null,\"title\":\"契约审查文档\",\"currentRevisionId\":\"rev_70dd33a2eb554ff38369fd54650696ab\",\"version\":1,\"status\":\"ACTIVE\",\"sourceFileId\":null,\"contentMarkdown\":\"# 标题\\n\\n契约审查关键词喵喵测试。\"}"
+    },
+    {
+        "method":  "PUT",
+        "path":  "/kb/documents/doc_382a131bb70345a78ea9b5d6c646dc09",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"docId\":\"doc_382a131bb70345a78ea9b5d6c646dc09\",\"kbId\":\"kbb_2e51590914f64d848f35e4cb400534c8\",\"folderId\":null,\"title\":\"契约审查文档V2\",\"currentRevisionId\":\"rev_7e0524b4681d4aa78bff2c6bd2b40e19\",\"version\":2,\"status\":\"ACTIVE\",\"sourceFileId\":null,\"contentMarkdown\":\"# 标题V2\\n\\n契约审查关键词喵喵测试更新。\"}"
+    },
+    {
+        "method":  "PATCH",
+        "path":  "/kb/documents/doc_382a131bb70345a78ea9b5d6c646dc09/location",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"docId\":\"doc_382a131bb70345a78ea9b5d6c646dc09\",\"kbId\":\"kbb_2e51590914f64d848f35e4cb400534c8\",\"folderId\":null,\"title\":\"契约审查文档V2\",\"currentRevisionId\":\"rev_7e0524b4681d4aa78bff2c6bd2b40e19\",\"version\":3,\"status\":\"ACTIVE\",\"sourceFileId\":null,\"contentMarkdown\":\"# 标题V2\\n\\n契约审查关键词喵喵测试更新。\"}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/kb/documents/doc_382a131bb70345a78ea9b5d6c646dc09",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"docId\":\"doc_382a131bb70345a78ea9b5d6c646dc09\",\"kbId\":\"kbb_2e51590914f64d848f35e4cb400534c8\",\"folderId\":null,\"title\":\"契约审查文档V2\",\"currentRevisionId\":\"rev_7e0524b4681d4aa78bff2c6bd2b40e19\",\"version\":3,\"status\":\"ACTIVE\",\"sourceFileId\":null,\"contentMarkdown\":\"# 标题V2\\n\\n契约审查关键词喵喵测试更新。\"}"
+    },
+    {
+        "method":  "POST",
+        "path":  "/kb/search",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"indexStatus\":\"HEALTHY\",\"items\":[{\"docId\":\"doc_382a131bb70345a78ea9b5d6c646dc09\",\"docTitle\":\"契约审查文档V2\",\"revisionId\":\"rev_7e0524b4681d4aa78bff2c6bd2b40e19\",\"headingPath\":\"标题V2\",\"charStart\":8,\"charEnd\":22,\"excerpt\":\"契约审查关键词喵喵测试更新。\"}]}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/kb/documents/doc_382a131bb70345a78ea9b5d6c646dc09/export",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"title\":\"契约审查文档V2\",\"markdown\":\"# 标题V2\\n\\n契约审查关键词喵喵测试更新。\",\"sourceFileId\":null,\"revisionId\":\"rev_7e0524b4681d4aa78bff2c6bd2b40e19\"}"
+    }
+]

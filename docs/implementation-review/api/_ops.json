@@ -1,0 +1,2009 @@
+[
+ {
+  "path": "/api/v1/auth/register",
+  "method": "POST",
+  "summary": "Register a personal user account",
+  "tags": [
+   "Auth"
+  ],
+  "operationId": "post_api_v1_auth_register",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "201": "#/components/schemas/UserProfile",
+   "409": "#/components/schemas/ErrorResponse",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/auth/login",
+  "method": "POST",
+  "summary": "Authenticate user and issue session token",
+  "tags": [
+   "Auth"
+  ],
+  "operationId": "post_api_v1_auth_login",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "200": "object",
+   "401": "#/components/schemas/ErrorResponse",
+   "429": "#/components/schemas/ErrorResponse",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/auth/logout",
+  "method": "POST",
+  "summary": "Revoke current session",
+  "tags": [
+   "Auth"
+  ],
+  "operationId": "post_api_v1_auth_logout",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "204": null,
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/auth/grants",
+  "method": "GET",
+  "summary": "List active and historical grants for current user",
+  "tags": [
+   "Auth"
+  ],
+  "operationId": "get_api_v1_auth_grants",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": []
+ },
+ {
+  "path": "/api/v1/auth/grants",
+  "method": "POST",
+  "summary": "Create a scoped grant for Agent or Task",
+  "tags": [
+   "Auth"
+  ],
+  "operationId": "post_api_v1_auth_grants",
+  "req": "#/components/schemas/CreateGrantRequest",
+  "reqRequired": true,
+  "resp": {
+   "201": "#/components/schemas/AuthGrant",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/auth/grants/{grantId}/revoke",
+  "method": "POST",
+  "summary": "Immediately revoke an existing grant",
+  "tags": [
+   "Auth"
+  ],
+  "operationId": "post_api_v1_auth_grants_grantId_revoke",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "#/components/schemas/AuthGrant",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "grantId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/auth/approvals/{approvalId}/decision",
+  "method": "POST",
+  "summary": "Approve or reject a high-risk operation ticket",
+  "tags": [
+   "Auth"
+  ],
+  "operationId": "post_api_v1_auth_approvals_approvalId_decision",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "200": "#/components/schemas/ApprovalTicket",
+   "409": "#/components/schemas/ErrorResponse",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "approvalId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/workspace/apps",
+  "method": "GET",
+  "summary": "List enabled and accessible apps for launcher",
+  "tags": [
+   "Workspace"
+  ],
+  "operationId": "get_api_v1_workspace_apps",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": []
+ },
+ {
+  "path": "/api/v1/files/upload",
+  "method": "POST",
+  "summary": "Upload a file into user workspace with quota and MIME validation",
+  "tags": [
+   "Files"
+  ],
+  "operationId": "post_api_v1_files_upload",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "201": "#/components/schemas/FileObject",
+   "413": "#/components/schemas/ErrorResponse",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    null,
+    null,
+    null
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/files/{fileId}/content",
+  "method": "GET",
+  "summary": "Download or stream an authorized file (supports Range)",
+  "tags": [
+   "Files"
+  ],
+  "operationId": "get_api_v1_files_fileId_content",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "string",
+   "206": "string",
+   "404": "#/components/schemas/ErrorResponse",
+   "default": "#/components/schemas/ErrorResponse",
+   "416": null
+  },
+  "params": [
+   [
+    "fileId",
+    "path",
+    true
+   ],
+   [
+    "Range",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/kb/documents",
+  "method": "POST",
+  "summary": "Create a Markdown note in a knowledge base",
+  "tags": [
+   "KnowledgeBase"
+  ],
+  "operationId": "post_api_v1_kb_documents",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "201": "#/components/schemas/KbDocument",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    null,
+    null,
+    null
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/kb/documents",
+  "method": "GET",
+  "summary": "按知识库与目录列举文档",
+  "tags": [],
+  "operationId": "get_api_v1_kb_documents",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "cursor",
+    "query",
+    false
+   ],
+   [
+    "limit",
+    "query",
+    false
+   ],
+   [
+    "kbId",
+    "query",
+    true
+   ],
+   [
+    "folderId",
+    "query",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/kb/documents/{docId}",
+  "method": "GET",
+  "summary": "Read document metadata and current revision",
+  "tags": [
+   "KnowledgeBase"
+  ],
+  "operationId": "get_api_v1_kb_documents_docId_",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "#/components/schemas/KbDocument",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "docId",
+    "path",
+    true
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/kb/documents/{docId}",
+  "method": "PUT",
+  "summary": "Save new immutable revision with optimistic concurrency check",
+  "tags": [
+   "KnowledgeBase"
+  ],
+  "operationId": "put_api_v1_kb_documents_docId_",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "200": "#/components/schemas/KbDocument",
+   "409": "#/components/schemas/ErrorResponse",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "docId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/kb/documents/{docId}",
+  "method": "DELETE",
+  "summary": "Mark document deleted and immediately hide from search and citations",
+  "tags": [
+   "KnowledgeBase"
+  ],
+  "operationId": "delete_api_v1_kb_documents_docId_",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "204": null,
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "docId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/kb/search",
+  "method": "POST",
+  "summary": "Fulltext search authorized active chunks with citation offsets",
+  "tags": [
+   "KnowledgeBase"
+  ],
+  "operationId": "post_api_v1_kb_search",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/providers",
+  "method": "GET",
+  "summary": "List user OpenAI-compatible provider configs (masked keys only)",
+  "tags": [
+   "Providers"
+  ],
+  "operationId": "get_api_v1_providers",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": []
+ },
+ {
+  "path": "/api/v1/providers",
+  "method": "POST",
+  "summary": "Create provider config and store encrypted secret reference",
+  "tags": [
+   "Providers"
+  ],
+  "operationId": "post_api_v1_providers",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "201": "#/components/schemas/ProviderConfigView",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/providers/{providerId}/probe",
+  "method": "POST",
+  "summary": "Execute minimal connectivity probe against saved provider",
+  "tags": [
+   "Providers"
+  ],
+  "operationId": "post_api_v1_providers_providerId_probe",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "providerId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/chat/sessions/{sessionId}/messages",
+  "method": "POST",
+  "summary": "Send QA prompt or submit Agent goal",
+  "tags": [
+   "Chat"
+  ],
+  "operationId": "post_api_v1_chat_sessions_sessionId_messages",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "202": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "sessionId",
+    "path",
+    true
+   ],
+   [
+    null,
+    null,
+    null
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/chat/sessions/{sessionId}/messages",
+  "method": "GET",
+  "summary": "会话消息快照与引用",
+  "tags": [],
+  "operationId": "get_api_v1_chat_sessions_sessionId_messages",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "sessionId",
+    "path",
+    true
+   ],
+   [
+    "cursor",
+    "query",
+    false
+   ],
+   [
+    "limit",
+    "query",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/tasks/runs/{taskRunId}",
+  "method": "GET",
+  "summary": "Inspect persistent background task run, plan, steps, and artifacts",
+  "tags": [
+   "TasksAndAgent"
+  ],
+  "operationId": "get_api_v1_tasks_runs_taskRunId_",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "#/components/schemas/TaskRunView",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "taskRunId",
+    "path",
+    true
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/tasks/runs/{taskRunId}/events",
+  "method": "GET",
+  "summary": "Subscribe to ordered SSE task and agent execution events",
+  "tags": [
+   "TasksAndAgent"
+  ],
+  "operationId": "get_api_v1_tasks_runs_taskRunId_events",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "string",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "taskRunId",
+    "path",
+    true
+   ],
+   [
+    "Last-Event-ID",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/memories",
+  "method": "GET",
+  "summary": "List personal long-term memories",
+  "tags": [
+   "Memory"
+  ],
+  "operationId": "get_api_v1_memories",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": []
+ },
+ {
+  "path": "/api/v1/memories",
+  "method": "POST",
+  "summary": "Propose or explicitly confirm a long-term memory entry",
+  "tags": [
+   "Memory"
+  ],
+  "operationId": "post_api_v1_memories",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "201": "#/components/schemas/MemoryEntry",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/music/tracks/{trackId}/stream",
+  "method": "GET",
+  "summary": "Stream authorized user audio file (supports Range)",
+  "tags": [
+   "Music"
+  ],
+  "operationId": "get_api_v1_music_tracks_trackId_stream",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "string",
+   "206": "string",
+   "default": "#/components/schemas/ErrorResponse",
+   "416": null
+  },
+  "params": [
+   [
+    "trackId",
+    "path",
+    true
+   ],
+   [
+    "Range",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/tools/timers",
+  "method": "POST",
+  "summary": "Start a persisted Pomodoro or countdown timer session",
+  "tags": [
+   "Productivity"
+  ],
+  "operationId": "post_api_v1_tools_timers",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "201": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/sys/health",
+  "method": "GET",
+  "summary": "Check service health and optional component degradation status",
+  "tags": [
+   "System"
+  ],
+  "operationId": "get_api_v1_sys_health",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": []
+ },
+ {
+  "path": "/api/v1/auth/me",
+  "method": "GET",
+  "summary": "当前身份、时区、配额与已启用应用",
+  "tags": [],
+  "operationId": "get_api_v1_auth_me",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "#/components/schemas/UserProfile",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": []
+ },
+ {
+  "path": "/api/v1/auth/approvals",
+  "method": "GET",
+  "summary": "本人待审及历史审批",
+  "tags": [],
+  "operationId": "get_api_v1_auth_approvals",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "cursor",
+    "query",
+    false
+   ],
+   [
+    "limit",
+    "query",
+    false
+   ],
+   [
+    "status",
+    "query",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/workspace/apps/{appKey}",
+  "method": "PATCH",
+  "summary": "设置本人应用启停",
+  "tags": [],
+  "operationId": "patch_api_v1_workspace_apps_appKey_",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "appKey",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/workspace/recent",
+  "method": "GET",
+  "summary": "最近打开应用",
+  "tags": [],
+  "operationId": "get_api_v1_workspace_recent",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "cursor",
+    "query",
+    false
+   ],
+   [
+    "limit",
+    "query",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/workspace/recent",
+  "method": "POST",
+  "summary": "去重登记最近应用",
+  "tags": [],
+  "operationId": "post_api_v1_workspace_recent",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/workspace/notifications",
+  "method": "GET",
+  "summary": "本人通知",
+  "tags": [],
+  "operationId": "get_api_v1_workspace_notifications",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "cursor",
+    "query",
+    false
+   ],
+   [
+    "limit",
+    "query",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/workspace/notifications/{id}/read",
+  "method": "POST",
+  "summary": "标记通知已读",
+  "tags": [],
+  "operationId": "post_api_v1_workspace_notifications_id_read",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "204": null,
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "id",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/files",
+  "method": "GET",
+  "summary": "列举本人工作区文件",
+  "tags": [],
+  "operationId": "get_api_v1_files",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "cursor",
+    "query",
+    false
+   ],
+   [
+    "limit",
+    "query",
+    false
+   ],
+   [
+    "workspaceId",
+    "query",
+    false
+   ],
+   [
+    "folderId",
+    "query",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/files/{fileId}",
+  "method": "DELETE",
+  "summary": "逻辑删除，阻断后续读取",
+  "tags": [],
+  "operationId": "delete_api_v1_files_fileId_",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "204": null,
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "fileId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/kb/bases",
+  "method": "GET",
+  "summary": "本人知识库列表",
+  "tags": [],
+  "operationId": "get_api_v1_kb_bases",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "cursor",
+    "query",
+    false
+   ],
+   [
+    "limit",
+    "query",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/kb/bases",
+  "method": "POST",
+  "summary": "创建知识库",
+  "tags": [],
+  "operationId": "post_api_v1_kb_bases",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "201": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/kb/bases/{kbId}/folders",
+  "method": "POST",
+  "summary": "创建目录",
+  "tags": [],
+  "operationId": "post_api_v1_kb_bases_kbId_folders",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "201": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "kbId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/kb/bases/{kbId}/folders",
+  "method": "GET",
+  "summary": "列举知识库目录",
+  "tags": [],
+  "operationId": "get_api_v1_kb_bases_kbId_folders",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "kbId",
+    "path",
+    true
+   ],
+   [
+    "cursor",
+    "query",
+    false
+   ],
+   [
+    "limit",
+    "query",
+    false
+   ],
+   [
+    "parentId",
+    "query",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/kb/bases/{kbId}/folders/{folderId}",
+  "method": "PATCH",
+  "summary": "移动目录并校验无环",
+  "tags": [],
+  "operationId": "patch_api_v1_kb_bases_kbId_folders_folderId_",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "kbId",
+    "path",
+    true
+   ],
+   [
+    "folderId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/kb/documents/{docId}/location",
+  "method": "PATCH",
+  "summary": "移动笔记，保留 docId",
+  "tags": [],
+  "operationId": "patch_api_v1_kb_documents_docId_location",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "200": "#/components/schemas/KbDocument",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "docId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/kb/documents/import",
+  "method": "POST",
+  "summary": "预览或确认导入 TXT/MD；服务端重新解析并核验来源哈希",
+  "tags": [],
+  "operationId": "post_api_v1_kb_documents_import",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/kb/documents/{docId}/export",
+  "method": "GET",
+  "summary": "授权导出 Markdown 与可追溯来源元数据",
+  "tags": [],
+  "operationId": "get_api_v1_kb_documents_docId_export",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "docId",
+    "path",
+    true
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/kb/citations/resolve",
+  "method": "GET",
+  "summary": "按原修订与字符位置重新鉴权定位",
+  "tags": [],
+  "operationId": "get_api_v1_kb_citations_resolve",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "#/components/schemas/CitationSnippet",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "docId",
+    "query",
+    true
+   ],
+   [
+    "revisionId",
+    "query",
+    true
+   ],
+   [
+    "charStart",
+    "query",
+    true
+   ],
+   [
+    "charEnd",
+    "query",
+    true
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/providers/{providerId}",
+  "method": "PATCH",
+  "summary": "编辑模型配置，未重填密钥则保留",
+  "tags": [],
+  "operationId": "patch_api_v1_providers_providerId_",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "200": "#/components/schemas/ProviderConfigView",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "providerId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/providers/{providerId}",
+  "method": "DELETE",
+  "summary": "停用并撤销凭据；历史快照保留",
+  "tags": [],
+  "operationId": "delete_api_v1_providers_providerId_",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "204": null,
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "providerId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/chat/sessions",
+  "method": "GET",
+  "summary": "会话列表",
+  "tags": [],
+  "operationId": "get_api_v1_chat_sessions",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "cursor",
+    "query",
+    false
+   ],
+   [
+    "limit",
+    "query",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/chat/sessions",
+  "method": "POST",
+  "summary": "创建会话",
+  "tags": [],
+  "operationId": "post_api_v1_chat_sessions",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "201": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/chat/sessions/{sessionId}",
+  "method": "PATCH",
+  "summary": "切换后续请求使用的供应商/模型",
+  "tags": [],
+  "operationId": "patch_api_v1_chat_sessions_sessionId_",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "sessionId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/chat/messages/{messageId}",
+  "method": "GET",
+  "summary": "断流/游标过期时读取单消息快照",
+  "tags": [],
+  "operationId": "get_api_v1_chat_messages_messageId_",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "messageId",
+    "path",
+    true
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/chat/streams/{messageId}",
+  "method": "GET",
+  "summary": "对话 SSE 增量重放",
+  "tags": [],
+  "operationId": "get_api_v1_chat_streams_messageId_",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "string",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "messageId",
+    "path",
+    true
+   ],
+   [
+    "Last-Event-ID",
+    "header",
+    false
+   ],
+   [
+    "afterSeq",
+    "query",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/chat/messages/{messageId}/cancel",
+  "method": "POST",
+  "summary": "取消本地消费并保留部分文本",
+  "tags": [],
+  "operationId": "post_api_v1_chat_messages_messageId_cancel",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "messageId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/tasks/todos",
+  "method": "GET",
+  "summary": "普通待办列表",
+  "tags": [],
+  "operationId": "get_api_v1_tasks_todos",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "cursor",
+    "query",
+    false
+   ],
+   [
+    "limit",
+    "query",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/tasks/todos",
+  "method": "POST",
+  "summary": "创建普通待办；不触发 AI",
+  "tags": [],
+  "operationId": "post_api_v1_tasks_todos",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "201": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/tasks/todos/{todoId}",
+  "method": "PATCH",
+  "summary": "更新人工待办",
+  "tags": [],
+  "operationId": "patch_api_v1_tasks_todos_todoId_",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "todoId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/tasks/runs",
+  "method": "GET",
+  "summary": "本人后台任务实例",
+  "tags": [],
+  "operationId": "get_api_v1_tasks_runs",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "cursor",
+    "query",
+    false
+   ],
+   [
+    "limit",
+    "query",
+    false
+   ],
+   [
+    "status",
+    "query",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/tasks/runs/{taskRunId}/pause",
+  "method": "POST",
+  "summary": "暂停新步骤",
+  "tags": [],
+  "operationId": "post_api_v1_tasks_runs_taskRunId_pause",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "#/components/schemas/TaskRunView",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "taskRunId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/tasks/runs/{taskRunId}/resume",
+  "method": "POST",
+  "summary": "继续并重验权限",
+  "tags": [],
+  "operationId": "post_api_v1_tasks_runs_taskRunId_resume",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "#/components/schemas/TaskRunView",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "taskRunId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/tasks/runs/{taskRunId}/cancel",
+  "method": "POST",
+  "summary": "停止派发，等待在途结算",
+  "tags": [],
+  "operationId": "post_api_v1_tasks_runs_taskRunId_cancel",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "#/components/schemas/TaskRunView",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "taskRunId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/tasks/runs/{taskRunId}/reconcile",
+  "method": "POST",
+  "summary": "提交人工核对证据；未知写入不得盲目重试",
+  "tags": [],
+  "operationId": "post_api_v1_tasks_runs_taskRunId_reconcile",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "200": "#/components/schemas/TaskRunView",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "taskRunId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/tasks/runs/{taskRunId}/clarification",
+  "method": "POST",
+  "summary": "补充目标/文件范围；新增授权须重新确认",
+  "tags": [],
+  "operationId": "post_api_v1_tasks_runs_taskRunId_clarification",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "200": "#/components/schemas/TaskRunView",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "taskRunId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/tasks/runs/{taskRunId}/provider",
+  "method": "POST",
+  "summary": "在恢复边界切换模型，不重放已有副作用",
+  "tags": [],
+  "operationId": "post_api_v1_tasks_runs_taskRunId_provider",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "200": "#/components/schemas/TaskRunView",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "taskRunId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/memories/{memoryId}",
+  "method": "PATCH",
+  "summary": "更正、裁决冲突或关闭外发",
+  "tags": [],
+  "operationId": "patch_api_v1_memories_memoryId_",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "200": "#/components/schemas/MemoryEntry",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "memoryId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/memories/{memoryId}",
+  "method": "DELETE",
+  "summary": "撤销记忆并立即阻断新请求",
+  "tags": [],
+  "operationId": "delete_api_v1_memories_memoryId_",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "204": null,
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "memoryId",
+    "path",
+    true
+   ],
+   [
+    "expectedVersion",
+    "query",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/extensions/tools",
+  "method": "GET",
+  "summary": "当前用户工具目录及权限状态",
+  "tags": [],
+  "operationId": "get_api_v1_extensions_tools",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "cursor",
+    "query",
+    false
+   ],
+   [
+    "limit",
+    "query",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/extensions/tools/{toolKey}",
+  "method": "PATCH",
+  "summary": "修改本人指定版本工具启停",
+  "tags": [],
+  "operationId": "patch_api_v1_extensions_tools_toolKey_",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "toolKey",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/music/tracks",
+  "method": "GET",
+  "summary": "本人曲库列表",
+  "tags": [],
+  "operationId": "get_api_v1_music_tracks",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "cursor",
+    "query",
+    false
+   ],
+   [
+    "limit",
+    "query",
+    false
+   ],
+   [
+    "artist",
+    "query",
+    false
+   ],
+   [
+    "album",
+    "query",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/music/tracks",
+  "method": "POST",
+  "summary": "从授权文件导入音频，解析元数据",
+  "tags": [],
+  "operationId": "post_api_v1_music_tracks",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "201": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ],
+   [
+    null,
+    null,
+    null
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/music/tracks/{trackId}",
+  "method": "PATCH",
+  "summary": "编辑歌曲元数据",
+  "tags": [],
+  "operationId": "patch_api_v1_music_tracks_trackId_",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "trackId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/music/queue",
+  "method": "GET",
+  "summary": "当前设备队列",
+  "tags": [],
+  "operationId": "get_api_v1_music_queue",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "deviceId",
+    "query",
+    true
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/music/queue",
+  "method": "PUT",
+  "summary": "保存当前设备队列与进度",
+  "tags": [],
+  "operationId": "put_api_v1_music_queue",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/tools/timers/{timerId}",
+  "method": "GET",
+  "summary": "读取持久计时快照",
+  "tags": [],
+  "operationId": "get_api_v1_tools_timers_timerId_",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "timerId",
+    "path",
+    true
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/tools/timers/{timerId}",
+  "method": "PATCH",
+  "summary": "暂停、继续或取消计时",
+  "tags": [],
+  "operationId": "patch_api_v1_tools_timers_timerId_",
+  "req": "object",
+  "reqRequired": true,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "timerId",
+    "path",
+    true
+   ],
+   [
+    "X-CSRF-Token",
+    "header",
+    false
+   ]
+  ]
+ },
+ {
+  "path": "/api/v1/sys/audit-events",
+  "method": "GET",
+  "summary": "按任务号查询本人脱敏审计",
+  "tags": [],
+  "operationId": "get_api_v1_sys_audit_events",
+  "req": null,
+  "reqRequired": false,
+  "resp": {
+   "200": "object",
+   "default": "#/components/schemas/ErrorResponse"
+  },
+  "params": [
+   [
+    "cursor",
+    "query",
+    false
+   ],
+   [
+    "limit",
+    "query",
+    false
+   ],
+   [
+    "taskRunId",
+    "query",
+    false
+   ],
+   [
+    "traceId",
+    "query",
+    false
+   ]
+  ]
+ }
+]

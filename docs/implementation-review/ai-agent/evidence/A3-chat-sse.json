@@ -1,0 +1,75 @@
+{
+  "url": "http://127.0.0.1:8080/api/v1/chat/streams/msg_983af536966a40ac85e3a733b496d463",
+  "rawLines": 44,
+  "frameCount": 11,
+  "events": [
+    "citation.attached",
+    "text.delta",
+    "text.delta",
+    "text.delta",
+    "text.delta",
+    "text.delta",
+    "text.delta",
+    "text.delta",
+    "text.delta",
+    "usage",
+    "stream.completed"
+  ],
+  "frames": [
+    {
+      "id": "1",
+      "event": "citation.attached",
+      "data": "{\"seq\":1,\"type\":\"citation\",\"citations\":[{\"docId\":\"doc_e60882bee49549a6bd522218ba95bfc1\",\"charEnd\":81,\"excerpt\":\"星河喵引擎采用三阶段流水线：检索、重排、生成。检索阶段依赖 MySQL ngram 全文索引，重排阶段做片段去重。\",\"charStart\":24,\"revisionId\":\"rev_ee973b369b4d4ef0954384506ccca650\",\"headingPath\":\"星河喵引擎设计说明 > 一、总体架构\"},{\"docId\":\"doc_e60882bee49549a6bd522218ba95bfc1\",\"charEnd\":200,\"excerpt\":\"星河喵关键字用于 RAG 检索命中验证，删除文档后应立刻不可搜。\",\"charStart\":168,\"revisionId\":\"rev_ee973b369b4d4ef0954384506ccca650\",\"headingPath\":\"星河喵引擎设计说明 > 三、验收要点\"}],\"messageId\":\"msg_983af536966a40ac85e3a733b496d463\"}"
+    },
+    {
+      "id": "2",
+      "event": "text.delta",
+      "data": "{\"seq\":2,\"text\":\"已检索到 2 条知识库资料，下面据此作答：\\n\\n\",\"type\":\"delta\",\"delta\":\"已检索到 2 条知识库资料，下面据此作答：\\n\\n\",\"index\":-1,\"messageId\":\"msg_983af536966a40ac85e3a733b496d463\"}"
+    },
+    {
+      "id": "3",
+      "event": "text.delta",
+      "data": "{\"seq\":3,\"text\":\"【XiaoZhaiOS Mock 回复】\",\"type\":\"delta\",\"delta\":\"【XiaoZhaiOS Mock 回复】\",\"index\":0,\"messageId\":\"msg_983af536966a40ac85e3a733b496d463\"}"
+    },
+    {
+      "id": "4",
+      "event": "text.delta",
+      "data": "{\"seq\":4,\"text\":\"已收到您的问题：\",\"type\":\"delta\",\"delta\":\"已收到您的问题：\",\"index\":1,\"messageId\":\"msg_983af536966a40ac85e3a733b496d463\"}"
+    },
+    {
+      "id": "5",
+      "event": "text.delta",
+      "data": "{\"seq\":5,\"text\":\"「星河喵引擎的引用溯源要求是什么？」。\\n\",\"type\":\"delta\",\"delta\":\"「星河喵引擎的引用溯源要求是什么？」。\\n\",\"index\":2,\"messageId\":\"msg_983af536966a40ac85e3a733b496d463\"}"
+    },
+    {
+      "id": "6",
+      "event": "text.delta",
+      "data": "{\"seq\":6,\"text\":\"当前模型：`\",\"type\":\"delta\",\"delta\":\"当前模型：`\",\"index\":3,\"messageId\":\"msg_983af536966a40ac85e3a733b496d463\"}"
+    },
+    {
+      "id": "7",
+      "event": "text.delta",
+      "data": "{\"seq\":7,\"text\":\"mock-xiaozhai-v1\",\"type\":\"delta\",\"delta\":\"mock-xiaozhai-v1\",\"index\":4,\"messageId\":\"msg_983af536966a40ac85e3a733b496d463\"}"
+    },
+    {
+      "id": "8",
+      "event": "text.delta",
+      "data": "{\"seq\":8,\"text\":\"`。\\n\",\"type\":\"delta\",\"delta\":\"`。\\n\",\"index\":5,\"messageId\":\"msg_983af536966a40ac85e3a733b496d463\"}"
+    },
+    {
+      "id": "9",
+      "event": "text.delta",
+      "data": "{\"seq\":9,\"text\":\"这是确定性流式分段输出，可用于验证前端 fetch SSE 渲染与断线重放。\",\"type\":\"delta\",\"delta\":\"这是确定性流式分段输出，可用于验证前端 fetch SSE 渲染与断线重放。\",\"index\":6,\"messageId\":\"msg_983af536966a40ac85e3a733b496d463\"}"
+    },
+    {
+      "id": "10",
+      "event": "usage",
+      "data": "{\"seq\":10,\"type\":\"usage\",\"estimated\":true,\"messageId\":\"msg_983af536966a40ac85e3a733b496d463\",\"promptTokens\":8,\"latencyTotalMs\":578,\"completionTokens\":55,\"latencyFirstTokenMs\":1}"
+    },
+    {
+      "id": "11",
+      "event": "stream.completed",
+      "data": "{\"seq\":11,\"type\":\"done\",\"usage\":{\"estimated\":true,\"promptTokens\":8,\"completionTokens\":55},\"messageId\":\"msg_983af536966a40ac85e3a733b496d463\",\"finishReason\":\"stop\"}"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+﻿########## AC-MEM-001 CONFIRMED 记忆注入 + 删除会话不删记忆 ##########
+MEM001.1 create confirmed=true -> [201] {"memoryId":"mem_03a20a21425b48cc83d5b40086b693b1","category":"PREFERENCE","topicKey":"mem001.2489","scope":"GLOBAL","contentText":"我的代码注释一律用中文","status":"CONFIRMED","allowExternalSend":true,"isSensitive":false,"version":1,"sourceType":"MANUAL","sourceRefId":null,"validFrom":"2026-12-07T09:08:05.650883","validTo":null,"statementType":"USER_EXPLICIT"}
+MEM001.2 status=CONFIRMED version=1
+MEM001.3 新会话(chs_fe4a88459b2e4ec2a41bbcf103d357c8) 提问后 memoryRefs=mem_03a20a21425b48cc83d5b40086b693b1,mem_a113a465d1b34e9c834f2e7d8cff706a,mem_717f4b46a27744f5a321b1eeeaa15afe,mem_60dc8e2039c54c28bacc37ab9076c3cc
+MEM001.4 包含新确认记忆? True
+MEM001.5 DELETE /chat/sessions/{id} -> [500] {"code":"INTERNAL_ERROR","message":"服务内部异常，请凭 TraceId 排查","traceId":"trc_8895543269604056afb3ddb3","retryable":true}
+MEM001.6 会话相关操作后记忆仍存在? status=CONFIRMED
+
+########## AC-MEM-003 过期记忆不进入请求 ##########
+MEM003.1 建 validTo=2020 的过期记忆 -> [201] {"memoryId":"mem_ed83aba878324b3584cb291a9c034265","category":"PREFERENCE","topicKey":"mem001.2489.exp","scope":"GLOBAL","contentText":"这条已过期偏好不应进入提示词","status":"CONFIRMED","allowExternalSend":true,"isSensitive":false,"version":1,"sourceType":"MANUAL","sourceRefId":null,"validFrom":"2026-12-07T09:08:08.9133551","validTo":"2020-01-01T00:00:00","statementType":"USER_EXPLICIT"}
+MEM003.2 memoryRefs=mem_03a20a21425b48cc83d5b40086b693b1,mem_a113a465d1b34e9c834f2e7d8cff706a,mem_717f4b46a27744f5a321b1eeeaa15afe,mem_60dc8e2039c54c28bacc37ab9076c3cc 含过期条目=False
+MEM003.3 citations 数=0
+
+########## AC-CHAT-001 两会话交替提问 -> 各自只显示自己的历史 ##########
+CHAT1.1 两个会话 A=chs_c81a69b0909541d384af6659851ad052 B=chs_43707c8c529a45069ce33c461594954c
+CHAT1.2 A 会话消息 total=4：USER:A 会话第一问 || ASSISTANT:【XiaoZhaiOS  || USER:A 会话第二问 || ASSISTANT:【XiaoZhaiOS 
+CHAT1.3 B 会话消息 total=2：USER:B 会话第一问 || ASSISTANT:【XiaoZhaiOS 
+CHAT1.4 A 是否混入 B 的内容? 
+CHAT1.5 B 是否混入 A 的内容? 
+
+########## AC-CHAT-003 点击引用定位当时版本；失权后不展示原文 ##########
+CHAT3.1 检索命中=2
+CHAT3.2 消息 citations 数=2 -> [{"docId":"doc_e555115f1527407691216752a01c72ac","revisionId":"rev_bf1d1edabf2f44e6921a1b15c4a3d3d4","headingPath":"引用定位","charStart":8,"charEnd":31,"excerpt":"引用定位4301 是用于引用定位验证的独有词。"},{"docId":"doc_0edf55a66a3b49528a30cf200d55b7b9","revisionId":"rev_3785aab7c0e449ff86da1dbc68d4f1b7","headingPath":"评审结论笔记 \u003e 检索关键词","charStart":48,"charEnd":69,"excerpt":"知识库检索、引用溯源、审批闸门、数据隔离。"}]
+CHAT3.3 citations/resolve -> [200] {"docId":"doc_e555115f1527407691216752a01c72ac","docTitle":"引用定位文档","revisionId":"rev_bf1d1edabf2f44e6921a1b15c4a3d3d4","headingPath":"引用定位","charStart":8,"charEnd":31,"excerpt":"引用定位4301 是用于引用定位验证的独有词。"}
+CHAT3.4 resolve excerpt 与 search excerpt 一致? True
+CHAT3.5 文档改写为新版本 version=2 newRev=rev_dda81df12e0c478bb10127253d9ad1d9
+CHAT3.6 改写后按旧 revision 解析引用 -> [200] {"docId":"doc_e555115f1527407691216752a01c72ac","docTitle":"引用定位文档","revisionId":"rev_bf1d1edabf2f44e6921a1b15c4a3d3d4","headingPath":"引用定位","charStart":8,"charEnd":31,"excerpt":"引用定位4301 是用于引用定位验证的独有词。"}
+CHAT3.7 bob 解析 alice 的引用（失权/越权，应 404 不含原文） -> [404] {"code":"RESOURCE_NOT_FOUND_OR_UNAUTHORIZED","message":"资源不存在或无权访问","traceId":"trc_07d4469530c74b6dad65b1ae","retryable":false}
+
+########## AC-MUSIC-007 音频 Range 分段 ##########
+RNG.0 目标 fil_c3675d47203d4caf9945cfb7da3deb01 mime=audio/wav size=16044
+RNG.1 alice Range bytes=0-99 ->
+HTTP/1.1 206 
+X-Trace-Id: trc_223e151ac48541a3b559c23b
+Content-Disposition: inline; filename="download"; filename*=UTF-8''_test_audio.wav
+Accept-Ranges: bytes
+X-Content-Type-Options: nosniff
+Content-Range: bytes 0-99/16044
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: audio/wav;charset=UTF-8
+RNG.2 bob Range 越权 ->
+HTTP/1.1 404 
+X-Trace-Id: trc_edc9e35e528b4526b586ce55
+X-Trace-Id: trc_edc9e35e528b4526b586ce55
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+RNG.3 越界 Range ->
+HTTP/1.1 416 
+X-Trace-Id: trc_9550e277348841ce8e3ecb57
+Content-Disposition: inline; filename="download"; filename*=UTF-8''_test_audio.wav
+Accept-Ranges: bytes
+X-Content-Type-Options: nosniff
+Content-Range: bytes */16044
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+
+########## AC-CORE-001 / 002 应用启停与最近使用 ##########
+CORE1.1 PATCH apps/kb enabled=false -> [200] {"appKey":"kb","displayName":"知识库","enabled":false,"routePath":"/kb","iconKey":"book"}
+CORE1.2 /workspace/apps 中 kb.enabled=False
+CORE1.3 /auth/me enabledApps 含 kb? False
+CORE1.4 重新登录后 enabledApps 含 kb? False
+CORE1.5 重新登录后 apps 中 kb.enabled=False
+CORE1.6 恢复 kb 启用 -> [200] {"appKey":"kb","displayName":"知识库","enabled":true,"routePath":"/kb","iconKey":"book"}
+CORE2.1 open kb  -> [200] {"appKey":"kb","targetRefId":null,"lastOpenedAt":"2026-12-07T09:08:23.870835200Z"}
+CORE2.2 open music -> [200] {"appKey":"music","targetRefId":null,"lastOpenedAt":"2026-12-07T09:08:23.893652600Z"}
+CORE2.3 open kb  -> [200] {"appKey":"kb","targetRefId":null,"lastOpenedAt":"2026-12-07T09:08:23.915595500Z"}
+CORE2.4 recent 顺序: kb@2026-12-07T09:08:23.916Z | music@2026-12-07T09:08:23.894Z | files@2026-12-07T09:01:27.286Z
+CORE2.5 是否去重（kb 只出现一次）: False  首位是 kb: True
+
+########## AC-SYS-004 任务号回溯审计 + 越权日志 ##########
+SYS4.1 取任务 tsk_9e68581d42174b98aedaf3c64082aba8 status=SUCCEEDED
+SYS4.2 按 taskRunId 过滤审计 total=4
+SYS4.3 事件: task.lifecycle:ALLOW, kb.create_note:ALLOW, kb.create_note:ALLOW, task.create:ALLOW
+SYS4.4 bob 用同一 taskRunId 查审计 total=0（应 0）
+SYS4.5 审计 sanitizedMeta 是否含密码/token: 
+
+########## AC-PROV-002 探测错误可分辨 / 未知能力不标已验证 ##########
+PROV2.1 probe mock -> [200] {"status":"AVAILABLE","latencyMs":12,"capabilities":{"streaming":"VERIFIED","tools":"VERIFIED","vision":"UNSUPPORTED"}}
+PROV2.2 capabilities -> {"streaming":"VERIFIED","tools":"VERIFIED","vision":"UNSUPPORTED"}
+PROV2.3 供应商状态: 契约Mock:AVAILABLE | 契约Mock2:DISABLED | Deterministic Mock Provider:AVAILABLE
+
+########## AC-EXT-002 工具入参类型校验 ##########
+EXT2.0 当前 runs 总数=20
+EXT2.1 外部无法直接向工具注入参数（工具只由 Agent 内部调用），类型校验以代码核对为准: agent/tool/BuiltinToolExecutor.java

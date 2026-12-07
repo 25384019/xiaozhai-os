@@ -1,0 +1,91 @@
+﻿{
+    "items":  [
+                  {
+                      "approvalId":  "apr_f903a692f2464d898910d54617e4a9f2",
+                      "actionType":  "kb.create_note",
+                      "targetId":  "kbb_alice_default",
+                      "targetVersion":  null,
+                      "destination":  null,
+                      "canonicalParamsHash":  "bca3db0cbed78bd290fe315d753a21396a4be9077870825cd8ae40c864bf8a7f",
+                      "impactSummary":  "Agent 将在您的私有资源上执行高风险写操作：kb.create_note（风险等级 MEDIUM），标题「Mock Agent 自动生成笔记」，目标 kbb_alice_default，任务 tsk_ed69360cb8c8470084389194451ba2d0。批准后该操作会被执行一次并记录审计；拒绝则不会产生任何写入。",
+                      "status":  "PENDING",
+                      "expiresAt":  "2026-12-07T10:53:24.005Z",
+                      "taskRunId":  "tsk_ed69360cb8c8470084389194451ba2d0",
+                      "stepId":  "stp_86a66b2561fb4cdd98ae9ef91fff4afa",
+                      "createdAt":  "2026-12-07T10:38:24.005Z"
+                  },
+                  {
+                      "approvalId":  "apr_32950dae53294c018aca7495eb326b80",
+                      "actionType":  "kb.create_note",
+                      "targetId":  "kbb_alice_default",
+                      "targetVersion":  null,
+                      "destination":  null,
+                      "canonicalParamsHash":  "11b1b410dd147560d1e41bc6194c427f5ae49f580598c3494cef819150e70a28",
+                      "impactSummary":  "Agent 将在您的私有资源上执行高风险写操作：kb.create_note（风险等级 MEDIUM），标题「Mock Agent 自动生成笔记」，目标 kbb_alice_default，任务 tsk_69a8e8d0c8aa4653b0069596d28a4838。批准后该操作会被执行一次并记录审计；拒绝则不会产生任何写入。",
+                      "status":  "PENDING",
+                      "expiresAt":  "2026-12-07T10:52:40.356Z",
+                      "taskRunId":  "tsk_69a8e8d0c8aa4653b0069596d28a4838",
+                      "stepId":  "stp_c40231ba6a604fc08abb4531792afda0",
+                      "createdAt":  "2026-12-07T10:37:40.356Z"
+                  },
+                  {
+                      "approvalId":  "apr_fbce8f12830043e7a2d7dc68cc059435",
+                      "actionType":  "kb.create_note",
+                      "targetId":  "*",
+                      "targetVersion":  null,
+                      "destination":  null,
+                      "canonicalParamsHash":  "46c4fce5019c2b2e7f96e412d946cd4952ad3e059ce1972b16b9cd7d618b608d",
+                      "impactSummary":  "Agent 将在您的私有资源上执行高风险写操作：kb.create_note（风险等级 MEDIUM），标题「Mock Agent 自动生成笔记」，目标 你的默认知识库，任务 tsk_d02da89b6ab04573b2a34957bd0dc64d。批准后该操作会被执行一次并记录审计；拒绝则不会产生任何写入。",
+                      "status":  "PENDING",
+                      "expiresAt":  "2026-12-07T10:41:21.690Z",
+                      "taskRunId":  "tsk_d02da89b6ab04573b2a34957bd0dc64d",
+                      "stepId":  "stp_ed56a2c3498c4a789008c04e4b95aac5",
+                      "createdAt":  "2026-12-07T10:26:21.690Z"
+                  },
+                  {
+                      "approvalId":  "apr_1e9a75c453d3426e91440446d74a0050",
+                      "actionType":  "kb.create_note",
+                      "targetId":  "*",
+                      "targetVersion":  null,
+                      "destination":  null,
+                      "canonicalParamsHash":  "8c422de29b04ac48fdf95787bc44c80f13cd29d736b0104db10cf16b2c0029d8",
+                      "impactSummary":  "Agent 将在您的私有资源上执行高风险写操作：kb.create_note（风险等级 MEDIUM），标题「Mock Agent 自动生成笔记」，目标 你的默认知识库，任务 tsk_bd44609aa02e492cbae69e66d65d85bf。批准后该操作会被执行一次并记录审计；拒绝则不会产生任何写入。",
+                      "status":  "PENDING",
+                      "expiresAt":  "2026-12-07T09:30:09.537Z",
+                      "taskRunId":  "tsk_bd44609aa02e492cbae69e66d65d85bf",
+                      "stepId":  "stp_535e8191bccf43afbec9f754d3d0da85",
+                      "createdAt":  "2026-12-07T09:15:09.537Z"
+                  },
+                  {
+                      "approvalId":  "apr_cd9ef5e875784c9eb493d20dbdcb331f",
+                      "actionType":  "kb.create_note",
+                      "targetId":  "*",
+                      "targetVersion":  null,
+                      "destination":  null,
+                      "canonicalParamsHash":  "46c4fce5019c2b2e7f96e412d946cd4952ad3e059ce1972b16b9cd7d618b608d",
+                      "impactSummary":  "Agent 将在您的私有资源上执行高风险写操作：kb.create_note（风险等级 MEDIUM），标题「Mock Agent 自动生成笔记」，目标 你的默认知识库，任务 tsk_376be9c4b4154f2d84a898152334aee5。批准后该操作会被执行一次并记录审计；拒绝则不会产生任何写入。",
+                      "status":  "PENDING",
+                      "expiresAt":  "2026-12-07T09:27:02.577Z",
+                      "taskRunId":  "tsk_376be9c4b4154f2d84a898152334aee5",
+                      "stepId":  "stp_b568603ebb2b454fa3d1207640d43195",
+                      "createdAt":  "2026-12-07T09:12:02.577Z"
+                  },
+                  {
+                      "approvalId":  "apr_099934915de44cce8df7205be782e09f",
+                      "actionType":  "kb.create_note",
+                      "targetId":  "*",
+                      "targetVersion":  null,
+                      "destination":  null,
+                      "canonicalParamsHash":  "e974ce591274b478af75d8fe042434bbf284d82920903d7ac8c05ea2fe01d700",
+                      "impactSummary":  "Agent 将在您的私有资源上执行高风险写操作：kb.create_note（风险等级 MEDIUM），标题「Mock Agent 自动生成笔记」，目标 你的默认知识库，任务 tsk_fb4eb0e31c2242f2a04c269fa95f0134。批准后该操作会被执行一次并记录审计；拒绝则不会产生任何写入。",
+                      "status":  "PENDING",
+                      "expiresAt":  "2026-12-07T09:09:54.478Z",
+                      "taskRunId":  "tsk_fb4eb0e31c2242f2a04c269fa95f0134",
+                      "stepId":  "stp_803a98f455ff449f81273837e78cc343",
+                      "createdAt":  "2026-12-07T08:54:54.478Z"
+                  }
+              ],
+    "nextCursor":  null,
+    "hasMore":  false,
+    "total":  6
+}

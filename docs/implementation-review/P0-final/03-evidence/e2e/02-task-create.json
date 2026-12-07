@@ -1,0 +1,16 @@
+{
+    "taskRunId":  "tsk_0a327fe48e834a08ac0cc43e20f12a46",
+    "status":  "QUEUED",
+    "subStatus":  null,
+    "artifacts":  [
+
+                  ],
+    "createdAt":  "2026-12-07T10:31:44.781612Z",
+    "planVersion":  1,
+    "steps":  [
+
+              ],
+    "latestSeq":  1,
+    "notificationPending":  false,
+    "errorCode":  null
+}

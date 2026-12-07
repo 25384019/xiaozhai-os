@@ -1,0 +1,22 @@
+{
+    "writeGrant":  {
+                       "grantId":  "grt_d72e3ba8f73343ba988f7fad3653d3c3",
+                       "resourceDomain":  "KB",
+                       "resourceScopeRef":  "kbb_alice_default",
+                       "actionScope":  "WRITE",
+                       "destination":  null,
+                       "grantVersion":  1,
+                       "status":  "ACTIVE",
+                       "expiresAt":  null
+                   },
+    "readGrant":  {
+                      "grantId":  "grt_3276f157916143ee82103a0f027ffb77",
+                      "resourceDomain":  "KB",
+                      "resourceScopeRef":  "kbb_alice_default",
+                      "actionScope":  "READ",
+                      "destination":  null,
+                      "grantVersion":  1,
+                      "status":  "ACTIVE",
+                      "expiresAt":  null
+                  }
+}

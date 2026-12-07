@@ -1,0 +1,310 @@
+[
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/register"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/login"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/logout"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/auth/grants"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/grants"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/grants/{grantId}/revoke"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/auth/approvals/{approvalId}/decision"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/workspace/apps"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/files/upload"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/files/{fileId}/content"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/kb/documents"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/documents"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/documents/{docId}"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/v1/kb/documents/{docId}"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/kb/documents/{docId}"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/kb/search"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/providers"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/providers"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/providers/{providerId}/probe"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/chat/sessions/{sessionId}/messages"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/chat/sessions/{sessionId}/messages"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/tasks/runs/{taskRunId}"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/tasks/runs/{taskRunId}/events"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/memories"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/memories"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/music/tracks/{trackId}/stream"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/tools/timers"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/sys/health"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/auth/me"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/auth/approvals"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/workspace/apps/{appKey}"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/workspace/recent"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/workspace/recent"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/workspace/notifications"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/workspace/notifications/{id}/read"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/files"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/files/{fileId}"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/bases"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/kb/bases"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/kb/bases/{kbId}/folders"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/bases/{kbId}/folders"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/kb/bases/{kbId}/folders/{folderId}"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/kb/documents/{docId}/location"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/kb/documents/import"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/documents/{docId}/export"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/kb/citations/resolve"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/providers/{providerId}"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/providers/{providerId}"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/chat/sessions"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/chat/sessions"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/chat/sessions/{sessionId}"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/chat/messages/{messageId}"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/chat/streams/{messageId}"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/chat/messages/{messageId}/cancel"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/tasks/todos"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/tasks/todos"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/tasks/todos/{todoId}"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/tasks/runs"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/tasks/runs"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/tasks/runs/{taskRunId}/pause"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/tasks/runs/{taskRunId}/resume"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/tasks/runs/{taskRunId}/cancel"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/tasks/runs/{taskRunId}/reconcile"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/tasks/runs/{taskRunId}/clarification"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/tasks/runs/{taskRunId}/provider"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/memories/{memoryId}"
+ },
+ {
+  "method": "DELETE",
+  "path": "/api/v1/memories/{memoryId}"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/extensions/tools"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/extensions/tools/{toolKey}"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/music/tracks"
+ },
+ {
+  "method": "POST",
+  "path": "/api/v1/music/tracks"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/music/tracks/{trackId}"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/music/queue"
+ },
+ {
+  "method": "PUT",
+  "path": "/api/v1/music/queue"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/tools/timers/{timerId}"
+ },
+ {
+  "method": "PATCH",
+  "path": "/api/v1/tools/timers/{timerId}"
+ },
+ {
+  "method": "GET",
+  "path": "/api/v1/sys/audit-events"
+ }
+]

@@ -1,0 +1,35 @@
+﻿+-------------------------+-------+-------------+-------------+
+| t                       | total | loc_created | loc_updated |
++-------------------------+-------+-------------+-------------+
+| auth_session            |   111 |         111 |         106 |
+| kb_document             |    40 |          40 |           3 |
+| auth_grant              |    26 |          26 |          24 |
+| file_object             |    11 |          11 |          10 |
+| kb_folder               |     7 |           7 |           7 |
+| prod_timer_session      |     6 |           6 |           3 |
+| ext_tool_definition     |     5 |           5 |           5 |
+| music_track             |     5 |           5 |           4 |
+| kb_base                 |     4 |           4 |           4 |
+| sys_user                |     4 |           4 |           4 |
+| file_workspace          |     3 |           3 |           3 |
+| sys_config              |     3 |           3 |           3 |
+| ws_recent_app           |     3 |           3 |           1 |
+| ai_provider_config      |     5 |           2 |           2 |
+| music_queue_state       |     2 |           2 |           0 |
+| ws_app_registry         |     2 |           2 |           1 |
+| agent_run               |    31 |           0 |           0 |
+| agent_step              |    30 |           0 |           0 |
+| ai_model_usage          |    32 |           0 |           0 |
+| auth_approval           |    18 |           0 |           0 |
+| chat_message            |    56 |           0 |           0 |
+| chat_session            |    25 |           0 |           1 |
+| ext_tool_user_state     |     2 |           0 |           0 |
+| mem_entry               |    26 |           0 |           0 |
+| sys_secret_vault        |     1 |           0 |           0 |
+| task_manual_todo        |     2 |           0 |           0 |
+| task_run                |    31 |           0 |           0 |
+| tool_invocation_attempt |     9 |           0 |           0 |
+| file_folder             |     0 |        NULL |        NULL |
+| sys_idempotency_record  |     0 |        NULL |        NULL |
+| ws_notification         |     0 |        NULL |        NULL |
++-------------------------+-------+-------------+-------------+

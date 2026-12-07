@@ -1,0 +1,22 @@
+{
+    "taskRunId":  "tsk_0a327fe48e834a08ac0cc43e20f12a46",
+    "status":  "RUNNING",
+    "subStatus":  "WAITING_APPROVAL",
+    "artifacts":  [
+
+                  ],
+    "createdAt":  "2026-12-07T10:31:44.782Z",
+    "planVersion":  1,
+    "steps":  [
+                  {
+                      "stepId":  "stp_72fdb18715d046fa9a91ff2140e6f85e",
+                      "stepNo":  1,
+                      "status":  "WAITING_APPROVAL",
+                      "toolKey":  "kb.create_note",
+                      "summary":  "写入：Mock Agent 自动生成笔记"
+                  }
+              ],
+    "latestSeq":  3,
+    "notificationPending":  false,
+    "errorCode":  null
+}

@@ -1,0 +1,66 @@
+# 主实例 5173 浏览器实测记录（本 Agent 独立执行）
+时间：2026-12-07 18:52–18:58（Asia/Shanghai）
+基线：HEAD 6035f74（已合并 agent-01 草稿+计算器），后端 8080 于 18:51 重启
+工具：playwriter（真实 Chromium，非截图伪造）
+
+## AC-TOOL-001 计算器与单位换算
+页面：http://127.0.0.1:5173/calculator  → 标题「计算器与单位换算」，路由已生效
+
+### 表达式（读取页面历史记录）
+- `1.5+2.5 = 4`
+- `(2+3)*4 = 20`
+- `10/4 = 2.5`
+- `200*15% = 30`
+- `200+10% = 220`
+
+### 异常输入
+- `1/0` → `⚠ 除数不能为 0`；输入框仍可编辑（isEditable=true）
+- `2+`（另测）→ `⚠ 表达式不完整：缺少数字或左括号`
+- `(1+2` → `⚠ 括号不匹配：缺少对应的右括号「)」`
+- `3 $ 4` → `⚠ 不支持的字符「$」（位置 3）`
+
+### 单位换算（主实例）
+- 长度：`1000 m = 1 km`  ← 验收原文用例
+- 温度：`1 °C = 33.8 °F`（同值表亦显示 274.15 K）
+
+### 单位换算（5174 同源实例，合并前同一份代码）
+- 质量：`1 kg = 1000 g`
+- 面积：`1 m² = 10000 cm²`
+- 体积：`1 L = 1000 mL`
+- 时间：`1 h = 60 min`
+- 速度：`36 m/s = 129.6 km/h`
+- 数据存储：`1 GB = 1000 MB`
+- 窄屏 390px：`scrollWidth=488, clientWidth=487, overflowX=false`
+
+### 源码静态
+- `frontend/src/components/biz/calculator.ts:59` tokenize；`:233` evaluateNode（递归下降求值）
+- 全 `frontend/src` 检索 `eval(` / `new Function(` → 0 命中
+
+## AC-CORE-004 草稿持久化
+页面：http://127.0.0.1:5173/kb（demo_alice，doc_55c8170d744a4f90a1372f8f56821830）
+
+1. 打开文档并输入 `CORE004-MAIN-<ts>` 内容，等待 1.5s：
+   - localStorage 出现 `xiaozhaios.kb.draft.v1:usr_demo_alice:doc_55c8170d744a4f90a1372f8f56821830`
+   - payload 含 `ownerId/docId/baseVersion/content`
+2. 跳 `/music` 再返回 `/kb`：
+   - 编辑器未自动打开（`hasEditor=false`），列表页
+   - localStorage 草稿仍在
+3. 重新点开同一文档：
+   - 正文恢复为 `# 主实例草稿验证 ... CORE004-MAIN-...`
+   - 页面提示「📝 已恢复上次未提交的草稿」
+4. 在编辑态 F5 刷新：
+   - 编辑器同样不自动重开（`hasEditor=false`），草稿仍在 localStorage；点文档后可恢复
+5. 窄屏 390px：
+   - `scrollWidth=488, clientWidth=487, overflowX=false`；编辑器可见（宽 ~177px）
+
+**结论**：草稿持久化、ownerId+docId 隔离、内容恢复、窄屏均成立；**刷新/切页返回不会自动重开上次文档**（需再点一次），故 AC-CORE-004 判 PARTIAL。
+
+## AC-CORE-001 应用停用（浏览器）
+1. API 停用 kb → `GET /workspace/apps` kb.enabled=false、`/auth/me.enabledApps` 不含 kb
+2. 打开 `/workspace`：启动器仍渲染「知识库|kb」卡片（class=`app-card`，无隐藏/禁用）
+3. 直接导航 `/kb`：正常打开「知识库与笔记」页
+→ 判 FAIL（直接入口未被拦截）
+
+## 环境复位
+- 测试后已恢复 kb 应用 enabled=true、kb.create_note enabled=true
+- 8080/5173/3307 全程可用（由 Coordinator 管理，本 Agent 未启停）

@@ -1,0 +1,28 @@
+﻿TOKENS 46/46 time=2026-12-07T18:26:04.0841575+08:00
+
+########## AC-PROV-003 生成中切换模型（重测：先 probe 激活） ##########
+P3a.1 A=prv_5b2ec533861f4380a14182034e4624f1 probe=200 B=prv_84a6944d22014328b4f61df47e2663e2 probe=200
+P3a.2 PATCH 会话为 A -> [400] {"code":"VALIDATION_ERROR","message":"没有任何需要更新的字段","traceId":"trc_5a05d2b6661c4f77917c78b8","retryable":false}
+P3a.3 切换 B -> [400] {"code":"VALIDATION_ERROR","message":"没有任何需要更新的字段","traceId":"trc_0835dd49a6b44b37b699afca","retryable":false}
+P3a.4 msg1 初始={"mock":true,"mode":"QA","model":"mock-b","providerId":"prv_0af4896118824f9cbc38f3bd9d49d05f","providerName":"P3 MockB"}
+P3a.5 msg2={"mock":true,"mode":"QA","model":"mock-b","providerId":"prv_0af4896118824f9cbc38f3bd9d49d05f","providerName":"P3 MockB"}
+P3a.6 重读 msg1={"mock":true,"mode":"QA","model":"mock-b","providerId":"prv_0af4896118824f9cbc38f3bd9d49d05f","providerName":"P3 MockB"}
+P3a.VERDICT=PARTIAL
+
+########## AC-CHAT-002 / AC-PROV-004 取消生成保留半段、迟到不追加 ##########
+C2.1 立即 cancel -> [200] {"messageId":"msg_60a201a069924ec8bc0791dfe95624b8","role":"ASSISTANT","contentText":"【XiaoZhaiOS Mock 回复】已收到您的问题：「请写一段较长的说明文字，用于测试取消」。\n当前模型：`","status":"CANCELLED","modelSnapshot":{"mock":true,"mode":"QA","model":"mock-b","providerId":"prv_0af4896118824f9cbc38f3bd9d49d05f","providerName":"P3 MockB"},"citations":[],"memoryRefs":["mem_549b32c3181f492e9b939e4013cd1dc2","mem_6a587ec079bf48238e4826d5e57d78b2","mem_066f1d62375f431c9d621f3c955f7383","mem_c8fa89f1150c45baa45c1a7f3ec07ff6","mem_f2c2ae16eb9246e5873c6df84fbb131e"],"lastSeq":5}
+C2.2 取消后 status=CANCELLED 正文长度=56 正文前缀=【XiaoZhaiOS Mock 回复】已收到您的问题：「请写一段较长的说明文字，用于测试取消」。
+当前模型：`
+C2.3 已完成/已取消后再 cancel -> 200 status=CANCELLED 长度=56 未追加=True
+C2.VERDICT=PARTIAL（主动取消等价；真实断网未构造）
+
+########## AC-AGENT-006 写入后暂停继续 / 取消无新步骤 ##########
+A6.1 任务=tsk_73f7e6e05e1d4add945273aca201e8fc 状态=RUNNING/WAITING_APPROVAL
+A6.2 批准后终态=SUCCEEDED artifacts=1 文档 delta=1
+A6.3 写入后 PAUSE -> [409] {"code":"CONFLICT","message":"任务已结束，无法暂停","traceId":"trc_a2013bcf1edc4880947388bf","retryable":false}
+A6.4 取消 -> 200 4s 后状态=CANCELLED steps=CANCELLED
+A6.VERDICT=PARTIAL（写入完成即终态，pause 不可达；单记录/取消无新步骤满足）
+
+########## AC-AGENT-005 工具称已生成但不存在 -> 失败 ##########
+A5.1 正常路径 verified=true（见 TASK-002 证据）；负向分支需让读回核验落空，API 无法注入 -> 未构造（静态）
+A5.VERDICT=PARTIAL（仅主路径实测）

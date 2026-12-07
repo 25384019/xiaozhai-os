@@ -1,0 +1,9 @@
+1|task.queued
+2|plan.updated
+3|approval.required
+4|approval.consumed
+5|step.dispatched
+6|step.succeeded
+7|task.completed
+8|step.succeeded
+9|task.completed

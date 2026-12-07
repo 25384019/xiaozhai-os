@@ -1,0 +1,25 @@
+﻿{
+    "accessToken":  "xz_MvQt6iK-j8LVTt-mSHNDpznf7EyueEtd_cSUMvJkSuU",
+    "expiresAt":  "2026-12-14T10:45:10.339272700Z",
+    "user":  {
+                 "userId":  "usr_demo_alice",
+                 "username":  "demo_alice",
+                 "role":  "USER",
+                 "timezone":  "Asia/Shanghai",
+                 "quotaBytes":  1073741824,
+                 "enabledApps":  [
+                                     "files",
+                                     "kb",
+                                     "chat",
+                                     "tasks",
+                                     "approvals",
+                                     "memory",
+                                     "music",
+                                     "timer",
+                                     "providers",
+                                     "extensions",
+                                     "audit",
+                                     "settings"
+                                 ]
+             }
+}

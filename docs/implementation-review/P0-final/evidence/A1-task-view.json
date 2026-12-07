@@ -1,0 +1,22 @@
+﻿{
+    "taskRunId":  "tsk_a29ad69397cf457091244fffd0732b90",
+    "status":  "PARTIAL",
+    "subStatus":  null,
+    "artifacts":  [
+
+                  ],
+    "createdAt":  "2026-12-07T10:45:52.976Z",
+    "planVersion":  1,
+    "steps":  [
+                  {
+                      "stepId":  "stp_a52a3062d6424b1ca8ad497fa4e2482d",
+                      "stepNo":  1,
+                      "status":  "SKIPPED",
+                      "toolKey":  "kb.create_note",
+                      "summary":  "写入：Mock Agent 自动生成笔记"
+                  }
+              ],
+    "latestSeq":  4,
+    "notificationPending":  true,
+    "errorCode":  "STEP_SKIPPED_ALL"
+}

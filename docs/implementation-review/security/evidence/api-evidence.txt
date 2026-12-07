@@ -1,0 +1,149 @@
+﻿[A1a] correct password
+  REQ : POST /auth/login demo_alice
+  RESP: HTTP 200 {"accessToken":"xz_iRaCQeEeYhTzRq4Ryg8Kj_o1DL6YYJ7B4XKV0w7LxB0","expiresAt":"2026-12-14T09:11:29.961462400Z","user":{"userId":"usr_demo_alice","username":"demo_alice","role":"USER","timezone":"Asia/Shanghai","quotaBytes":1073741824,"enabledApps":["files","kb","chat","tasks","approvals","memory","music","timer","providers","extensions","audit","settings"]}}
+
+[A1b] wrong password
+  REQ : POST /auth/login demo_alice wrong
+  RESP: HTTP 401 {"code":"INVALID_CREDENTIALS","message":"用户名或密码错误","traceId":"trc_f333877fd9b347cf947f6ee0","retryable":false}
+
+[A1c] nonexistent user
+  REQ : POST /auth/login no_such_user_zzz
+  RESP: HTTP 401 {"code":"INVALID_CREDENTIALS","message":"用户名或密码错误","traceId":"trc_8ad2f0cc874143479e65c7c2","retryable":false}
+
+[A2] no token
+  REQ : GET /auth/me (no header)
+  RESP: HTTP 401 {"code":"UNAUTHORIZED","message":"未登录或会话已失效，请重新登录","traceId":"trc_18ed8bbd8d6c4db78163404b","retryable":false}
+
+[A3a] forged token
+  REQ : GET /auth/me Bearer xz_forged...
+  RESP: HTTP 401 {"code":"UNAUTHORIZED","message":"未登录或会话已失效，请重新登录","traceId":"trc_f8715d37b9544ef1bdd1489e","retryable":false}
+
+[A3b] tampered token
+  REQ : GET /auth/me Bearer <alice token last3=AAA>
+  RESP: HTTP 401 {"code":"UNAUTHORIZED","message":"未登录或会话已失效，请重新登录","traceId":"trc_ff03b5375537471c8103bd32","retryable":false}
+
+[A4a] fresh login before logout
+  REQ : GET /auth/me
+  RESP: HTTP 200 {"userId":"usr_demo_alice","username":"demo_alice","role":"USER","timezone":"Asia/Shanghai","quotaBytes":1073741824,"enabledApps":["files","kb","chat","tasks","approvals","memory","music","timer","providers","extensions","audit","settings"]}
+
+[A4b] logout
+  REQ : POST /auth/logout
+  RESP: HTTP 204 
+
+[A4c] token after logout
+  REQ : GET /auth/me (same token)
+  RESP: HTTP 401 {"code":"UNAUTHORIZED","message":"未登录或会话已失效，请重新登录","traceId":"trc_6af383cf05fa40e0a4297cba","retryable":false}
+
+[B1] alice GET bob doc
+  REQ : GET /kb/documents/doc_f815f4...
+  RESP: HTTP 404 {"code":"RESOURCE_NOT_FOUND_OR_UNAUTHORIZED","message":"资源不存在或无权访问","traceId":"trc_2b408e79cf59432787a54dbc","retryable":false}
+
+[B2] alice GET bob file content
+  REQ : GET /files/fil_da344.../content
+  RESP: HTTP 404 {"code":"RESOURCE_NOT_FOUND_OR_UNAUTHORIZED","message":"资源不存在或无权访问","traceId":"trc_9ea5a0c7fbd444a3b8965796","retryable":false}
+
+[B3] alice DELETE bob doc
+  REQ : DELETE /kb/documents/doc_f815f4...
+  RESP: HTTP 404 {"code":"RESOURCE_NOT_FOUND_OR_UNAUTHORIZED","message":"资源不存在或无权访问","traceId":"trc_2a9613af83014781b7d33a82","retryable":false}
+
+[B4] alice PATCH bob memory
+  REQ : PATCH /memories/mem_26b3d3...
+  RESP: HTTP 404 {"code":"RESOURCE_NOT_FOUND_OR_UNAUTHORIZED","message":"资源不存在或无权访问","traceId":"trc_a84d233545de45ec9acfa89f","retryable":false}
+
+[B5] alice decide bob approval
+  REQ : POST /auth/approvals/apr_095d14.../decision
+  RESP: HTTP 404 {"code":"RESOURCE_NOT_FOUND_OR_UNAUTHORIZED","message":"资源不存在或无权访问","traceId":"trc_e758b0273efd45b48052aae0","retryable":false}
+
+[B6] alice audit filter by bob taskRunId
+  REQ : GET /sys/audit-events?taskRunId=tsk_6cac...
+  RESP: HTTP 200 {"items":[],"nextCursor":null,"hasMore":false,"total":0}
+
+[B7] reverse: bob GET alice doc
+  REQ : GET /kb/documents/doc_0edf55... (bob)
+  RESP: HTTP 404 {"code":"RESOURCE_NOT_FOUND_OR_UNAUTHORIZED","message":"资源不存在或无权访问","traceId":"trc_a1c20c94d2ef480c9e49e03c","retryable":false}
+
+[C2] fingerprint binding (read-only DB + independent recompute)
+  stored canonical_params_hash = 9aeb81056e3120c77491e34504d7fb5bd4bd8053f3d7636988ba3a653d1250fe
+  recomputed (ActionFingerprint algo, Python) = 9aeb81056e3120c77491e34504d7fb5bd4bd8053f3d7636988ba3a653d1250fe
+  => MATCH: 指纹严格绑定 (actionType,targetId,targetVersion,params)
+
+[C3] re-decide consumed approval
+  REQ : POST /auth/approvals/apr_2bf7e03a.../decision (CONSUMED)
+  RESP: HTTP 409 {"code":"APPROVAL_MISMATCH","message":"审批单已被裁决或已失效","traceId":"trc_bae86e69a7a64309bea3faca","retryable":false}
+
+[D1] providers list (masked only)
+  REQ : GET /providers
+  RESP: HTTP 200 {"items":[{"providerId":"prv_68a1bded765e4f72bee09ce9cdadfb1a","name":"契约Mock","baseUrl":"mock://deterministic","maskedKey":"MOCK_NO_KEY","defaultModel":"mock-1","isMock":true,"status":"AVAILABLE"},{"providerId":"prv_12b26de4688846988610bab4c46889ee","name":"契约Mock2","baseUrl":"mock://deterministic","maskedKey":"MOCK_NO_KEY","defaultModel":"mock-1","isMock":true,"status":"DISABLED"},{"providerId":...[trunc]
+
+[D3] login body has no password_hash
+  REQ : POST /auth/login (see A1a)
+  RESP: HTTP 200 {"accessToken":"xz_iRaCQeEeYhTzRq4Ryg8Kj_o1DL6YYJ7B4XKV0w7LxB0","expiresAt":"2026-12-14T09:11:29.961462400Z","user":{"userId":"usr_demo_alice","username":"demo_alice","role":"USER","timezone":"Asia/Shanghai","quotaBytes":1073741824,"enabledApps":["files","kb","chat","tasks","approvals","memory","music","timer","providers","extensions","audit","settings"]}}
+
+[E] provider baseUrl=http://127.0.0.1
+  REQ : POST /providers {baseUrl:http://127.0.0.1}
+  RESP: HTTP 400 {"code":"OUTBOUND_URL_BLOCKED","message":"禁止访问回环、保留或内网地址: 127.0.0.1","traceId":"trc_87cee4eff0e74194b1d71239","retryable":false}
+
+[E] provider baseUrl=http://169.254.169.254
+  REQ : POST /providers {baseUrl:http://169.254.169.254}
+  RESP: HTTP 400 {"code":"OUTBOUND_URL_BLOCKED","message":"禁止访问回环、保留或内网地址: 169.254.169.254","traceId":"trc_28b81c4cc700491e96fb6bc4","retryable":false}
+
+[E] provider baseUrl=http://localhost
+  REQ : POST /providers {baseUrl:http://localhost}
+  RESP: HTTP 400 {"code":"OUTBOUND_URL_BLOCKED","message":"禁止访问本机回环或局域网域名: localhost","traceId":"trc_533ee4bd1bc24b6dba463549","retryable":false}
+
+[E] provider baseUrl=http://10.1.2.3
+  REQ : POST /providers {baseUrl:http://10.1.2.3}
+  RESP: HTTP 400 {"code":"OUTBOUND_URL_BLOCKED","message":"禁止访问回环、保留或内网地址: 10.1.2.3","traceId":"trc_4924c0453e7d4db8820ed078","retryable":false}
+
+[E] provider baseUrl=http://[::1]
+  REQ : POST /providers {baseUrl:http://[::1]}
+  RESP: HTTP 400 {"code":"OUTBOUND_URL_BLOCKED","message":"禁止访问回环、保留或内网地址: [::1]","traceId":"trc_1d25618ef7c443748159d560","retryable":false}
+
+[E] provider baseUrl=http://100.64.1.1
+  REQ : POST /providers {baseUrl:http://100.64.1.1}
+  RESP: HTTP 400 {"code":"OUTBOUND_URL_BLOCKED","message":"禁止访问回环、保留或内网地址: 100.64.1.1","traceId":"trc_8e725a8f4052407198fefd13","retryable":false}
+
+[E] provider baseUrl=file:///etc/passwd
+  REQ : POST /providers {baseUrl:file:///etc/passwd}
+  RESP: HTTP 400 {"code":"OUTBOUND_URL_BLOCKED","message":"仅允许 http/https 协议的出站请求","traceId":"trc_d877fc4f8b324717a8c23904","retryable":false}
+
+[F1] traversal file content (normalized)
+  REQ : GET /files/fil_../../etc/passwd/content
+  RESP: HTTP 500 {"code":"INTERNAL_ERROR","message":"服务内部异常，请凭 TraceId 排查","traceId":"trc_20c65eb7e6314be980c48589","retryable":true}
+
+[F2] unmatched route handling
+  REQ : GET /api/v1/definitely-not-a-route
+  RESP: HTTP 500 {"code":"INTERNAL_ERROR","message":"服务内部异常，请凭 TraceId 排查","traceId":"trc_9f618cadd9e94e66ba5b3a34","retryable":true}
+
+
+================================================================
+附录 A：时序复核与更正（本报告生成期间后端曾被热修/重启）
+================================================================
+[A1] 说明：证据采集期间（16:5x~17:1x）后端经历多次重启（另有成员也观察到）。
+     本文件所有条目以 2026-12-07 17:11~17:12 (Asia/Shanghai) 的实例为准。
+
+[A5] GET /kb/documents 不传 kbId —— 早期观测为 500，复核已变为 400：
+  REQ : GET /api/v1/kb/documents (无 kbId, alice)
+  RESP: HTTP 400 {"code":"VALIDATION_ERROR","message":"缺少必填参数：kbId",...}
+  归因：GlobalExceptionHandler.handleMissingParameter 已覆盖该异常（源码注释标注为 P0 修复），
+        早期 500 属修复前实例，当前不构成缺陷。
+
+[F1b] 路径穿越（原始 --path-as-is，未经客户端归一化）—— 统一 400：
+  GET /api/v1/files/..%2f..%2fetc%2fpasswd/content   --path-as-is => HTTP 400 (Tomcat Bad Request)
+  GET /api/v1/files/../../../etc/passwd              --path-as-is => HTTP 400 (Spring 400)
+  GET /api/v1/kb/documents/../../etc/passwd          --path-as-is => HTTP 400
+  GET /api/v1/music/tracks/../etc/passwd/stream      --path-as-is => HTTP 400
+  结论：无任何文件/目录内容被读出；穿越被拒。
+
+[F2b] 未匹配路由的兜底行为（复核确认仍存在）：
+  GET /api/v1/definitely-not-a-route => HTTP 500 INTERNAL_ERROR（应为 404）
+  GET /api/v1/files/fil_../../etc/passwd/content（客户端归一化后落到无路由路径）=> HTTP 500
+  归因：GlobalExceptionHandler.handleUnexpected(Exception) 捕获 NoResourceFoundException，
+        未单独映射 404。属实现缺陷（P3，非安全泄露：响应为通用文案，无堆栈/路径/内部信息）。
+
+[环境噪声] 拒绝审批首测出现 step.skipped/TOOL_DISABLED_BY_USER：
+  owner=usr_demo_alice, tool=kb.create_note 的 enabled 在 17:04:02 被其它成员并发改写为 1，
+  导致首测 task tsk_d73bd91745d547c7b8c40a737a99ee1a 走了"工具被停用→SKIPPED"分支，
+  未进入审批拒绝分支。已通过 PATCH /extensions/tools/kb.create_note {enabled:true} 复位后重测，
+  重测任务 tsk_d5e0bb0eb3c3411d9f2962e89e8bd002 正确进入 APPROVAL_REJECTED 分支（FAILED + 无写入）。
+  该噪声非产品缺陷，属共享环境的并发干扰。

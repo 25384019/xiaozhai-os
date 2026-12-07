@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Magnetic Bento — Hover study</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; font-family: Arial, Helvetica, sans-serif; background: #070707; color: #d4d4d4; }
+  body { margin:0; min-height:100vh; min-height:100svh; display:grid; place-items:center; padding:32px 0; }
+  .bento {
+    --speed: 220ms;
+    --unit: clamp(0.58px, 0.1vw, 1px);
+    position:relative; isolation:isolate;
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:calc(44 * var(--unit)); width:min(84vw, 840px);
+  }
+  .magnet {
+    position:absolute; top:0; left:0; width:0; height:0;
+    background:rgba(255,255,255,.06); border-radius:12px;
+    pointer-events:none; z-index:-1; opacity:0;
+    transform-origin:top left;
+    transform:translate3d(var(--x,0px),var(--y,0px),0) scale(var(--sx,1),var(--sy,1));
+    transition:transform var(--speed) ease, opacity var(--speed) ease;
+    will-change:transform,opacity;
+  }
+  .magnet.on { opacity:1; }
+  .magnet.snap { transition:none; }
+  .tile {
+    min-width:0; min-height:calc(284 * var(--unit));
+    padding:calc(22 * var(--unit)); border-radius:12px;
+    outline:none; cursor:default; -webkit-tap-highlight-color:transparent;
+  }
+  .tile:focus-visible { outline:1px solid rgba(255,255,255,.29); outline-offset:-2px; }
+  .glyph { position:relative; display:block; width:calc(60 * var(--unit)); height:calc(60 * var(--unit)); margin:0 0 calc(14 * var(--unit)); }
+  .glyph svg { position:absolute; width:100%; height:100%; inset:0; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  .glyph .muted { color:#838383; opacity:1; }
+  .glyph .accent { color:var(--accent); opacity:0; }
+  .glyph svg { transition:opacity var(--speed) ease; }
+  .tile[data-active] .muted { opacity:0; }
+  .tile[data-active] .accent { opacity:1; }
+  h2 { font-size:calc(27 * var(--unit)); line-height:1.12; margin:0 0 calc(12 * var(--unit)); font-weight:650; letter-spacing:-.025em; color:#d3d3d3; }
+  p { margin:0; color:#8d8d8d; font-size:calc(22 * var(--unit)); line-height:1.17; font-weight:400; }
+  .develop { --accent:#d89f68; }
+  .preview { --accent:#b58aef; }
+  .ship { --accent:#76b8ef; }
+  .profit { --accent:#76d489; }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+  @media (max-width:580px) {
+    .bento { width:94vw; gap:12px; --unit:.65px; }
+    .tile { padding:12px; min-height:0; }
+    .glyph { width:36px; height:36px; margin-bottom:10px; }
+    h2 { font-size:18px; margin-bottom:8px; }
+    p { font-size:14px; line-height:1.25; overflow-wrap:anywhere; }
+    .desktop-break { display:none; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .magnet { transition:opacity 100ms linear; }
+    .glyph svg { transition:opacity 100ms linear; }
+  }
+</style>
+</head>
+<body>
+<main class="bento" aria-label="Four stages of a product workflow" aria-describedby="instructions">
+  <span class="sr-only" id="instructions">Hover or use Tab to move the highlight. Arrow keys move between tiles. Press Escape to dismiss the highlight.</span>
+  <div class="magnet" aria-hidden="true"></div>
+  <article class="tile develop" tabindex="0"><span class="glyph" aria-hidden="true"><svg class="muted" viewBox="0 0 48 48"><rect x="5" y="6" width="37" height="34" rx="4.5"/><path d="m12 15 6 4.5-6 4.5M22 24h6"/></svg></span><h2>Develop.</h2><p>Lorem ipsum dolor sit amet<br class="desktop-break"> consectetur adipisicing elit.<br class="desktop-break"> Minima alias fuga et ab magnam<br class="desktop-break"> aliquam commodi ratione vel fugit<br class="desktop-break"> nesciunt voluptatibus.</p></article>
+  <article class="tile preview" tabindex="0"><span class="glyph" aria-hidden="true"><svg class="muted" viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="30" rx="2.5"/><path d="M11 8v30M37 8v30M4 15.5h7m26 0h7M4 23h40M4 30.5h7m26 0h7"/></svg></span><h2>Preview.</h2><p>Lorem ipsum dolor sit amet<br class="desktop-break"> consectetur adipisicing elit.<br class="desktop-break"> Minima alias fuga et ab magnam<br class="desktop-break"> aliquam commodi ratione vel fugit<br class="desktop-break"> nesciunt voluptatibus.</p></article>
+  <article class="tile ship" tabindex="0"><span class="glyph" aria-hidden="true"><svg class="muted" viewBox="0 0 48 48"><circle cx="24" cy="23" r="18.5"/><ellipse cx="24" cy="23" rx="9" ry="18.5"/><path d="M8 13c9 8 23 8 32 0M8 33c9-8 23-8 32 0"/></svg></span><h2>Ship.</h2><p>Lorem ipsum dolor sit amet<br class="desktop-break"> consectetur adipisicing elit.<br class="desktop-break"> Minima alias fuga et ab magnam<br class="desktop-break"> aliquam commodi ratione vel fugit<br class="desktop-break"> nesciunt voluptatibus.</p></article>
+  <article class="tile profit" tabindex="0"><span class="glyph" aria-hidden="true"><svg class="muted" viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="25" rx="2.5"/><circle cx="24" cy="20.5" r="6"/><path d="M8 12h1m30 0h1M8 29h1m30 0h1M11 20.5h1m24 0h1M4 37l31 4 2-4"/></svg></span><h2>Profit.</h2><p>Lorem ipsum dolor sit amet<br class="desktop-break"> consectetur adipisicing elit.<br class="desktop-break"> Minima alias fuga et ab magnam<br class="desktop-break"> aliquam commodi ratione vel fugit<br class="desktop-break"> nesciunt voluptatibus.</p></article>
+</main>
+<script>
+(() => {
+  const grid = document.querySelector('.bento');
+  const panel = grid.querySelector('.magnet');
+  const tiles = [...grid.querySelectorAll('.tile')];
+  tiles.forEach(tile => {
+    const accent = tile.querySelector('svg').cloneNode(true);
+    accent.setAttribute('class','accent'); tile.querySelector('.glyph').append(accent);
+  });
+  let active = null, positioned = false, mode = 'pointer';
+  let rects = new Map(), baseW = 1, baseH = 1, snapFrame = 0;
+  function place(tile) {
+    const r = rects.get(tile); if (!r) return;
+    panel.style.setProperty('--x', `${r.x}px`);
+    panel.style.setProperty('--y', `${r.y}px`);
+    panel.style.setProperty('--sx', r.w / baseW);
+    panel.style.setProperty('--sy', r.h / baseH);
+  }
+  function measure() {
+    // Layout reads occur only at initialization/resize, never on pointer movement.
+    rects = new Map(tiles.map(t => [t,{x:t.offsetLeft,y:t.offsetTop,w:t.offsetWidth,h:t.offsetHeight}]));
+    const base = rects.get(tiles[0]); baseW = base.w || 1; baseH = base.h || 1;
+    panel.style.width = `${baseW}px`; panel.style.height = `${baseH}px`;
+    if (active) place(active);
+  }
+  function select(tile) {
+    if (!tile || tile === active) return;
+    if (active) active.removeAttribute('data-active');
+    active = tile; active.setAttribute('data-active','');
+    // First appearance should fade at its destination, not fly in from the origin.
+    if (!positioned) {
+      panel.classList.add('snap'); place(tile); positioned = true;
+      cancelAnimationFrame(snapFrame);
+      snapFrame = requestAnimationFrame(() => {
+        panel.classList.remove('snap'); if (active) panel.classList.add('on');
+      });
+    } else { place(tile); panel.classList.add('on'); }
+  }
+  function clear() {
+    if (active) active.removeAttribute('data-active');
+    active = null; panel.classList.remove('on');
+    // Do not modify the transform: the highlight fades where it was.
+  }
+  measure();
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(measure); observer.observe(grid);
+    tiles.forEach(t=>observer.observe(t));
+  } else window.addEventListener('resize',measure);
+  grid.addEventListener('pointerover', e => {
+    if (e.pointerType === 'touch') return;
+    const tile = e.target.closest('.tile'); if (!tile) return;
+    mode = 'pointer'; select(tile);
+  });
+  grid.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && mode === 'pointer') clear(); });
+  grid.addEventListener('focusin', e => {
+    const tile = e.target.closest('.tile'); if (!tile) return;
+    if (tile.matches(':focus-visible') || mode !== 'pointer') mode = 'keyboard';
+    select(tile);
+  });
+  grid.addEventListener('focusout', e => { if (!grid.contains(e.relatedTarget) && mode !== 'pointer') clear(); });
+  grid.addEventListener('pointerdown', e => {
+    const tile = e.target.closest('.tile'); if (!tile) return;
+    if (e.pointerType === 'touch') { mode = 'touch'; tile.focus({preventScroll:true}); mode = 'touch'; select(tile); }
+    else mode = 'pointer';
+  });
+  document.addEventListener('pointerdown',e=> { if (!grid.contains(e.target)) clear(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Tab') mode = 'keyboard';
+    if (e.key === 'Escape') { clear(); return; }
+    const i = tiles.indexOf(document.activeElement); if (i < 0) return;
+    const delta = {ArrowRight:1,ArrowLeft:-1,ArrowDown:2,ArrowUp:-2}[e.key];
+    if (delta === undefined) return;
+    e.preventDefault(); mode = 'keyboard'; tiles[(i+delta+tiles.length)%tiles.length].focus();
+  });
+})();
+</script>
+</body>
+</html>

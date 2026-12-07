@@ -1,0 +1,45 @@
+# 最终合并后 · 浏览器实测记录（本 Agent 独立执行）
+时间：2026-12-07 19:11–19:29（Asia/Shanghai）
+基线：HEAD 13d2f11（含 fb40a1d 及后续），后端 19:01 重启，前端 5173 已重建
+工具：playwriter（真实 Chromium）
+
+## AC-CORE-001 停用应用后重新登录
+1. PATCH /workspace/apps/kb {enabled:false} → 200
+2. 清空本地会话后重新登录 demo_alice → `/auth/me.enabledApps` = [files, chat, tasks, approvals, memory, timer, calculator, providers, extensions, audit, settings]（**无 kb**）
+3. 打开 /workspace：kb 卡片 `class="app-card disabled"`，内部只有「启用」按钮，**没有可打开链接**
+   - HTML 片段：`<article class="app-card disabled">…<button>启用</button></article>`
+4. 直接访问 `/kb` → 被路由守卫拦回 **`/workspace?disabledApp=kb`**，未渲染「知识库与笔记」页
+5. 侧边导航仍保留静态 `/kb` 链接，但点击同样被守卫拦截（同一 beforeEach）
+6. 测后已恢复 kb enabled=true，并同步 `/auth/me` 到 localStorage
+
+**结论：PASS**（启动器不可打开 + 直接入口被拦回）
+
+## AC-MUSIC-001 跨页连续播放
+前置：曲库曾为空，本 Agent 生成 8s 440Hz WAV（qa-tone-8s.wav）→ 上传 → 建曲目 `trk_2780fbc81e5442aa99cf1bcf4cd3920f`
+1. `/music` 点击播放 → `audio.currentTime=0.43s, paused=false, duration=8`
+2. SPA 内点击左侧「知识库」→ URL=/kb
+3. 0.7s 后读数：**`audio.currentTime=3.34s, paused=false`**（进度未归零、仍在播放）
+4. 另一次从 1.96s 切页，2.2s 后读数=8s 自然结束（同样未归零）
+5. 全局 `<audio>` 位于 WorkspaceShell（router-view 之外），切页不卸载
+
+**结论：PASS**
+
+## AC-CORE-004 草稿持久化（最终版行为）
+1. 打开文档 `doc_2d5c9801c8504bdb986d2b60144184f3` → 输入 `CORE004-FINAL-<ts>` → 等 1.4s
+2. localStorage 出现 `xiaozhaios.kb.draft.v1:usr_demo_alice:doc_2d5c98…`，含 ownerId/docId/baseVersion/content
+3. **F5 刷新** → `hasEditor=false`（编辑区未自动重开），localStorage 草稿仍在
+4. 重新点开同一文档 → 正文逐字恢复 `CORE004-FINAL-<ts>` + 提示「📝 已恢复上次未提交的草稿」
+5. 390px 窄屏：`scrollWidth=488, clientWidth=487, overflowX=false`，编辑器可见
+
+**结论：PARTIAL**（草稿不丢、可一键恢复；但刷新/切页不自动重开编辑态）
+
+## AC-MUSIC-003 队列
+- queue 返回 `playMode=SEQUENCE, currentIndex, positionSec, version`
+- `Range: bytes=0-99` → HTTP 206
+- 曲库被环境重置后仅 1 首，无法完成「顺序播两首后停止」端到端
+
+**结论：PARTIAL**
+
+## 环境复位
+- kb / music 应用均恢复 enabled=true；kb.create_note enabled=true
+- 8080/5173/3307 全程由 Coordinator 管理，本 Agent 未启停

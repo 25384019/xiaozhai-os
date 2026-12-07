@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xiaozhaios.kb.mapper.KbChunkMapper">
+
+    <!-- 只返回「当前生效修订」的分片：删文/旧修订立刻不可搜 -->
+    <sql id="activeChunkJoin">
+        FROM kb_chunk c
+        INNER JOIN kb_document d ON d.doc_id = c.doc_id
+        WHERE c.owner_id = #{ownerId}
+          AND d.status = 'ACTIVE'
+          AND d.current_revision_id = c.revision_id
+        <if test="kbIds != null and kbIds.size() > 0">
+            AND d.kb_id IN
+            <foreach collection="kbIds" item="kbId" open="(" separator="," close=")">#{kbId}</foreach>
+        </if>
+    </sql>
+
+    <select id="searchFulltext" resultType="com.xiaozhaios.kb.entity.KbChunk">
+        SELECT c.chunk_id, c.owner_id, c.doc_id, c.revision_id, c.chunk_index,
+               c.heading_path, c.char_start, c.char_end, c.chunk_text, c.created_at
+        <include refid="activeChunkJoin"/>
+          AND MATCH(c.chunk_text) AGAINST(#{booleanQuery} IN BOOLEAN MODE)
+        ORDER BY MATCH(c.chunk_text) AGAINST(#{booleanQuery} IN BOOLEAN MODE) DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="searchLike" resultType="com.xiaozhaios.kb.entity.KbChunk">
+        SELECT c.chunk_id, c.owner_id, c.doc_id, c.revision_id, c.chunk_index,
+               c.heading_path, c.char_start, c.char_end, c.chunk_text, c.created_at
+        <include refid="activeChunkJoin"/>
+          AND c.chunk_text LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY c.created_at DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

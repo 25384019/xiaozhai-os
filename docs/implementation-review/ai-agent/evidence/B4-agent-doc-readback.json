@@ -1,0 +1,1 @@
+{"docId":"doc_4ccdf6f43b8a4e21af9195581432216c","kbId":"kbb_alice_default","folderId":null,"title":"Mock Agent 自动生成笔记","currentRevisionId":"rev_d0dc861e8c1a46fc9324212c45104295","version":1,"status":"ACTIVE","sourceFileId":null,"contentMarkdown":"# 自动笔记\n\n根据您的请求生成：\n\n> 用户目标：帮我写一篇笔记，总结今天的评审结论\n请调用 kb.create_note 工具创建笔记并写入知识库，标题与正文由你根据目标拟定。"}

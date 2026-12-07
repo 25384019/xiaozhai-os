@@ -1,0 +1,15 @@
+id:5
+event:step.dispatched
+data:{"status":"DISPATCHED","stepId":"stp_2c8ece9792a14e5d935d3439c30930ea","stepNo":1,"toolKey":"kb.create_note","artifact":null,"attemptNo":1,"riskLevel":"MEDIUM"}
+
+id:6
+event:step.succeeded
+data:{"result":{"kbId":"kbb_alice_default","docId":"doc_4ccdf6f43b8a4e21af9195581432216c","title":"Mock Agent 自动生成笔记","version":1,"verified":true,"currentRevisionId":"rev_d0dc861e8c1a46fc9324212c45104295"},"status":"SUCCEEDED","stepId":"stp_2c8ece9792a14e5d935d3439c30930ea","stepNo":1,"toolKey":"kb.create_note","artifact":{"kbId":"kbb_alice_default","kind":"kb_document","docId":"doc_4ccdf6f43b8a4e21af9195581432216c","title":"Mock Agent 自动生成笔记","version":1,"verified":true,"revisionId":"rev_d0dc861e8c1a46fc9324212c45104295"},"latencyMs":6}
+
+id:7
+event:task.completed
+data:{"failed":0,"status":"SUCCEEDED","skipped":0,"artifacts":[{"kbId":"kbb_alice_default","kind":"kb_document","docId":"doc_4ccdf6f43b8a4e21af9195581432216c","title":"Mock Agent 自动生成笔记","version":1,"verified":true,"revisionId":"rev_d0dc861e8c1a46fc9324212c45104295"}],"cancelled":0,"succeeded":1,"taskRunId":"tsk_09b2e07f15884efca1961c2fb8788c07","agentRunId":"agr_e393993848e3453c9a114b796937a36a","planVersion":1}
+
+event:task.stream.end
+data:{"latestSeq":7,"taskRunId":"tsk_09b2e07f15884efca1961c2fb8788c07","status":"SUCCEEDED"}
+

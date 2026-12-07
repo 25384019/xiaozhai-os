@@ -1,0 +1,10 @@
+﻿TOKEN=46 time=2026-12-07T18:44:41.8197067+08:00 HEAD=6004f14
+
+########## DEF-014 全跳过仍 SUCCEEDED（主工作区实测） ##########
+D14.1 停用 kb.create_note -> 200 enabled=False
+D14.2 建任务=tsk_4ed615b8d88641828763e9d313ffbe48
+D14.3 等待后=RUNNING/WAITING_CLARIFICATION
+D14.5 终态=RUNNING/WAITING_CLARIFICATION artifacts=0 文档delta=0
+D14.6 steps=1:PENDING:kb.search
+D14.VERDICT=需人工判读
+D14.7 已恢复工具启用

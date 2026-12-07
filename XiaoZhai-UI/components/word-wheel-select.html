@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You select — Word wheel</title>
+<style>
+:root{color-scheme:dark; font-family:Arial,Helvetica,sans-serif; --bg:#030303; --fg:#f2f2f2; --row:35px; --width:174px; --ease:cubic-bezier(.2,.75,.22,1)}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);min-height:100svh;overflow:hidden} button,select{font:inherit;color:inherit} button{border:0;cursor:pointer} .demo{height:100svh;min-height:300px;display:grid;place-items:center;position:relative;isolation:isolate}
+.demo::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(to right,#ffffff0c 1px,transparent 1px),linear-gradient(to bottom,#ffffff0c 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 78% 65% at 8% 0%,black 0%,transparent 82%)}
+.sentence{display:flex;align-items:center;gap:8px;font-size:26px;line-height:var(--row);letter-spacing:-1.1px;font-weight:400;position:relative;transform:translateY(0)}
+.prefix{transition:opacity 220ms ease;white-space:nowrap}.sentence[data-open=true] .prefix{opacity:.34}
+.word-select{position:relative;width:var(--width);height:var(--row);isolation:isolate}.native{width:100%;height:100%;background:#080808;border:0;border-radius:4px;letter-spacing:inherit}.enhanced .native{display:none}
+@supports(appearance:base-select){.native,.native::picker(select){appearance:base-select}.native::picker(select){background:#171717;border:1px solid #333;border-radius:5px}}
+.custom{display:none;position:absolute;inset:0}.enhanced .custom{display:block}
+.highlight{position:absolute;inset:0;border-radius:4px;background:#292929;opacity:0;transition:opacity 180ms ease;pointer-events:none}.word-select[data-open=true] .highlight{opacity:1}
+.trigger{position:absolute;inset:0;background:transparent;border-radius:4px;z-index:3;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;color:#929292;outline:none;touch-action:manipulation}.trigger:hover{color:white}.trigger:focus-visible{outline:1px solid #767676;outline-offset:3px}.word-select[data-open=true] .trigger{pointer-events:none}.chevron{width:15px;height:15px;position:relative;display:block}.chevron svg{position:absolute;inset:0;width:100%;height:100%;transition:opacity 180ms ease,transform 220ms var(--ease)}.chevron .back{opacity:0;transform:translateX(4px);color:#eee}.word-select[data-open=true] .chevron .back{opacity:1;transform:translateX(0)}.word-select[data-open=true] .chevron .double{opacity:0;transform:translateX(-3px)}
+.wheel{position:absolute;top:50%;left:0;right:0;height:calc(var(--row)*7);transform:translateY(-50%);overflow:hidden;pointer-events:none;touch-action:none;z-index:2;outline:none;mask-image:linear-gradient(transparent 0%,black 29%,black 71%,transparent 100%)}.word-select[data-open=true] .wheel{pointer-events:auto}.word-select[data-open=true] .trigger .chevron{pointer-events:auto;cursor:pointer}
+.option{position:absolute;top:calc(50% - var(--row)/2);left:0;width:100%;height:var(--row);padding:0 28px 0 8px;display:flex;align-items:center;white-space:nowrap;cursor:pointer;user-select:none;transform-origin:left center;will-change:transform,opacity;line-height:1;opacity:0;color:#f5f5f5}.option[data-hover=true]{color:#fff;text-shadow:0 0 12px #ffffff24}.option[data-current=true]{color:white}.option[aria-hidden=true]{pointer-events:none}.word-select:not([data-open=true]) .option{cursor:default}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.hint{position:absolute;bottom:25px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.04em;color:#777;white-space:nowrap;opacity:0;transition:opacity 200ms}.demo:focus-within .hint{opacity:1}
+@media(max-width:480px){:root{--row:34px;--width:164px}.sentence{font-size:25px}.demo::before{background-size:32px 32px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="demo" aria-label="Word wheel demonstration">
+  <div class="sentence" id="sentence" data-open="false">
+    <span class="prefix" aria-hidden="true">you</span>
+    <div class="word-select" id="wordSelect" data-open="false">
+      <select class="native" id="native" name="verb" aria-label="Choose a verb"><option>select</option><option>design</option><option>prototype</option><option>solve</option><option>build</option><option>develop</option><option>transform</option><option>scale</option><option>do it</option><option>cook</option><option>ship</option><option>prompt</option><option>collaborate</option><option>create</option><option>inspire</option><option>follow</option></select>
+      <div class="custom">
+        <div class="highlight"></div>
+        <button type="button" class="trigger" id="trigger" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="wheel" aria-label="Choose a verb: select" aria-describedby="instructions">
+          <span class="chevron" aria-hidden="true"><svg class="double" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 6 3-3 3 3M5 10l3 3 3-3"/></svg><svg class="back" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 8h-9M7.5 3.5 3 8l4.5 4.5"/></svg></span>
+        </button>
+        <div class="wheel" id="wheel" role="listbox" aria-label="Verbs" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+  <p class="sr" id="instructions">Press Enter or Space to open. Use arrow keys, scroll or drag to browse; Enter selects and Escape cancels.</p>
+  <div class="hint" aria-hidden="true">↑ ↓ browse &nbsp; · &nbsp; ↵ select &nbsp; · &nbsp; esc close</div>
+</main>
+<script>
+(()=>{'use strict';
+ const root=document.querySelector('#wordSelect'),sentence=document.querySelector('#sentence'),native=document.querySelector('#native'),button=document.querySelector('#trigger'),wheel=document.querySelector('#wheel');
+ const words=Array.from(native.options,o=>o.value),n=words.length;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const options=words.map((word,i)=>{const el=document.createElement('div');el.className='option';el.id='verb-'+i;el.dataset.index=i;el.setAttribute('role','option');el.textContent=word;wheel.append(el);return el});
+ let selected=native.selectedIndex,active=selected,position=selected,target=selected,velocity=0,opened=false,visibility=0,visTarget=0,frame=0,last=0,row=35,hover=-1,drag=null,blockedClick=false,wheelAccum=0,wheelTime=0;
+ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+ function measure(){row=parseFloat(getComputedStyle(root).getPropertyValue('--row'))||35;render();}
+ function render(){
+  for(let i=0;i<n;i++){
+   const d=i-position,a=Math.abs(d),el=options[i];
+   const strength=Math.pow(Math.max(0,1-a/3.2),1.65),center=Math.max(0,1-a);
+   const opacity=clamp(strength*visibility+center*(1-visibility)+(i===hover?.25*visibility*Math.max(0,1-a/3.3):0),0,1);
+   const y=d*row;const scale=1-.075*Math.min(a,3)*visibility;
+   el.style.transform=`translate3d(0,${y.toFixed(3)}px,0) scale(${scale.toFixed(4)})`;
+   el.style.opacity=opacity.toFixed(3);
+   el.style.visibility=a>4?'hidden':'visible';
+   el.dataset.current=String(i===active);el.dataset.hover=String(i===hover);
+  }
+ }
+ function updateAria(){
+  button.setAttribute('aria-expanded',String(opened));button.setAttribute('aria-label','Choose a verb: '+words[selected]);
+  if(opened)button.setAttribute('aria-activedescendant',options[active].id);else button.removeAttribute('aria-activedescendant');
+  wheel.setAttribute('aria-hidden',String(!opened));
+  options.forEach((o,i)=>{o.setAttribute('aria-selected',String(i===active));});
+ }
+ function wake(){if(!frame){last=0;frame=requestAnimationFrame(tick)}}
+ function tick(t){frame=0;let dt=last?Math.min((t-last)/1000,.033):1/60;last=t;
+  if(reduced.matches){position=target;velocity=0;visibility=visTarget;}
+  else{
+   // Fixed substeps keep the damped spring stable even on a slow device.
+   const steps=Math.max(1,Math.ceil(dt/.008)),h=dt/steps;
+   if(!drag||!drag.moved)for(let s=0;s<steps;s++){velocity+=(300*(target-position)-27*velocity)*h;position+=velocity*h;}
+   visibility+=(visTarget-visibility)*(1-Math.exp(-dt*18));
+   if(Math.abs(target-position)<.001&&Math.abs(velocity)<.012){position=target;velocity=0;}
+   if(Math.abs(visTarget-visibility)<.002)visibility=visTarget;
+  }
+  render();if((!drag||!drag.moved)&&(position!==target||velocity!==0)||visibility!==visTarget)frame=requestAnimationFrame(tick);
+ }
+ function retarget(i){active=clamp(i,0,n-1);target=active;if(reduced.matches){position=target;velocity=0}updateAria();wake()}
+ function open(){if(opened)return;opened=true;hover=-1;wheelAccum=0;root.dataset.open=sentence.dataset.open='true';visTarget=1;retarget(selected);updateAria();wake()}
+ function close(commit=false){if(!opened)return;if(commit){selected=active;native.selectedIndex=selected;native.dispatchEvent(new Event('change',{bubbles:true}));}opened=false;hover=-1;drag=null;root.dataset.open=sentence.dataset.open='false';visTarget=0;retarget(selected);updateAria();wake()}
+ function move(delta){retarget(active+delta)}
+ button.addEventListener('click',e=>{e.preventDefault();if(blockedClick)return;opened?close(true):open()});
+ button.addEventListener('keydown',e=>{
+  const key=e.key;if(key==='Tab'){close(false);return}
+  if(key==='Escape'&&opened){e.preventDefault();close(false);return}
+  if(['Enter',' ','ArrowDown','ArrowUp','Home','End','PageUp','PageDown'].includes(key)){e.preventDefault();if(key==='Enter'||key===' '){opened?close(true):open();return}if(!opened)open();if(key==='Home')retarget(0);else if(key==='End')retarget(n-1);else move(({ArrowDown:1,ArrowUp:-1,PageDown:3,PageUp:-3})[key]);return}
+  if(key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const k=key.toLowerCase();for(let j=1;j<=n;j++){const i=(active+j)%n;if(words[i].startsWith(k)){e.preventDefault();if(!opened)open();retarget(i);break}}}
+ });
+ wheel.addEventListener('wheel',e=>{if(!opened)return;e.preventDefault();const now=performance.now();if(now-wheelTime>180)wheelAccum=0;wheelTime=now;let delta=e.deltaY||e.deltaX;if(e.deltaMode===1)delta*=20;else if(e.deltaMode===2)delta*=row*5;wheelAccum+=delta;let steps=Math.trunc(wheelAccum/48);if(steps){steps=clamp(steps,-4,4);wheelAccum-=steps*48;move(steps)}},{passive:false});
+ wheel.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const item=e.target.closest('.option');if(item){hover=+item.dataset.index;render()}});
+ wheel.addEventListener('pointerout',e=>{if(!wheel.contains(e.relatedTarget)||!e.relatedTarget?.closest?.('.option')){hover=-1;render()}});
+ wheel.addEventListener('pointerdown',e=>{if(!opened||e.button!==0)return;e.preventDefault();drag={id:e.pointerId,y:e.clientY,start:position,moved:false,item:e.target.closest('.option')};blockedClick=false;});
+ wheel.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dy=e.clientY-drag.y;if(!drag.moved&&Math.abs(dy)>5){drag.moved=true;wheel.setPointerCapture(e.pointerId);hover=-1;}if(drag.moved){position=clamp(drag.start-dy/row,0,n-1);if(reduced.matches)position=Math.round(position);velocity=0;target=position;active=Math.round(position);updateAria();render();}});
+ function endDrag(e){if(!drag||drag.id!==e.pointerId)return;const {moved,item}=drag;drag=null;if(moved){blockedClick=true;retarget(Math.round(position));setTimeout(()=>blockedClick=false,80)}else if(e.type==='pointerup'&&e.pointerType==='touch'&&item){blockedClick=true;retarget(+item.dataset.index);close(true);button.focus({preventScroll:true});setTimeout(()=>blockedClick=false,80)}}
+ wheel.addEventListener('pointerup',endDrag);wheel.addEventListener('pointercancel',endDrag);wheel.addEventListener('lostpointercapture',endDrag);
+ wheel.addEventListener('click',e=>{if(!opened||blockedClick)return;const item=e.target.closest('.option');if(item){retarget(+item.dataset.index);close(true);button.focus({preventScroll:true})}});
+ document.addEventListener('pointerdown',e=>{if(opened&&!root.contains(e.target))close(false)});
+ button.addEventListener('blur',()=>{if(opened&&!drag&&!root.contains(document.activeElement))close(false)});
+ native.addEventListener('change',()=>{if(native.selectedIndex!==selected){selected=native.selectedIndex;retarget(selected)}});
+ reduced.addEventListener('change',()=>{wake()});window.addEventListener('resize',measure);
+ root.classList.add('enhanced');measure();updateAria();render();
+})();
+</script>
+</body>
+</html>

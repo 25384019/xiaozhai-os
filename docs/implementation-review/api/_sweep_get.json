@@ -1,0 +1,155 @@
+﻿[
+    {
+        "method":  "GET",
+        "path":  "/auth/me",
+        "status":  "200",
+        "keys":  "userId,username,role,timezone,quotaBytes,enabledApps",
+        "info":  "",
+        "token":  "alice",
+        "sample":  "{\"userId\":\"usr_demo_alice\",\"username\":\"demo_alice\",\"role\":\"USER\",\"timezone\":\"Asia/Shanghai\",\"quotaBytes\":1073741824,\"enabledApps\":[\"files\",\"kb\",\"chat\",\"tasks\",\"approvals\",\"memory\",\"music\",\"timer\",\"providers\",\"extensions\",\"audit\",\"settings\"]}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/auth/grants",
+        "status":  "200",
+        "keys":  "items,nextCursor,hasMore,total",
+        "info":  "items=6",
+        "token":  "alice",
+        "sample":  "{\"items\":[{\"grantId\":\"grt_19cb7be73cff4c18bb1be880e105ee21\",\"resourceDomain\":\"TASK\",\"resourceScopeRef\":\"*\",\"actionScope\":\"WRITE\",\"destination\":null,\"grantVersion\":1,\"status\":\"ACTIVE\",\"expiresAt\":null},{\"grantId\":\"grt_d977d32bab6948b4a6ec0f098d5acc6c\",\"resourceDomain\":\"TASK\",\"resourceScopeRef\":\"*\",\"actionScope\":\"READ\",\"destination\":null,\"grantVersion\":1,\"status\":\"ACTIVE\",\"expiresAt\":null},{\"grantId\":\"grt_5b1975a0915c49cd8d2f1679a11b687e\",\"resourceDomain\":\"FILE\",\"resourceScopeRef\":\"*\",\"actionScope\":\"WRITE\",\"destination\":null,\"grantVersion\":1,\"status\":\"ACTIVE\",\"expiresAt\":null},{\"grantId\":\"grt_b763e1d150e0447ead85663547a25591\",\"resourceDomain\":\"FILE\",\"resourceScopeRef\":\"*\",\"actionScope\":\"READ\",\"destination\":null,\"grantVersion\":1,\"status\":\"ACTIVE\",\"expiresAt\":null},{\"grantId\":\"grt_6a2d6db849e849ac9341793ddee1815e\",\"resourceDomain\":\"KB\",\"resourceScopeRef\":\"*\",\"actionScope\":\"WRITE\",\"destination\":null,\"grantVersion\":1,\"status\":\"ACTIVE\",\"expiresAt\":null},{\"grantId\":\"grt_dbe6705ea0884ed6bd726e5c3f9ffb58\",\"resourceDomain\":\"KB\",\"resourceScopeRef\":\"*\",\"actionScope\":\"READ\",\"destination\":null,\"grantVersion\":1,\"status\":\"ACTIVE\",\"expiresAt\":null}],\"nextCursor\":null,\"hasMore\":false,\"total\":6}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/auth/approvals",
+        "status":  "200",
+        "keys":  "items,nextCursor,hasMore,total",
+        "info":  "items=5",
+        "token":  "alice",
+        "sample":  "{\"items\":[{\"approvalId\":\"apr_b2b2033182b04a289165f62675bd3772\",\"actionType\":\"kb.create_note\",\"targetId\":\"kbb_alice_default\",\"targetVersion\":null,\"destination\":null,\"canonicalParamsHash\":\"5c4b7c3e650876fed3bf348c59983f9e4fd983160371b35ec45b42886a419b84\",\"impactSummary\":\"Agent 将在您的私有资源上执行高风险写操作：kb.create_note（风险等级 MEDIUM），标题「Mock Agent 自动生成笔记」，目标 kbb_alice_default，任务 tsk_09b2e07f15884efca1961c2fb8788c07。批准后该操作会被执行一次并记录审计；拒绝则不会产生任何写入。\",\"status\":\"PENDING\",\"expiresAt\":\"2026-12-07T09:12:47.985Z\",\"taskRunId\":\"tsk_09b2e07f15884efca1961c2fb8788c07\",\"stepId\":\"stp_2c8ece9792a14e5d935d3439c30930ea\",\"createdAt\":\"2026-12-07T08:57:47.985Z\"},{\"approvalId\":\"apr_29edb314f6194aec8a40084bb3e8b4e8\",\"actionType\":\"kb.create_note\",\"targetId\":\"*\",\"targetVersion\":null,\"destination\":null,\"canonicalParamsHash\":\"5949cd463ccc3d2d27163a73bc6d1536b81ca2ef5fb6c909dad9c8ef0c16d37f\",\"impactSummary\":\"Agent 将在您的私有资源上执行高风险写操作：kb.create_note（风险等级 MEDIUM），标题「Mock Agent 自动生成笔记」，目标 你的默认知识库，任务 tsk_cf6bb9c78ddd4b7cb24572770cdba7e5。批准后该操作会被执行一次并记录审计；拒绝则不会产生任何写入。\",\"status\":\"CONSUMED\",\"expiresAt\":\"2026-12-07T09:10:10.603Z\",\"taskRunId\":\"tsk_cf6bb9c78ddd4b7cb24572770cdba7e5\",\"stepId\":\"stp_2aa8a1f6d382441498f4658386ca27c3\",\"createdAt\":\"2026-12-07T08:55:10.603Z\"},{\"approvalId\":\"apr_099934915de44cce8df7205be782e09f\",\"actionType\":\"kb.create_note\",\"targetId\":\"*\",\"targetVersion\":null,\"destination\":null,\"canonicalParamsHash\":\"e974ce591274b478af75d8fe042434bbf284d82920903d7ac8c05ea2fe01d700\",\"impactSummary\":\"Agent 将在您的私有资源上执行高风险写操作：kb.create_note（风险等级 MEDIUM），标题「Mock Agent 自动生成笔记」，目标 你的默认知识库，任务 tsk_fb4eb0e31c2242f2a04c269fa95f0134。批准后该操作会被执行一次并记录审计；拒绝则不会产生任何写入。\",\"status\":\"PENDING\",\"expiresAt\":\"2026-12-07T09:09:54.478Z\",\"taskRunId\":\"tsk_fb4eb0e31c2242f2a04c269fa95f0134\",\"stepId\":\"stp_803a98f455ff449f81273837e78cc343\",\"createdAt\":\"2026-12-07T08:54:54.478Z\"},{\"approvalId\":\"apr_cd4cc68124ba40528d848915d779c770\",\"actionType\":\"kb.create_note\",\"targetId\":\"*\",\"targetVersion\":null,\"destination\":null,\"canonicalParamsHash\":\"81702de6045028a5f2d2e91f66c42d40d7402587d7ee617a6bf56c6292bf88be\",\"impactSummary\":\"Agent 将在您的私有资源上执行高风险写操作：kb.create_note（风险等级 MEDIUM），标题「Mock Agent 自动生成笔记」，目标 你的默认知识库，任务 tsk_caf75f01b5cd48e4a97dc4d537385d90。批准后该操作会被执行一次并记录审计；拒绝则不会产生任何写入。\",\"status\":\"REJECTED\",\"expiresAt\":\"2026-12-07T09:09:26.284Z\",\"taskRunId\":\"tsk_caf75f01b5cd48e4a97dc4d537385d90\",\"stepId\":\"stp_c739a599ea0b4b598e3011c5020c3295\",\"createdAt\":\"2026-12-07T08:54:26.284Z\"},{\"approvalId\":\"apr_931c603d68ce4442b24fc82110bdaf0f\",\"actionType\":\"kb.create_note\",\"targetId\":\"*\",\"targetVersion\":null,\"destination\":null,\"canonicalParamsHash\":\"4eca29a9d720f88c239d64a8cbbf6b591b3c304f0364cf1f75b16f7466f6e6fc\",\"impactSummary\":\"Agent 将在您的私有资源上执行高风险写操作：kb.create_note（风险等级 MEDIUM），目标 你的默认知识库，任务 tsk_41f79a378f5f49d694dfdd8f45bc8708。批准后该操作会被执行一次并记录审计；拒绝则不会产生任何写入。\",\"status\":\"CONSUMED\",\"expiresAt\":\"2026-12-07T08:24:49.067Z\",\"taskRunId\":\"tsk_41f79a378f5f49d694dfdd8f45bc8708\",\"stepId\":\"stp_b5dd0e4776824351b5c8ed7ba15aefd0\",\"createdAt\":\"2026-12-07T08:09:49.067Z\"}],\"nextCursor\":null,\"hasMore\":false,\"total\":5}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/workspace/apps",
+        "status":  "200",
+        "keys":  "items,nextCursor,hasMore,total",
+        "info":  "items=12",
+        "token":  "alice",
+        "sample":  "{\"items\":[{\"appKey\":\"files\",\"displayName\":\"文件\",\"enabled\":true,\"routePath\":\"/files\",\"iconKey\":\"folder\"},{\"appKey\":\"kb\",\"displayName\":\"知识库\",\"enabled\":true,\"routePath\":\"/kb\",\"iconKey\":\"book\"},{\"appKey\":\"chat\",\"displayName\":\"AI 对话\",\"enabled\":true,\"routePath\":\"/chat\",\"iconKey\":\"chat\"},{\"appKey\":\"tasks\",\"displayName\":\"任务\",\"enabled\":true,\"routePath\":\"/tasks\",\"iconKey\":\"tasks\"},{\"appKey\":\"approvals\",\"displayName\":\"审批\",\"enabled\":true,\"routePath\":\"/approvals\",\"iconKey\":\"shield\"},{\"appKey\":\"memory\",\"displayName\":\"记忆\",\"enabled\":true,\"routePath\":\"/memory\",\"iconKey\":\"brain\"},{\"appKey\":\"music\",\"displayName\":\"音乐\",\"enabled\":true,\"routePath\":\"/music\",\"iconKey\":\"music\"},{\"appKey\":\"timer\",\"displayName\":\"番茄钟\",\"enabled\":true,\"routePath\":\"/timer\",\"iconKey\":\"timer\"},{\"appKey\":\"providers\",\"displayName\":\"模型供应商\",\"enabled\":true,\"routePath\":\"/providers\",\"iconKey\":\"plug\"},{\"appKey\":\"extensions\",\"displayName\":\"扩展工具\",\"enabled\":true,\"routePath\":\"/extensions\",\"iconKey\":\"grid\"},{\"appKey\":\"audit\",\"displayName\":\"审计\",\"enabled\":true,\"routePath\":\"/audit\",\"iconKey\":\"list\"},{\"appKey\":\"settings\",\"displayName\":\"设置\",\"enabled\":true,\"routePath\":\"/settings\",\"iconKey\":\"settings\"}],\"nextCursor\":null,\"hasMore\":false,\"total\":12}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/workspace/recent",
+        "status":  "200",
+        "keys":  "items,nextCursor,hasMore,total",
+        "info":  "items=0",
+        "token":  "alice",
+        "sample":  "{\"items\":[],\"nextCursor\":null,\"hasMore\":false,\"total\":0}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/workspace/notifications",
+        "status":  "200",
+        "keys":  "items,nextCursor,hasMore,total",
+        "info":  "items=0",
+        "token":  "alice",
+        "sample":  "{\"items\":[],\"nextCursor\":null,\"hasMore\":false,\"total\":0}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/files",
+        "status":  "200",
+        "keys":  "items,nextCursor,hasMore,total,usedBytes,quotaBytes,workspaceId",
+        "info":  "items=4",
+        "token":  "alice",
+        "sample":  "{\"items\":[{\"fileId\":\"fil_0c04741879014419aa49542ac3bde782\",\"workspaceId\":\"fws_alice_default\",\"folderId\":null,\"displayName\":\"t.wav\",\"mimeType\":\"audio/wav\",\"detectedMimeType\":\"audio/wav\",\"sizeBytes\":32044,\"sha256\":\"1d6bfc2c0c57fd29bb53c6056da5b5466d5547de1480ae9097e9049ca5adb311\",\"currentVersionNo\":1,\"status\":\"ACTIVE\",\"createdAt\":\"2026-12-07T16:57:04.585Z\"},{\"fileId\":\"fil_24c9f1acc7514b889ee6d51cee3260ff\",\"workspaceId\":\"fws_alice_default\",\"folderId\":null,\"displayName\":\"alice-note.md\",\"mimeType\":\"text/markdown\",\"detectedMimeType\":\"text/markdown\",\"sizeBytes\":214,\"sha256\":\"7b288d02f84c63569e726910f7f80654e2ae1e47a1e1ed5af3dd03afc16d0228\",\"currentVersionNo\":1,\"status\":\"ACTIVE\",\"createdAt\":\"2026-12-07T16:54:35.219Z\"},{\"fileId\":\"fil_c8c9a3cb722944f3b7af5d544556f9c7\",\"workspaceId\":\"fws_alice_default\",\"folderId\":null,\"displayName\":\"up.md\",\"mimeType\":\"text/markdown\",\"detectedMimeType\":\"text/markdown\",\"sizeBytes\":95,\"sha256\":\"5c3adb3b24d50e8a43af887dabac71772a2026f7e8a2aee021afa42b4fc2565a\",\"currentVersionNo\":1,\"status\":\"ACTIVE\",\"createdAt\":\"2026-12-07T16:41:55.679Z\"},{\"fileId\":\"fil_ef21ff7fe1204fbc835adf9502cbef1c\",\"workspaceId\":\"fws_alice_default\",\"folderId\":null,\"displayName\":\"test-note.md\",\"mimeType\":\"text/markdown\",\"detectedMimeType\":\"text/markdown\",\"sizeBytes\":87,\"sha256\":\"9375db6b82cc54f3b9f6f08d9f2a874f2dabb6909af1e219fa2bd5c604dfd2be\",\"currentVersionNo\":1,\"status\":\"ACTIVE\",\"createdAt\":\"2026-12-07T16:08:42.211Z\"}],\"nextCursor\":null,\"hasMore\":false,\"total\":4,\"usedBytes\":32440,\"quotaBytes\":1073741824,\"workspaceId\":\"fws_alice_default\"}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/kb/bases",
+        "status":  "200",
+        "keys":  "items,nextCursor,hasMore,total",
+        "info":  "items=1",
+        "token":  "alice",
+        "sample":  "{\"items\":[{\"kbId\":\"kbb_alice_default\",\"name\":\"Alice 个人知识库\",\"description\":\"用于演示笔记管理、全文检索与引用溯源\"}],\"nextCursor\":null,\"hasMore\":false,\"total\":1}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/chat/sessions",
+        "status":  "200",
+        "keys":  "items,nextCursor,hasMore,total",
+        "info":  "items=8",
+        "token":  "alice",
+        "sample":  "{\"items\":[{\"sessionId\":\"chs_681b75e70bd4487abad5801afeed637b\",\"title\":\"SSE回归\",\"mode\":\"QA\",\"activeProviderId\":null,\"activeModel\":null,\"boundKbIds\":[\"kbb_alice_default\"],\"createdAt\":\"2026-12-07T08:29:32.862\",\"updatedAt\":\"2026-12-07T16:32:53.22\"},{\"sessionId\":\"chs_077887628c80412abed604e770593f6b\",\"title\":\"RAG 引用验证会话\",\"mode\":\"QA\",\"activeProviderId\":\"prv_alice_mock\",\"activeModel\":\"mock-xiaozhai-v1\",\"boundKbIds\":[\"kbb_alice_default\"],\"createdAt\":\"2026-12-07T08:56:38.725\",\"updatedAt\":\"2026-12-07T08:57:08.114\"},{\"sessionId\":\"chs_53a53af0884947f4ba810376e7814b09\",\"title\":\"QA带出处\",\"mode\":\"QA\",\"activeProviderId\":\"prv_alice_mock\",\"activeModel\":\"mock-xiaozhai-v1\",\"boundKbIds\":[\"kbb_alice_default\"],\"createdAt\":\"2026-12-07T08:40:57.448\",\"updatedAt\":\"2026-12-07T08:40:57.509\"},{\"sessionId\":\"chs_745be899d653436d9a768820699546df\",\"title\":\"QA引用\",\"mode\":\"QA\",\"activeProviderId\":\"prv_alice_mock\",\"activeModel\":\"mock-xiaozhai-v1\",\"boundKbIds\":[\"kbb_alice_default\"],\"createdAt\":\"2026-12-07T08:33:49.615\",\"updatedAt\":\"2026-12-07T08:33:49.656\"},{\"sessionId\":\"chs_c8a74378b52c4057b0370e3b58e5fb93\",\"title\":\"写入测试\",\"mode\":\"QA\",\"activeProviderId\":null,\"activeModel\":null,\"boundKbIds\":[\"kbb_alice_default\"],\"createdAt\":\"2026-12-07T08:33:36.052\",\"updatedAt\":\"2026-12-07T08:33:36.052\"},{\"sessionId\":\"chs_ad8267ac5a054951bf3ddcca47911b2f\",\"title\":\"curl2\",\"mode\":\"QA\",\"activeProviderId\":\"prv_alice_mock\",\"activeModel\":\"mock-xiaozhai-v1\",\"boundKbIds\":[],\"createdAt\":\"2026-12-07T08:31:17.925\",\"updatedAt\":\"2026-12-07T08:31:17.949\"},{\"sessionId\":\"chs_6154a27a0d80435aadd64ca2074347b1\",\"title\":\"raw\",\"mode\":\"QA\",\"activeProviderId\":\"prv_alice_mock\",\"activeModel\":\"mock-xiaozhai-v1\",\"boundKbIds\":[],\"createdAt\":\"2026-12-07T08:30:29.849\",\"updatedAt\":\"2026-12-07T08:30:29.872\"},{\"sessionId\":\"chs_b00e6e0ca35549218bb25867a34c2476\",\"title\":\"SSE回归2\",\"mode\":\"QA\",\"activeProviderId\":\"prv_alice_mock\",\"activeModel\":\"mock-xiaozhai-v1\",\"boundKbIds\":[],\"createdAt\":\"2026-12-07T08:30:16.814\",\"updatedAt\":\"2026-12-07T08:30:16.858\"}],\"nextCursor\":null,\"hasMore\":false,\"total\":8}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/memories",
+        "status":  "200",
+        "keys":  "items,nextCursor,hasMore,total",
+        "info":  "items=8",
+        "token":  "alice",
+        "sample":  "{\"items\":[{\"memoryId\":\"mem_a113a465d1b34e9c834f2e7d8cff706a\",\"category\":\"FACT\",\"topicKey\":\"alice.secret.topic\",\"scope\":\"GLOBAL\",\"contentText\":\"ALICE_MEMORY_隔离测试_abc\",\"status\":\"CONFIRMED\",\"allowExternalSend\":false,\"isSensitive\":false,\"version\":1,\"sourceType\":\"MANUAL\",\"sourceRefId\":null,\"validFrom\":\"2026-12-07T08:57:55.345\",\"validTo\":null,\"statementType\":\"USER_EXPLICIT\"},{\"memoryId\":\"mem_dea2f423e2f444b09266d7c44816b251\",\"category\":\"PREFERENCE\",\"topicKey\":\"demo.k\",\"scope\":\"GLOBAL\",\"contentText\":\"偏好中文\",\"status\":\"REVOKED\",\"allowExternalSend\":false,\"isSensitive\":false,\"version\":2,\"sourceType\":\"MANUAL\",\"sourceRefId\":null,\"validFrom\":\"2026-12-07T08:41:55.777\",\"validTo\":null,\"statementType\":\"USER_EXPLICIT\"},{\"memoryId\":\"mem_9e1f1d1ead234e289f640d2d8fef57f7\",\"category\":\"PREFERENCE\",\"topicKey\":\"demo.k\",\"scope\":\"GLOBAL\",\"contentText\":\"偏好英文\",\"status\":\"CONFLICT_PENDING\",\"allowExternalSend\":false,\"isSensitive\":false,\"version\":1,\"sourceType\":\"MANUAL\",\"sourceRefId\":null,\"validFrom\":\"2026-12-07T08:41:55.806\",\"validTo\":null,\"statementType\":\"USER_EXPLICIT\"},{\"memoryId\":\"mem_c333fb0626bd4f4a91a3bcaae3beea58\",\"category\":\"PREFERENCE\",\"topicKey\":\"coding.lang3\",\"scope\":\"GLOBAL\",\"contentText\":\"偏好中文注释\",\"status\":\"REVOKED\",\"allowExternalSend\":false,\"isSensitive\":false,\"version\":3,\"sourceType\":\"MANUAL\",\"sourceRefId\":null,\"validFrom\":\"2026-12-07T08:28:59.144\",\"validTo\":null,\"statementType\":\"USER_EXPLICIT\"},{\"memoryId\":\"mem_7289ebb55bab4af7aa68974c8b6de606\",\"category\":\"PREFERENCE\",\"topicKey\":\"coding.lang2\",\"scope\":\"GLOBAL\",\"contentText\":\"偏好英文注释\",\"status\":\"CONFLICT_PENDING\",\"allowExternalSend\":false,\"isSensitive\":false,\"version\":1,\"sourceType\":\"MANUAL\",\"sourceRefId\":null,\"validFrom\":\"2026-12-07T08:28:31.224\",\"validTo\":null,\"statementType\":\"USER_EXPLICIT\"},{\"memoryId\":\"mem_717f4b46a27744f5a321b1eeeaa15afe\",\"category\":\"PREFERENCE\",\"topicKey\":\"coding.lang2\",\"scope\":\"GLOBAL\",\"contentText\":\"偏好中文注释\",\"status\":\"CONFIRMED\",\"allowExternalSend\":false,\"isSensitive\":false,\"version\":1,\"sourceType\":\"MANUAL\",\"sourceRefId\":null,\"validFrom\":\"2026-12-07T08:28:31.194\",\"validTo\":null,\"statementType\":\"USER_EXPLICIT\"},{\"memoryId\":\"mem_6cb590426edb4fc9aba538a89da44b30\",\"category\":\"PREFERENCE\",\"topicKey\":\"coding.language\",\"scope\":\"GLOBAL\",\"contentText\":\"用户偏好英文注释\",\"status\":\"CONFLICT_PENDING\",\"allowExternalSend\":false,\"isSensitive\":false,\"version\":1,\"sourceType\":\"MANUAL\",\"sourceRefId\":null,\"validFrom\":\"2026-12-07T08:28:17.679\",\"validTo\":null,\"statementType\":\"USER_EXPLICIT\"},{\"memoryId\":\"mem_60dc8e2039c54c28bacc37ab9076c3cc\",\"category\":\"PREFERENCE\",\"topicKey\":\"coding.language\",\"scope\":\"GLOBAL\",\"contentText\":\"用户偏好用中文注释\",\"status\":\"CONFIRMED\",\"allowExternalSend\":false,\"isSensitive\":false,\"version\":1,\"sourceType\":\"MANUAL\",\"sourceRefId\":null,\"validFrom\":\"2026-12-07T08:28:17.642\",\"validTo\":null,\"statementType\":\"USER_EXPLICIT\"}],\"nextCursor\":null,\"hasMore\":false,\"total\":8}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/providers",
+        "status":  "200",
+        "keys":  "items,nextCursor,hasMore,total",
+        "info":  "items=1",
+        "token":  "alice",
+        "sample":  "{\"items\":[{\"providerId\":\"prv_alice_mock\",\"name\":\"Deterministic Mock Provider\",\"baseUrl\":\"mock://deterministic\",\"maskedKey\":\"MOCK_NO_KEY\",\"defaultModel\":\"mock-xiaozhai-v1\",\"isMock\":true,\"status\":\"AVAILABLE\"}],\"nextCursor\":null,\"hasMore\":false,\"total\":1}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/tasks/todos",
+        "status":  "200",
+        "keys":  "items,nextCursor,hasMore,total",
+        "info":  "items=0",
+        "token":  "alice",
+        "sample":  "{\"items\":[],\"nextCursor\":null,\"hasMore\":false,\"total\":0}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/tasks/runs",
+        "status":  "200",
+        "keys":  "items,nextCursor,hasMore,total",
+        "info":  "items=5",
+        "token":  "alice",
+        "sample":  "{\"items\":[{\"taskRunId\":\"tsk_09b2e07f15884efca1961c2fb8788c07\",\"status\":\"RUNNING\",\"subStatus\":\"WAITING_APPROVAL\",\"artifacts\":[],\"createdAt\":\"2026-12-07T08:57:46.513Z\",\"planVersion\":1,\"steps\":[{\"stepId\":\"stp_2c8ece9792a14e5d935d3439c30930ea\",\"stepNo\":1,\"status\":\"WAITING_APPROVAL\",\"toolKey\":\"kb.create_note\",\"summary\":\"写入：Mock Agent 自动生成笔记\"}],\"latestSeq\":3,\"notificationPending\":false,\"errorCode\":null},{\"taskRunId\":\"tsk_cf6bb9c78ddd4b7cb24572770cdba7e5\",\"status\":\"SUCCEEDED\",\"subStatus\":null,\"artifacts\":[{\"kbId\":\"kbb_alice_default\",\"kind\":\"kb_document\",\"docId\":\"doc_acae8cee1fd04bea9fefe9c0f38df21a\",\"title\":\"Mock Agent 自动生成笔记\",\"version\":1,\"verified\":true,\"revisionId\":\"rev_78e6946c39264faf8085cee51d6968ac\"}],\"createdAt\":\"2026-12-07T08:55:08.613Z\",\"planVersion\":1,\"steps\":[{\"stepId\":\"stp_2aa8a1f6d382441498f4658386ca27c3\",\"stepNo\":1,\"status\":\"SUCCEEDED\",\"toolKey\":\"kb.create_note\",\"summary\":\"写入：Mock Agent 自动生成笔记\"}],\"latestSeq\":7,\"notificationPending\":true,\"errorCode\":null},{\"taskRunId\":\"tsk_fb4eb0e31c2242f2a04c269fa95f0134\",\"status\":\"CANCELLED\",\"subStatus\":null,\"artifacts\":[],\"createdAt\":\"2026-12-07T08:54:53.117Z\",\"planVersion\":1,\"steps\":[{\"stepId\":\"stp_803a98f455ff449f81273837e78cc343\",\"stepNo\":1,\"status\":\"CANCELLED\",\"toolKey\":\"kb.create_note\",\"summary\":\"写入：Mock Agent 自动生成笔记\"}],\"latestSeq\":4,\"notificationPending\":true,\"errorCode\":null},{\"taskRunId\":\"tsk_caf75f01b5cd48e4a97dc4d537385d90\",\"status\":\"FAILED\",\"subStatus\":null,\"artifacts\":[],\"createdAt\":\"2026-12-07T08:54:25.003Z\",\"planVersion\":1,\"steps\":[{\"stepId\":\"stp_c739a599ea0b4b598e3011c5020c3295\",\"stepNo\":1,\"status\":\"FAILED\",\"toolKey\":\"kb.create_note\",\"summary\":\"写入：Mock Agent 自动生成笔记\"}],\"latestSeq\":6,\"notificationPending\":true,\"errorCode\":\"APPROVAL_REJECTED\"},{\"taskRunId\":\"tsk_41f79a378f5f49d694dfdd8f45bc8708\",\"status\":\"FAILED\",\"subStatus\":null,\"artifacts\":[],\"createdAt\":\"2026-12-07T08:09:48.211Z\",\"planVersion\":1,\"steps\":[{\"stepId\":\"stp_b5dd0e4776824351b5c8ed7ba15aefd0\",\"stepNo\":1,\"status\":\"FAILED\",\"toolKey\":\"kb.create_note\",\"summary\":\"写入：Mock Agent 自动生成笔记\"}],\"latestSeq\":7,\"notificationPending\":true,\"errorCode\":null}],\"nextCursor\":null,\"hasMore\":false,\"total\":5}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/extensions/tools",
+        "status":  "200",
+        "keys":  "items,nextCursor,hasMore,total",
+        "info":  "items=5",
+        "token":  "alice",
+        "sample":  "{\"items\":[{\"toolKey\":\"file.read_meta\",\"toolVersion\":\"1.0.0\",\"enabled\":true,\"riskLevel\":\"LOW\",\"inputSchema\":{\"type\":\"object\",\"required\":[\"fileId\"],\"properties\":{\"fileId\":{\"type\":\"string\"}}},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"fileId\":{\"type\":\"string\"},\"mimeType\":{\"type\":\"string\"},\"sizeBytes\":{\"type\":\"integer\"},\"displayName\":{\"type\":\"string\"}}}},{\"toolKey\":\"kb.create_note\",\"toolVersion\":\"1.0.0\",\"enabled\":true,\"riskLevel\":\"MEDIUM\",\"inputSchema\":{\"type\":\"object\",\"required\":[\"kbId\",\"title\",\"contentMarkdown\"],\"properties\":{\"kbId\":{\"type\":\"string\"},\"title\":{\"type\":\"string\",\"maxLength\":255},\"folderId\":{\"type\":\"string\"},\"contentMarkdown\":{\"type\":\"string\"}}},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"docId\":{\"type\":\"string\"},\"version\":{\"type\":\"integer\"},\"currentRevisionId\":{\"type\":\"string\"}}}},{\"toolKey\":\"kb.read_doc\",\"toolVersion\":\"1.0.0\",\"enabled\":true,\"riskLevel\":\"LOW\",\"inputSchema\":{\"type\":\"object\",\"required\":[\"docId\"],\"properties\":{\"docId\":{\"type\":\"string\"}}},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"docId\":{\"type\":\"string\"},\"title\":{\"type\":\"string\"},\"contentMarkdown\":{\"type\":\"string\"}}}},{\"toolKey\":\"kb.search\",\"toolVersion\":\"1.0.0\",\"enabled\":true,\"riskLevel\":\"LOW\",\"inputSchema\":{\"type\":\"object\",\"required\":[\"query\"],\"properties\":{\"kbIds\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"limit\":{\"type\":\"integer\",\"maximum\":50,\"minimum\":1},\"query\":{\"type\":\"string\",\"minLength\":1}}},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"items\":{\"type\":\"array\"},\"indexStatus\":{\"type\":\"string\"}}}},{\"toolKey\":\"task.create_todo\",\"toolVersion\":\"1.0.0\",\"enabled\":true,\"riskLevel\":\"LOW\",\"inputSchema\":{\"type\":\"object\",\"required\":[\"title\"],\"properties\":{\"dueAt\":{\"type\":\"string\",\"format\":\"date-time\"},\"title\":{\"type\":\"string\",\"maxLength\":255}}},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"status\":{\"type\":\"string\"},\"todoId\":{\"type\":\"string\"}}}}],\"nextCursor\":null,\"hasMore\":false,\"total\":5}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/music/tracks",
+        "status":  "200",
+        "keys":  "items,nextCursor,hasMore,total",
+        "info":  "items=1",
+        "token":  "alice",
+        "sample":  "{\"items\":[{\"trackId\":\"trk_c0c3cf46055344889762d400a3670344\",\"fileId\":\"fil_0c04741879014419aa49542ac3bde782\",\"title\":\"E2E测试曲\",\"artist\":\"Tester\",\"album\":null,\"coverFileId\":null,\"durationSec\":null,\"mimeType\":\"audio/wav\",\"status\":\"ACTIVE\"}],\"nextCursor\":null,\"hasMore\":false,\"total\":1}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/sys/health",
+        "status":  "200",
+        "keys":  "status,components",
+        "info":  "",
+        "token":  "alice",
+        "sample":  "{\"status\":\"UP\",\"components\":{\"database\":\"UP\",\"storage\":\"UP\",\"api\":\"UP\"}}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/sys/audit-events",
+        "status":  "200",
+        "keys":  "items,nextCursor,hasMore,total",
+        "info":  "items=20",
+        "token":  "alice",
+        "sample":  "{\"items\":[{\"eventId\":\"aud_730c7e91ac814fa88bcb4b6bbcf5c1b0\",\"traceId\":\"trc_b9ce344f369344e5a342bda1\",\"taskRunId\":null,\"stepId\":null,\"action\":\"auth.login\",\"decision\":\"ALLOW\",\"reasonCode\":null,\"createdAt\":\"2026-12-07T08:58:16.474Z\"},{\"eventId\":\"aud_7111af6a42c34d09bb2d3cb3488a7307\",\"traceId\":\"trc_642414127fa44cf5be9da622\",\"taskRunId\":null,\"stepId\":null,\"action\":\"auth.login\",\"decision\":\"ALLOW\",\"reasonCode\":null,\"createdAt\":\"2026-12-07T08:57:53.281Z\"},{\"eventId\":\"aud_8cc33273d6b943928bc9ced419a782ad\",\"traceId\":\"trc_3263cccce5544b80a91b42ef\",\"taskRunId\":null,\"stepId\":null,\"action\":\"kb.document.update\",\"decision\":\"ALLOW\",\"reasonCode\":null,\"createdAt\":\"2026-12-07T08:57:52.313Z\"},{\"eventId\":\"aud_37d02ee41b3445639f9db929225c1730\",\"traceId\":\"trc_43ddcd6a785a4c39b5684fb6\",\"taskRunId\":\"tsk_09b2e07f15884efca1961c2fb8788c07\",\"stepId\":\"stp_2c8ece9792a14e5d935d3439c30930ea\",\"action\":\"kb.create_note\",\"decision\":\"ALLOW\",\"reasonCode\":\"APPROVAL_REQUIRED\",\"createdAt\":\"2026-12-07T08:57:47.995Z\"},{\"eventId\":\"aud_3e83e839c3014483b22c39751323c15f\",\"traceId\":\"trc_7de5afaf9bf7482eae597943\",\"taskRunId\":\"tsk_09b2e07f15884efca1961c2fb8788c07\",\"stepId\":null,\"action\":\"task.create\",\"decision\":\"ALLOW\",\"reasonCode\":null,\"createdAt\":\"2026-12-07T08:57:46.522Z\"},{\"eventId\":\"aud_dfa79ecac1a94f168313843578f76dff\",\"traceId\":\"trc_121cee78187146cabb6377a9\",\"taskRunId\":null,\"stepId\":null,\"action\":\"kb.document.delete\",\"decision\":\"ALLOW\",\"reasonCode\":null,\"createdAt\":\"2026-12-07T08:57:37.650Z\"},{\"eventId\":\"aud_57ca9bb24d5445918d58cd8bc58135c8\",\"traceId\":\"trc_8288a2b3d277402d8f7a0eda\",\"taskRunId\":null,\"stepId\":null,\"action\":\"kb.document.create\",\"decision\":\"ALLOW\",\"reasonCode\":null,\"createdAt\":\"2026-12-07T08:57:30.955Z\"},{\"eventId\":\"aud_b00820d80f0b4b6e90f218cd6f919c45\",\"traceId\":\"trc_936c60faa3de46af8cc0cfe0\",\"taskRunId\":null,\"stepId\":null,\"action\":\"kb.document.create\",\"decision\":\"ALLOW\",\"reasonCode\":null,\"createdAt\":\"2026-12-07T08:57:30.912Z\"},{\"eventId\":\"aud_6b37897378e241ad997836c4e9f78342\",\"traceId\":\"trc_a876440323f144609bc7a711\",\"taskRunId\":null,\"stepId\":null,\"action\":\"kb.document.create\",\"decision\":\"ALLOW\",\"reasonCode\":null,\"createdAt\":\"2026-12-07T08:57:30.880Z\"},{\"eventId\":\"aud_db7731fbfe1b4142801cd9f5d68735a9\",\"traceId\":\"trc_19d62be5c36640d08e1ae78a\",\"taskRunId\":null,\"stepId\":null,\"action\":\"kb.document.create\",\"decision\":\"ALLOW\",\"reasonCode\":null,\"createdAt\":\"2026-12-07T08:57:30.842Z\"},{\"eventId\":\"aud_986473d594a349558cbe99c43a73c87a\",\"traceId\":\"trc_001d3a5bd021452e87af7fbb\",\"taskRunId\":null,\"stepId\":null,\"action\":\"kb.document.create\",\"decision\":\"ALLOW\",\"reasonCode\":null,\"createdAt\":\"2026-12-07T08:57:30.799Z\"},{\"eventId\":\"aud_3baf05863df34832ae4665c07679ecca\",\"traceId\":\"trc_d0289ceb990841829927df09\",\"taskRunId\":null,\"stepId\":null,\"action\":\"kb.document.create\",\"decision\":\"ALLOW\",\"reasonCode\":null,\"createdAt\":\"2026-12-07T08:57:30.760Z\"},{\"eventId\":\"aud_cdee44c43f994f94ad870b4ce19d9dc5\",\"traceId\":\"trc_79da19e6da9a4d898f6c1f6d\",\"taskRunId\":null,\"stepId\":null,\"action\":\"kb.document.create\",\"decision\":\"ALLOW\",\"reasonCode\":null,\"createdAt\":\"2026-12-07T08:57:30.722Z\"},{\"eventId\":\"aud_6e05620a68ab4c4ab9680514dcf5a435\",\"traceId\":\"trc_591ac8cc7fec40f08ae574fd\",\"taskRunId\":null,\"stepId\":null,\"action\":\"kb.document.create\",\"decision\":\"ALLOW\",\"reasonCode\":null,\"createdAt\":\"2026-12-07T08:57:30.679Z\"},{\"eventId\":\"aud_cf277a51ba6947078a9b2306696d5e2a\",\"traceId\":\"trc_f4a8a172e1444f1c9a590728\",\"taskRunId\":null,\"stepId\":null,\"action\":\"kb.document.create\",\"decision\":\"ALLOW\",\"reasonCode\":null,\"createdAt\":\"2026-12-07T08:57:30.642Z\"},{\"eventId\":\"aud_c07b8d04764945c0b49a33e270281cda\",\"traceId\":\"trc_e50d145c23674e0ebf3a85bf\",\"taskRunId\":null,\"stepId\":null,\"action\":\"kb.document.create\",\"decision\":\"ALLOW\",\"reasonCode\":null,\"createdAt\":\"2026-12-07T08:57:30.606Z\"},{\"eventId\":\"aud_d7b86fcf573a4a5da31ecf117afe95ad\",\"traceId\":\"trc_62ebc9a1069240108e8c416a\",\"taskRunId\":null,\"stepId\":null,\"action\":\"kb.document.create\",\"decision\":\"ALLOW\",\"reasonCode\":null,\"createdAt\":\"2026-12-07T08:57:30.565Z\"},{\"eventId\":\"aud_95e76e1cbbc9400bacaa18253d4a9450\",\"traceId\":\"trc_6272ecd705b84568831da52d\",\"taskRunId\":null,\"stepId\":null,\"action\":\"kb.document.create\",\"decision\":\"ALLOW\",\"reasonCode\":null,\"createdAt\":\"2026-12-07T08:57:30.521Z\"},{\"eventId\":\"aud_224b771d5ef44e438626dcf37d41d230\",\"traceId\":\"trc_59b87aee16be4680bcb7314f\",\"taskRunId\":null,\"stepId\":null,\"action\":\"kb.document.create\",\"decision\":\"ALLOW\",\"reasonCode\":null,\"createdAt\":\"2026-12-07T08:57:30.476Z\"},{\"eventId\":\"aud_1b72ac727b7845e39ce3e034da9e47b1\",\"traceId\":\"trc_4ebea6ee3ea54bfea554f7f1\",\"taskRunId\":null,\"stepId\":null,\"action\":\"kb.document.create\",\"decision\":\"ALLOW\",\"reasonCode\":null,\"createdAt\":\"2026-12-07T08:57:30.430Z\"}],\"nextCursor\":\"20\",\"hasMore\":true,\"total\":108}"
+    }
+]

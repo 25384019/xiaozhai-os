@@ -1,0 +1,4 @@
+task_run_id	status	sub_status	lease_owner	lease_version
+tsk_it_wait_approval	RUNNING	WAITING_CLARIFICATION	NULL	3
+tsk_it_wait_clarify	RUNNING	WAITING_CLARIFICATION	NULL	9
+tsk_it_wait_paused	RUNNING	PAUSED	NULL	4

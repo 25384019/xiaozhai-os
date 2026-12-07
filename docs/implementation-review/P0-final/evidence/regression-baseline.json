@@ -1,0 +1,72 @@
+[
+ {
+  "name": "E2E-01 登录 alice",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "E2E-02 登录 bob",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "E2E-03 /auth/me",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "E2E-04 越权文档404",
+  "ok": true,
+  "extra": "code=404"
+ },
+ {
+  "name": "E2E-05 上传MD",
+  "ok": true,
+  "extra": "ws=fws_alice_default"
+ },
+ {
+  "name": "E2E-05b 建检索锚点文档",
+  "ok": true,
+  "extra": "doc=doc_b5b66781bd38404bb2662bb4f18666f8"
+ },
+ {
+  "name": "E2E-06 ngram检索带出处",
+  "ok": true,
+  "extra": "hits=5"
+ },
+ {
+  "name": "E2E-07 未匹配404",
+  "ok": true,
+  "extra": "code=404"
+ },
+ {
+  "name": "E2E-08 方法405",
+  "ok": true,
+  "extra": "code=405"
+ },
+ {
+  "name": "E2E-09 缺参400",
+  "ok": true,
+  "extra": "code=400"
+ },
+ {
+  "name": "E2E-10 记忆CONFIRMED",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "E2E-11 番茄钟RUNNING",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "E2E-12 Agent审批写笔记",
+  "ok": true,
+  "extra": "status=SUCCEEDED"
+ },
+ {
+  "name": "E2E-13 SSE流式+引用",
+  "ok": true,
+  "extra": "events=11"
+ }
+]

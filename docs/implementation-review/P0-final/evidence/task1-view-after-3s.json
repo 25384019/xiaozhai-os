@@ -1,0 +1,22 @@
+﻿{
+    "taskRunId":  "tsk_b2f5aebfc0a1435fbeedc4affbab5b0d",
+    "status":  "RUNNING",
+    "subStatus":  "WAITING_CLARIFICATION",
+    "artifacts":  [
+
+                  ],
+    "createdAt":  "2026-12-07T10:34:46.828Z",
+    "planVersion":  1,
+    "steps":  [
+                  {
+                      "stepId":  "stp_37b35c40b12a4dbda86372b78b4bf556",
+                      "stepNo":  1,
+                      "status":  "PENDING",
+                      "toolKey":  "kb.search",
+                      "summary":  "检索：【XiaoZhaiOS Mock 回复】已收到您的问题：「用户目标：?????:????-??????\n这是查询类目标，请只做只读检索。」。\n当前模型：`mock-xiaozhai-v1`。\n这是确定性流式分段输出，可用于验证前端 fetch SSE 渲染与断线重放。"
+                  }
+              ],
+    "latestSeq":  3,
+    "notificationPending":  false,
+    "errorCode":  null
+}

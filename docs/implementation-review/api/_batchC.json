@@ -1,0 +1,44 @@
+﻿[
+    {
+        "method":  "POST",
+        "path":  "/tasks/runs",
+        "status":  "201",
+        "note":  "additive expect201",
+        "body":  "{\"taskRunId\":\"tsk_2467c30104324515af5f6340b4e926f1\",\"status\":\"QUEUED\",\"subStatus\":null,\"artifacts\":[],\"createdAt\":\"2026-12-07T09:02:59.1235243Z\",\"planVersion\":1,\"steps\":[],\"latestSeq\":1,\"notificationPending\":false,\"errorCode\":null}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/tasks/runs/tsk_2467c30104324515af5f6340b4e926f1",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"taskRunId\":\"tsk_2467c30104324515af5f6340b4e926f1\",\"status\":\"QUEUED\",\"subStatus\":null,\"artifacts\":[],\"createdAt\":\"2026-12-07T09:02:59.124Z\",\"planVersion\":1,\"steps\":[],\"latestSeq\":1,\"notificationPending\":false,\"errorCode\":null}"
+    },
+    {
+        "method":  "POST",
+        "path":  "/tasks/runs/tsk_2467c30104324515af5f6340b4e926f1/pause",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"taskRunId\":\"tsk_2467c30104324515af5f6340b4e926f1\",\"status\":\"RUNNING\",\"subStatus\":\"PAUSED\",\"artifacts\":[],\"createdAt\":\"2026-12-07T09:02:59.124Z\",\"planVersion\":1,\"steps\":[{\"stepId\":\"stp_20e6affec6e34d06bb0b6d160526487f\",\"stepNo\":1,\"status\":\"PENDING\",\"toolKey\":\"kb.search\",\"summary\":\"检索：【XiaoZhaiOS Mock 回复】已收到您的问题：「用户目标：契约审查测试任务（只读检索）\\n这是查询类目标，请只做只读检索。」。\\n当前模型：`mock-xiaozhai-v1`。\\n这是确定性流式分段输出，可用于验证前端 fetch SSE 渲染与断线重放。\"}],\"latestSeq\":4,\"notificationPending\":false,\"errorCode\":null}"
+    },
+    {
+        "method":  "POST",
+        "path":  "/tasks/runs/tsk_2467c30104324515af5f6340b4e926f1/resume",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"taskRunId\":\"tsk_2467c30104324515af5f6340b4e926f1\",\"status\":\"QUEUED\",\"subStatus\":null,\"artifacts\":[],\"createdAt\":\"2026-12-07T09:02:59.124Z\",\"planVersion\":1,\"steps\":[{\"stepId\":\"stp_20e6affec6e34d06bb0b6d160526487f\",\"stepNo\":1,\"status\":\"PENDING\",\"toolKey\":\"kb.search\",\"summary\":\"检索：【XiaoZhaiOS Mock 回复】已收到您的问题：「用户目标：契约审查测试任务（只读检索）\\n这是查询类目标，请只做只读检索。」。\\n当前模型：`mock-xiaozhai-v1`。\\n这是确定性流式分段输出，可用于验证前端 fetch SSE 渲染与断线重放。\"}],\"latestSeq\":5,\"notificationPending\":false,\"errorCode\":null}"
+    },
+    {
+        "method":  "POST",
+        "path":  "/tasks/runs/tsk_2467c30104324515af5f6340b4e926f1/cancel",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"taskRunId\":\"tsk_2467c30104324515af5f6340b4e926f1\",\"status\":\"CANCELLED\",\"subStatus\":null,\"artifacts\":[],\"createdAt\":\"2026-12-07T09:02:59.124Z\",\"planVersion\":1,\"steps\":[{\"stepId\":\"stp_20e6affec6e34d06bb0b6d160526487f\",\"stepNo\":1,\"status\":\"CANCELLED\",\"toolKey\":\"kb.search\",\"summary\":\"检索：【XiaoZhaiOS Mock 回复】已收到您的问题：「用户目标：契约审查测试任务（只读检索）\\n这是查询类目标，请只做只读检索。」。\\n当前模型：`mock-xiaozhai-v1`。\\n这是确定性流式分段输出，可用于验证前端 fetch SSE 渲染与断线重放。\"}],\"latestSeq\":6,\"notificationPending\":true,\"errorCode\":null}"
+    },
+    {
+        "method":  "DELETE",
+        "path":  "/files/fil_3ceb09cf039f45768f44dcd7bda54a3d",
+        "status":  "204",
+        "note":  "expect204",
+        "body":  ""
+    }
+]

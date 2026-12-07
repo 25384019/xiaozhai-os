@@ -1,0 +1,67 @@
+﻿{
+    "items":  [
+                  {
+                      "grantId":  "grt_eb5d77ef39c14d10b45381cfe89f16d5",
+                      "resourceDomain":  "KB",
+                      "resourceScopeRef":  "*",
+                      "actionScope":  "WRITE",
+                      "destination":  null,
+                      "grantVersion":  1,
+                      "status":  "ACTIVE",
+                      "expiresAt":  null
+                  },
+                  {
+                      "grantId":  "grt_19cb7be73cff4c18bb1be880e105ee21",
+                      "resourceDomain":  "TASK",
+                      "resourceScopeRef":  "*",
+                      "actionScope":  "WRITE",
+                      "destination":  null,
+                      "grantVersion":  1,
+                      "status":  "ACTIVE",
+                      "expiresAt":  null
+                  },
+                  {
+                      "grantId":  "grt_d977d32bab6948b4a6ec0f098d5acc6c",
+                      "resourceDomain":  "TASK",
+                      "resourceScopeRef":  "*",
+                      "actionScope":  "READ",
+                      "destination":  null,
+                      "grantVersion":  1,
+                      "status":  "ACTIVE",
+                      "expiresAt":  null
+                  },
+                  {
+                      "grantId":  "grt_5b1975a0915c49cd8d2f1679a11b687e",
+                      "resourceDomain":  "FILE",
+                      "resourceScopeRef":  "*",
+                      "actionScope":  "WRITE",
+                      "destination":  null,
+                      "grantVersion":  1,
+                      "status":  "ACTIVE",
+                      "expiresAt":  null
+                  },
+                  {
+                      "grantId":  "grt_b763e1d150e0447ead85663547a25591",
+                      "resourceDomain":  "FILE",
+                      "resourceScopeRef":  "*",
+                      "actionScope":  "READ",
+                      "destination":  null,
+                      "grantVersion":  1,
+                      "status":  "ACTIVE",
+                      "expiresAt":  null
+                  },
+                  {
+                      "grantId":  "grt_dbe6705ea0884ed6bd726e5c3f9ffb58",
+                      "resourceDomain":  "KB",
+                      "resourceScopeRef":  "*",
+                      "actionScope":  "READ",
+                      "destination":  null,
+                      "grantVersion":  1,
+                      "status":  "ACTIVE",
+                      "expiresAt":  null
+                  }
+              ],
+    "nextCursor":  null,
+    "hasMore":  false,
+    "total":  6
+}

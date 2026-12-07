@@ -1,0 +1,27 @@
+{
+  "url": "http://127.0.0.1:8080/api/v1/tasks/runs/tsk_36423d97a8064e84b87a794ec98fa2aa/events",
+  "rawLines": 12,
+  "frameCount": 3,
+  "events": [
+    "task.queued",
+    "plan.updated",
+    "task.clarification_required"
+  ],
+  "frames": [
+    {
+      "id": "1",
+      "event": "task.queued",
+      "data": "{\"goal\":\"帮我写一篇笔记，验证无授权挂起\",\"agentRunId\":\"agr_b1b33a9aa12349e2a8824a33787a49cc\",\"sourceType\":\"CHAT_AGENT\"}"
+    },
+    {
+      "id": "2",
+      "event": "plan.updated",
+      "data": "{\"model\":\"mock-xiaozhai-v1\",\"steps\":[{\"args\":{\"kbId\":\"kbb_alice_default\",\"title\":\"Mock Agent 自动生成笔记\",\"contentMarkdown\":\"# 自动笔记\\n\\n根据您的请求生成：\\n\\n> 用户目标：帮我写一篇笔记，验证无授权挂起\\n请调用 kb.create_note 工具创建笔记并写入知识库，标题与正文由你根据目标拟定。\"},\"stepNo\":1,\"summary\":\"写入：Mock Agent 自动生成笔记\",\"toolKey\":\"kb.create_note\",\"toolVersion\":\"1.0.0\"}],\"agentRunId\":\"agr_b1b33a9aa12349e2a8824a33787a49cc\",\"planVersion\":1}"
+    },
+    {
+      "id": "3",
+      "event": "task.clarification_required",
+      "data": "{\"hint\":\"请通过 POST /api/v1/tasks/runs/{taskRunId}/clarification 补充授权后继续\",\"reason\":\"缺少授权范围（grantIds 为空）\",\"stepId\":\"stp_2e6f30ff1cf14c5e816e8dbb77ec481d\",\"toolKey\":\"kb.create_note\",\"grantIds\":[],\"reasonCode\":\"GRANT_REQUIRED_OR_REVOKED\",\"requiredActionScope\":\"WRITE\",\"requiredResourceDomain\":\"KB\"}"
+    }
+  ]
+}

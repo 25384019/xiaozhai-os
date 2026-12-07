@@ -1,0 +1,22 @@
+﻿{
+    "taskRunId":  "tsk_80a9c904b0f84b53b9e1e4fd0dc3ac61",
+    "status":  "FAILED",
+    "subStatus":  null,
+    "artifacts":  [
+
+                  ],
+    "createdAt":  "2026-12-07T10:39:53.038Z",
+    "planVersion":  1,
+    "steps":  [
+                  {
+                      "stepId":  "stp_fe2d4a37e32b494085df0ef811adcf3d",
+                      "stepNo":  1,
+                      "status":  "SKIPPED",
+                      "toolKey":  "kb.create_note",
+                      "summary":  "写入：Mock Agent 自动生成笔记"
+                  }
+              ],
+    "latestSeq":  6,
+    "notificationPending":  true,
+    "errorCode":  "BUDGET_MODEL_CALLS_EXCEEDED"
+}

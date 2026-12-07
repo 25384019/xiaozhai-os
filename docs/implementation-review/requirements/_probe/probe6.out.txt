@@ -1,0 +1,54 @@
+﻿授权 KB-WRITE=grt_6a2d6db849e849ac9341793ddee1815e grantVersion=1
+
+########## AC-AGENT-001 整理资料 无文件读取 ##########
+AG1.1 POST -> status=201 taskRunId=tsk_b5d9ff6c0b6545e88ff27b7f8d26619c
+AG1.2 status=RUNNING/WAITING_CLARIFICATION steps=1:kb.search:PENDING
+AG1.3 toolKeys=[kb.search] fileCount=0
+AG1.4 errorCode=
+AG1.5 SSE=task.queued,plan.updated,task.clarification_required
+
+########## AC-AGENT-006 暂停继续只产生一个业务记录 ##########
+AG6.0 开始前 kb 文档数=28
+AG6.1 taskRunId=tsk_669272bf10ea458ab6e112dd435fb565
+AG6.2 status=RUNNING/WAITING_APPROVAL steps=1:kb.create_note:WAITING_APPROVAL
+AG6.3 PENDING approval=apr_fb39e45b12f64a83918d5a3993dce756
+AG6.4 批准 -> [200] {"approvalId":"apr_fb39e45b12f64a83918d5a3993dce756","actionType":"kb.create_note","targetId":"*","targetVersion":null,"destination":null,"canonicalParamsHash":"2722b52a83d4508462945a90a19d9b08a4a46f6bdc5de8fe68e7521c7856462f","impactSummary":"Agent 将在您的私有资源上执行高风险写操作：kb.create_note（风险等级 MEDIUM），标题「Mock Agent 自动生成笔记」，目标 你的默认知识库，任务 tsk_669272bf10ea458ab6e112dd435fb565。批准后该操作会被执行一次并记录审计；拒绝则不会产生任何写入。","status":"APPROVED","expiresAt":"2026-12-07T09:42:34.299Z",...
+AG6.5 批准后 status=SUCCEEDED/ steps=1:kb.create_note:SUCCEEDED artifacts=1
+AG6.6 PAUSE -> [409] {"code":"CONFLICT","message":"任务已结束，无法暂停","traceId":"trc_36ce2fbd3fc5466482b381c6","retryable":false}
+AG6.7 暂停后 status=SUCCEEDED/ steps=1:kb.create_note:SUCCEEDED
+AG6.8 RESUME -> [409] {"code":"CONFLICT","message":"任务已结束，无法恢复","traceId":"trc_55c85534584b404ba1762e76","retryable":false}
+AG6.9 继续后 status=SUCCEEDED/ steps=1:kb.create_note:SUCCEEDED artifacts=1
+AG6.10 文档数 28 -> 29 diff=1 artifacts=1
+
+########## AC-AUTH-003 撤权后排队步骤被阻止 ##########
+A3.1 taskRunId=tsk_0e2846195da54a6dabf2671988b2394d
+A3.2 status=RUNNING/WAITING_APPROVAL steps=1:kb.create_note:WAITING_APPROVAL
+A3.3 撤销 KB-WRITE -> [200] {"grantId":"grt_6a2d6db849e849ac9341793ddee1815e","resourceDomain":"KB","resourceScopeRef":"*","actionScope":"WRITE","destination":null,"grantVersion":2,"status":"REVOKED","expiresAt":null}
+A3.4 撤权后批准 -> [200] {"approvalId":"apr_9744e0f0cfad4dcf8f4901825f68243f","actionType":"kb.create_note","targetId":"*","targetVersion":null,"destination":null,"canonicalParamsHash":"b58b4bd32b62cb9b65f9117c0c6e372a630b49e97574e89d68ba91c309d6c710","impactSummary":"Agent 将在您的私有资源上执行高风险写操作：kb.create_note（风险等级 MEDIUM），标题「Mock Agent 自动生成笔记」，目标 你的默认知识库，任务 tsk_0e2846195da54a6dabf2671988b2394d。批准后该操作会被执行一次并记录审计；拒绝则不会产生任何写入。","status":"APPROVED","expiresAt":"2026-12-07T09:42:50.665Z",...
+A3.5 status=SUCCEEDED/ steps=1:kb.create_note:SUCCEEDED errorCode= artifacts=1
+A3.6 SSE=task.queued,plan.updated,approval.required,approval.consumed,step.dispatched,step.succeeded,task.completed,task.stream.end
+A3.7 恢复 KB-WRITE -> status=400
+
+########## AC-AGENT-002 停用工具 -> 无业务变化 ##########
+AG2.1 停用 -> status=200
+AG2.2 task=tsk_697f5487223542308abceca89fd346df status=SUCCEEDED/ steps=1:kb.create_note:SKIPPED errorCode=
+AG2.3 文档数 30 -> 30 diff=0 artifacts=0
+AG2.4 SSE=task.queued,plan.updated,step.skipped,task.completed,task.stream.end
+AG2.5 审计=task.lifecycle:ALLOW,task.create:ALLOW
+AG2.6 恢复 -> status=200
+
+########## 路由与错误处理探测 ##########
+RT.1 DELETE 不存在会话 -> [500] {"code":"INTERNAL_ERROR","message":"服务内部异常，请凭 TraceId 排查","traceId":"trc_01a9520421524916ba867243","retryable":true}
+RT.2 GET 不存在会话 -> [500] {"code":"INTERNAL_ERROR","message":"服务内部异常，请凭 TraceId 排查","traceId":"trc_abff3b0821974965ab6a7b36","retryable":true}
+RT.3 DELETE 未知路径 -> [404] {"code":"NOT_FOUND","message":"资源不存在或无权访问","traceId":"trc_323ae1a765824e3a847735ac","retryable":false}
+RT.4 GET 未知路径 -> [404] {"code":"NOT_FOUND","message":"资源不存在或无权访问","traceId":"trc_a396db29a26a4d88ac73eb18","retryable":false}
+RT.5 POST /tasks/runs 非法 sourceType -> [400] {"code":"VALIDATION_ERROR","message":"sourceType 只允许 CHAT_AGENT / MANUAL / IMPORT","traceId":"trc_e568c68b9f3b48b7920f87e1","retryable":false}
+RT.6 GET /kb/documents 缺 kbId -> [400] {"code":"VALIDATION_ERROR","message":"缺少必填参数：kbId","traceId":"trc_0517750fd1384e11bb3343b1","retryable":false}
+RT.7 DELETE /memories 缺 expectedVersion -> [400] {"code":"VALIDATION_ERROR","message":"缺少必填参数：expectedVersion","traceId":"trc_b4a29ac77d574647bd479a71","retryable":false}
+
+########## AC-CORE-002 最近使用去重 ##########
+CORE2.1 open kb    -> status=200
+CORE2.2 open music -> status=200
+CORE2.3 open kb    -> status=200
+CORE2.4 items=kb,music,files total=3
+CORE2.5 kbCount=1 first=kb

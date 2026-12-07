@@ -1,0 +1,7 @@
+﻿{
+    "appKey":  "kb",
+    "displayName":  "知识库",
+    "enabled":  true,
+    "routePath":  "/kb",
+    "iconKey":  "book"
+}

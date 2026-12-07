@@ -1,0 +1,2 @@
+﻿{"fileId":"fil_3ceb09cf039f45768f44dcd7bda54a3d","workspaceId":"fws_alice_default","folderId":null,"displayName":"_upload_test.md","mimeType":"text/markdown","detectedMimeType":"text/markdown","sizeBytes":112,"sha256":"1e2be3f33b8cf3673d13a923aa7104acf9f95d9c9d1b3ae3c8adb253357f6499","currentVersionNo":1,"status":"ACTIVE","createdAt":null}
+HTTP=201

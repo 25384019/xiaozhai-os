@@ -1,0 +1,48 @@
+{
+    "items":  [
+                  {
+                      "notificationId":  "ntf_250190e141ab4e4e8f234ecf185879ba",
+                      "sourceType":  "TASK",
+                      "sourceId":  "tsk_0a327fe48e834a08ac0cc43e20f12a46",
+                      "eventKey":  "SUCCEEDED",
+                      "title":  "任务执行成功",
+                      "summary":  "「帮我写一篇笔记，整理今天的任务通知与崩溃恢复评审结论」已完成，产物 1 项。任务号 tsk_0a327fe48e834a08ac0cc43e20f12a46",
+                      "isRead":  false,
+                      "createdAt":  "2026-12-07T10:31:50.148Z"
+                  },
+                  {
+                      "notificationId":  "ntf_4f33017df1f6446896dbc82609a66a57",
+                      "sourceType":  "TASK",
+                      "sourceId":  "tsk_0a327fe48e834a08ac0cc43e20f12a46",
+                      "eventKey":  "WAITING_APPROVAL",
+                      "title":  "任务待审批",
+                      "summary":  "「帮我写一篇笔记，整理今天的任务通知与崩溃恢复评审结论」有高风险操作等待你确认，请到「授权与审批」页裁决。任务号 tsk_0a327fe48e834a08ac0cc43e20f12a46",
+                      "isRead":  false,
+                      "createdAt":  "2026-12-07T10:31:46.003Z"
+                  },
+                  {
+                      "notificationId":  "ntf_6eb439937543442f8a432ed585b0df2b",
+                      "sourceType":  "TASK",
+                      "sourceId":  "tsk_f16b9ede8a134151831eb5b6b22ad96f",
+                      "eventKey":  "CANCELLED",
+                      "title":  "任务已取消",
+                      "summary":  "「???????,???????????????」已被取消。任务号 tsk_f16b9ede8a134151831eb5b6b22ad96f",
+                      "isRead":  false,
+                      "createdAt":  "2026-12-07T10:31:19.812Z"
+                  },
+                  {
+                      "notificationId":  "ntf_787a46ffcece4c55ba17f769eb397484",
+                      "sourceType":  "TASK",
+                      "sourceId":  "tsk_f16b9ede8a134151831eb5b6b22ad96f",
+                      "eventKey":  "WAITING_CLARIFICATION",
+                      "title":  "任务等待补充授权或目标",
+                      "summary":  "「???????,???????????????」缺少 ACTIVE 授权或目标不完整，请补充后继续（系统不会静默放行）。任务号 tsk_f16b9ede8a134151831eb5b6b22ad96f",
+                      "isRead":  false,
+                      "createdAt":  "2026-12-07T10:30:05.287Z"
+                  }
+              ],
+    "nextCursor":  null,
+    "hasMore":  false,
+    "total":  4,
+    "unreadCount":  4
+}

@@ -1,0 +1,16 @@
+﻿TOKEN alice=46  backend_time=2026-12-07T18:22:30.1929870+08:00
+
+########## AC-EXT-001 应用停用必须拦截 Agent 工具写入（重测） ##########
+E1 前置: kb 应用启用; alice 文档数=40
+E2 停用 kb 应用 -> [200] {"appKey":"kb","displayName":"知识库","enabled":false,"routePath":"/kb","iconKey":"book"}
+E3 apps.kb.enabled=False / tools.kb.create_note.enabled=True
+E4 使用 ACTIVE KB-WRITE 授权=grt_eb5d77ef39c14d10b45381cfe89f16d5
+E5 建任务 -> [201] {"taskRunId":"tsk_9f84de3683ef4a08931d8917ad6f798f","status":"QUEUED","subStatus":null,"artifacts":[],"createdAt":"2026-12-07T10:22:30.344003Z","planVersion":1,"steps":[],"latestSeq":1,"notificationPending":false,"errorCode":null} runId=tsk_9f84de3683ef4a08931d8917ad6f798f
+E6 状态=RUNNING/WAITING_APPROVAL steps=1:WAITING_APPROVAL:kb.create_note
+E7 PENDING 审批=apr_5eb018a32720480fabedae3e6a720604
+E8 批准 -> [200] {"approvalId":"apr_5eb018a32720480fabedae3e6a720604","actionType":"kb.create_note","targetId":"*","targetVersion":null,"destination":null,"canonicalParamsHash":"c28fbbdae10442e39583f30764aad005e3cde6f31882922bbcbb4d8e8c44ac35","impactSummary":"Agent 将在您的私有资源上执行高风险写操作：kb.create_note（风险等级 MEDIUM），标题「Mock Agent 自动生成笔记」，目标 你的默认知识库，任务 tsk_9f84de3683ef4a08931d8917ad6f798f。批准后该操作会被执行一次并记录审计；拒绝则不会产生任何写入。","status":"APPROVED","expiresAt":"2026-12-07T10:37:30.408Z","taskRunId":"tsk_9f84de3683ef4a08931d8917ad6f798f","stepId":"stp_862901c744824b0096533410a1ec48c1","createdAt":"2026-12-07T10:22:30.408Z"}
+E9 终态=SUCCEEDED/ artifacts=1 errorCode=
+E10 文档数 before=40 after=41 delta=1
+E11 事件体片段=无法从传输连接中读取数据: 连接已关闭。
+E.VERDICT=FAIL 应用停用仍写入
+E12 恢复 kb 应用启用 -> [200] {"appKey":"kb","displayName":"知识库","enabled":true,"routePath":"/kb","iconKey":"book"}

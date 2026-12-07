@@ -1,0 +1,399 @@
+/* ============================================================================
+ * XiaoZhaiOS P0 业务页面共享样式
+ * 说明：类名统一 xz- 前缀，避免与 views 内 scoped css 冲突；
+ *      由各业务视图显式 import，保持与 WorkspaceShell（深色侧栏 + 浅色内容）一致。
+ * ========================================================================== */
+
+.xz-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.xz-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.xz-head h2 {
+  margin: 0;
+  font-size: 18px;
+  color: #0f172a;
+}
+
+.xz-sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.xz-panel {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.xz-panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.xz-panel-title small {
+  font-weight: 400;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.xz-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.xz-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.xz-grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.xz-split {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.xz-split-left,
+.xz-split-right {
+  min-width: 0;
+}
+
+.xz-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.xz-btn:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+.xz-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.xz-btn.primary {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.xz-btn.primary:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.xz-btn.danger {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.xz-btn.danger:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.xz-btn.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: #2563eb;
+  padding: 4px 6px;
+}
+
+.xz-btn.small {
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.xz-input,
+.xz-select,
+.xz-textarea {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #0f172a;
+  background: #ffffff;
+  font-family: inherit;
+}
+
+.xz-input:focus,
+.xz-select:focus,
+.xz-textarea:focus {
+  outline: 2px solid #bfdbfe;
+  border-color: #2563eb;
+}
+
+.xz-textarea {
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.xz-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: #475569;
+}
+
+.xz-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #475569;
+  cursor: pointer;
+}
+
+.xz-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.xz-table th {
+  text-align: left;
+  font-weight: 600;
+  color: #64748b;
+  font-size: 12px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.xz-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #0f172a;
+  vertical-align: top;
+}
+
+.xz-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.xz-table tbody tr.active {
+  background: #eff6ff;
+}
+
+.xz-empty {
+  padding: 28px 12px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.xz-msg {
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.6;
+  border: 1px solid transparent;
+  word-break: break-word;
+}
+
+.xz-msg.info {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+
+.xz-msg.ok {
+  background: #f3f0fd;
+  border-color: #c7bbf7;
+  color: #261665;
+}
+
+.xz-msg.error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.xz-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.xz-pill.ok {
+  background: #e2dcfc;
+  color: #261665;
+}
+
+.xz-pill.warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.xz-pill.danger {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.xz-pill.info {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.xz-pill.muted {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.xz-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.xz-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #2563eb;
+  transition: width 0.25s ease;
+}
+
+.xz-bar > span.warn {
+  background: #d97706;
+}
+
+.xz-bar > span.danger {
+  background: #dc2626;
+}
+
+.xz-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;
+  font-size: 11px;
+  color: #475569;
+  word-break: break-all;
+}
+
+.xz-scroll {
+  overflow-y: auto;
+}
+
+.xz-divider {
+  height: 1px;
+  background: #e2e8f0;
+  margin: 4px 0;
+}
+
+.xz-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.xz-list-item {
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.xz-list-item.clickable {
+  cursor: pointer;
+}
+
+.xz-list-item.clickable:hover {
+  border-color: #bfdbfe;
+  background: #f8fbff;
+}
+
+.xz-list-item.active {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.xz-toast-wrap {
+  position: fixed;
+  top: 64px;
+  right: 20px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 320px;
+  pointer-events: none;
+}
+
+.xz-toast {
+  pointer-events: auto;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.55;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #2563eb;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  color: #0f172a;
+  word-break: break-word;
+}
+
+.xz-toast.error {
+  border-left-color: #dc2626;
+}
+
+.xz-toast.ok {
+  border-left-color: #3216a3;
+}
+
+.xz-toast button {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #94a3b8;
+  font-size: 15px;
+  line-height: 1;
+  padding: 0;
+}

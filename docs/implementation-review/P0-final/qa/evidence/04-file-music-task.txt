@@ -1,0 +1,44 @@
+﻿TOKENS 46/46 time=2026-12-07T18:23:55.1653126+08:00
+
+########## AC-KB-001 层级无环（唯一名重测） ##########
+K1b.1 建三层: A=kbf_c0ea072a354f443bb6197ddf7b650816 B=kbf_16f247ef186c46b1904a9e456821b58d C=kbf_9fd3743a0ce541b5853e9ab41acd4387 status=201/201/201
+K1b.2 把 A 挂到 C 下（成环） -> [409] {"code":"CONFLICT","message":"移动会形成目录环","traceId":"trc_5ea91c3acd57481b88e43d0d","retryable":false}
+
+########## AC-FILE-001 上传下载一致/越权/穿越 ##########
+F1.1 上传(不带 workspaceId) -> status=201 fileId=fil_fe5b1af145434382be615251794270f1 size=43 mime=text/markdown
+F1.2 下载 status=200 bytes=43 内容一致=True
+F1.3 bob 下载 -> [404] {"code":"RESOURCE_NOT_FOUND_OR_UNAUTHORIZED","message":"资源不存在或无权访问","traceId":"trc_35fcb5438d074e869c72b45f","retryable":false}
+F1.4 不存在 fileId -> [404] {"code":"RESOURCE_NOT_FOUND_OR_UNAUTHORIZED","message":"资源不存在或无权访问","traceId":"trc_35edc2ccc39a40599f9e0aed","retryable":false}
+F1.5 穿越 fileId -> [400] 
+F1.VERDICT=PASS
+
+########## AC-MUSIC-002/003 曲库与队列 ##########
+MUS2.1 音频 fileId=fil_512b4acb4383479aa2b5917a60e5e3d2 name=e2e.wav
+MUS2.2 建曲目 -> [201] {"trackId":"trk_2fad84c9d4874f42b82e13fa0dc7c01d","fileId":"fil_512b4acb4383479aa2b5917a60e5e3d2","title":"QA 无标签曲目","artist":"未知","album":null,"coverFileId":null,"durationSec":null,"mimeType":"audio/wav","status":"ACTIVE"}
+MUS2.3 重命名 -> [200] {"trackId":"trk_2fad84c9d4874f42b82e13fa0dc7c01d","fileId":"fil_512b4acb4383479aa2b5917a60e5e3d2","title":"QA 重命名曲目","artist":"未知","album":null,"coverFileId":null,"durationSec":null,"mimeType":"audio/wav","status":"ACTIVE"}
+MUS2.4 alice stream=200 bob stream=404
+MUS2.5 queue -> [200] {"deviceId":"web-default","trackIds":["trk_7490919c771448858927c89fb85617c9","trk_d9a0545eb52e4b4fbf3c58c5847fb699","trk_3f5accbc6d1544d1839f5e8ac3b8f3a9","trk_b04c5a53cb824cc8b751612dedd5a47a","trk_d4c45c471f9c41aeb691920c2d336a77","trk_c0c3cf46055344889762d400a3670344"],"currentIndex":2,"positionSec":1.013,"playMode":"SEQUENCE","volume":0.800,"version":11}
+MUS3.1 playMode=SEQUENCE currentIndex=2 positionSec=1.013 items=0
+MUS3.2 Range bytes=0-99 -> HTTP 206
+MUS2.VERDICT=PASS
+
+########## AC-TASK-001/002 待办与 AI 任务独立；服务端完成可查 ##########
+T1.1 待办=tdo_08ef199585d94ed0a9463cb959fcf5fc AI任务=tsk_79ddc15c05474604a290e4bc0e8d5594 独立=True
+T1.2 勾选 DONE -> [200] {"todoId":"tdo_08ef199585d94ed0a9463cb959fcf5fc","title":"同名QA-49590","dueAt":null,"status":"DONE"}；task_run 数 41 -> 42 diff=1
+T1.VERDICT=PARTIAL
+T2.1 SUCCEEDED 任务=tsk_9f84de3683ef4a08931d8917ad6f798f createdAt=2026-12-07T10:22:30.344Z artifacts=1 verified=True
+T2.2 审计条数=4 决策=ALLOW,ALLOW,ALLOW,ALLOW
+T2.VERDICT=PASS
+
+########## AC-TOOL-002 45 分钟计时/切换/结束提醒 ##########
+TL2.1 建 2700s 倒计时 -> [201] {"timerId":"tmr_7ebd1ee1808845a7b256d352863377e0","endAtUtc":"2026-12-07T11:08:55.735535300Z","status":"RUNNING"}
+TL2.2 GET status=RUNNING remaining= endAtUtc=2026-12-07T11:08:55.736Z
+TL2.3 PAUSE -> PAUSED remaining=2699
+TL2.4 RESUME -> RUNNING endAtUtc=2026-12-07T11:08:54.782095100Z
+TL2.5 CANCEL -> CANCELLED
+TL2.6 bob GET alice timer -> [404] {"code":"RESOURCE_NOT_FOUND_OR_UNAUTHORIZED","message":"资源不存在或无权访问","traceId":"trc_49fb05f146f1434da4e42652","retryable":false}
+TL2.7 结束提醒通道: 通知中心条数=0；前端本地提示为静态
+
+########## AC-SYS-004 任务号回溯；他人日志不可访问 ##########
+S4.1 alice 审计=4 条，bob 用同一 taskRunId -> [200] {"items":[],"nextCursor":null,"hasMore":false,"total":0}
+S4.VERDICT=PASS

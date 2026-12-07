@@ -1,0 +1,60 @@
+﻿
+########## AC-MEM-001 / 003 / 004 / 005 ##########
+MEM.1 create 住杭州 -> [201] {"memoryId":"mem_89fd9accbabc4ce8bb46c1aecf5e4f41","category":"FACT","topicKey":"resp.city.4815","scope":"GLOBAL","contentText":"我住在杭州","status":"CANDIDATE","allowExternalSend":true,"isSensitive":false,"version":1,"sourceType":"MANUAL","sourceRefId":null,"validFrom":"2026-12-07T09:03:46.3689977","validTo":null,"statementType":"USER_EXPLICIT"}
+MEM.2 确认 CONFIRMED -> [400] {"code":"VALIDATION_ERROR","message":"没有任何需要更新的字段","traceId":"trc_5eccb2ec39f64fb0b7c093a2","retryable":false}
+MEM.3 提问后 memoryRefs = mem_a113a465d1b34e9c834f2e7d8cff706a,mem_717f4b46a27744f5a321b1eeeaa15afe,mem_60dc8e2039c54c28bacc37ab9076c3cc
+MEM.3b 该记忆是否在 refs 中: False (memoryId=mem_89fd9accbabc4ce8bb46c1aecf5e4f41)
+MEM.4 同 topicKey 再建 '搬到南京' -> [201] {"memoryId":"mem_dd416a29d86a49be9887c00920d4603a","category":"FACT","topicKey":"resp.city.4815","scope":"GLOBAL","contentText":"我搬到南京了","status":"CANDIDATE","allowExternalSend":true,"isSensitive":false,"version":1,"sourceType":"MANUAL","sourceRefId":null,"validFrom":"2026-12-07T09:03:49.5918133","validTo":null,"statementType":"USER_EXPLICIT"}
+MEM.5 同 topicKey 全部条目: mem_dd416a29d86a49be9887c00920d4603a:CANDIDATE:我搬到南京了:v1 | mem_89fd9accbabc4ce8bb46c1aecf5e4f41:CANDIDATE:我住在杭州:v1
+MEM.6 撤销前 m2 version=1 status=CANDIDATE
+MEM.7 DELETE ?expectedVersion=1 -> [204] 
+MEM.8 撤销后 status=REVOKED version=2
+MEM.9 撤销后再提问 memoryRefs=mem_a113a465d1b34e9c834f2e7d8cff706a,mem_717f4b46a27744f5a321b1eeeaa15afe,mem_60dc8e2039c54c28bacc37ab9076c3cc 仍含已撤销=False
+MEM.10 是否仍含 住杭州 那条=False
+MEM.11 撤回外发 -> [200] {"memoryId":"mem_89fd9accbabc4ce8bb46c1aecf5e4f41","category":"FACT","topicKey":"resp.city.4815","scope":"GLOBAL","contentText":"我住在杭州","status":"CANDIDATE","allowExternalSend":false,"isSensitive":false,"version":2,"sourceType":"MANUAL","sourceRefId":null,"validFrom":"2026-12-07T09:03:46.369","validTo":null,"statementType":"USER_EXPLICIT"}
+MEM.12 恢复外发 -> [200] {"memoryId":"mem_89fd9accbabc4ce8bb46c1aecf5e4f41","category":"FACT","topicKey":"resp.city.4815","scope":"GLOBAL","contentText":"我住在杭州","status":"CANDIDATE","allowExternalSend":true,"isSensitive":false,"version":3,"sourceType":"MANUAL","sourceRefId":null,"validFrom":"2026-12-07T09:03:46.369","validTo":null,"statementType":"USER_EXPLICIT"}
+MEM.13 DELETE 住杭州 -> [204] 
+MEM.14 全部撤销后提问 memoryRefs=mem_a113a465d1b34e9c834f2e7d8cff706a,mem_717f4b46a27744f5a321b1eeeaa15afe,mem_60dc8e2039c54c28bacc37ab9076c3cc 含住杭州=False
+
+########## AC-PROV-001 脱敏与删除 ##########
+PROV.1 baseUrl=http://127.0.0.1:8080 -> [400] {"code":"OUTBOUND_URL_BLOCKED","message":"禁止访问回环、保留或内网地址: 127.0.0.1","traceId":"trc_05b78184cd8a4e31ad5757b2","retryable":false}
+PROV.2 baseUrl=http://169.254.169.254 -> [400] {"code":"OUTBOUND_URL_BLOCKED","message":"禁止访问回环、保留或内网地址: 169.254.169.254","traceId":"trc_8a076df733ac41fda5bf6222","retryable":false}
+PROV.3 建 https 供应商(明文 sk-LEAK-TEST-777) -> [400] {"code":"OUTBOUND_URL_BLOCKED","message":"禁止访问回环、保留或内网地址: api.example.com","traceId":"trc_a6abd13c5c48430084745ec9","retryable":false}
+PROV.4 列表含明文密钥? False  maskedKey出现? False
+PROV.4b 列表片段 -> [200] {"items":[{"providerId":"prv_68a1bded765e4f72bee09ce9cdadfb1a","name":"契约Mock","baseUrl":"mock://deterministic","maskedKey":"MOCK_NO_KEY","defaultModel":"mock-1","isMock":true,"status":"AVAILABLE"},{"providerId":"prv_12b26de4688846988610bab4c46889ee","name":"契约Mock2","baseUrl":"mock://deterministic","maskedKey":"MOCK_NO_KEY","defaultModel":"mock-1","isMock":true,"status":"DISABLED"},{"providerId":"prv_alice_mock","name":"Deterministic Mock Provider","baseUrl":"mock://deterministic","maskedKey":"MOCK_NO_KEY","defaultModel":"mock-xiaozhai-v1","isMock":true,"status":"AVAILABLE"}],"nextCursor":nul...
+
+########## AC-KB-001 / 002 / 003 ##########
+KB.1 建文档 -> docId=doc_cd624ae31ace431089d0287d21a1bcd3 version=1 rev=rev_ca81ffe78c25428a82ed6c91f6970786
+KB.2 PUT v2 -> [200] {"docId":"doc_cd624ae31ace431089d0287d21a1bcd3","kbId":"kbb_alice_default","folderId":null,"title":"KB版本冲突验证","currentRevisionId":"rev_1b22212b0fc94fd0bf4edbb276061fd6","version":2,"status":"ACTIVE","sourceFileId":null,"contentMarkdown":"# v2 第一次保存"}
+KB.3 PUT 用旧 expectedVersion（应 409） -> [409] {"code":"VERSION_CONFLICT","message":"版本冲突，请刷新最新内容后重试","traceId":"trc_cab8a2b40f9a437b8b512b49","retryable":false}
+KB.3b 冲突响应 code=VERSION_CONFLICT
+KB.4 冲突后文档当前 version=2 正文首行=# v2 第一次保存
+KB.5 export -> [200] {"title":"KB版本冲突验证","markdown":"# v2 第一次保存","sourceFileId":null,"revisionId":"rev_1b22212b0fc94fd0bf4edbb276061fd6"}
+KB.6 import PREVIEW -> [400] {"code":"VALIDATION_ERROR","message":"kbId 与 fileId 必填","traceId":"trc_723d3a586be84e07860db24c","retryable":false}
+KB.7 建父/子目录 -> parent=kbf_6ffdee7386de418e99207716101aa0ad child=kbf_93630d94a52547fb8b769c346322e519
+KB.8 把父目录挂到自己的子目录下（应 CONFLICT） -> [409] {"code":"CONFLICT","message":"移动会形成目录环","traceId":"trc_d5bb90675da74af6afdd52e2","retryable":false}
+
+########## AC-MUSIC-007 / AC-FILE-001 补充 ##########
+RNG.1 目标文件 fil_c3675d47203d4caf9945cfb7da3deb01 audio/wav size=16044
+RNG.2 Range ERR The 'Range' header must be modified using the appropriate property or method.
+Parameter name: name
+RNG.3 bob Range 下载 -> [0] (预期 404)
+RNG.4 越界 Range -> [0] (预期 416)
+
+########## AC-TOOL-002 计时器 ##########
+TIM.1 建 45 分钟倒计时 -> [201] {"timerId":"tmr_7be7f35fc2044c8c89dfb2e0ab76665e","endAtUtc":"2026-12-07T09:48:56.412869600Z","status":"RUNNING"}
+TIM.2 GET 计时器 -> [200] {"timerId":"tmr_7be7f35fc2044c8c89dfb2e0ab76665e","status":"RUNNING","endAtUtc":"2026-12-07T09:48:56.413Z","remainingSec":null}
+TIM.3 PAUSE -> [200] {"timerId":"tmr_7be7f35fc2044c8c89dfb2e0ab76665e","status":"PAUSED","endAtUtc":null,"remainingSec":2699}
+TIM.4 RESUME -> [200] {"timerId":"tmr_7be7f35fc2044c8c89dfb2e0ab76665e","status":"RUNNING","endAtUtc":"2026-12-07T09:48:55.488196400Z","remainingSec":null}
+TIM.5 CANCEL -> [200] {"timerId":"tmr_7be7f35fc2044c8c89dfb2e0ab76665e","status":"CANCELLED","endAtUtc":null,"remainingSec":2698}
+TIM.6 bob GET alice 计时器 -> [404] {"code":"RESOURCE_NOT_FOUND_OR_UNAUTHORIZED","message":"资源不存在或无权访问","traceId":"trc_785bbeea5f2c4bfca9ca5bb9","retryable":false}
+
+########## AC-EXT-001 / 002 ##########
+EXT.1 kb.create_note 当前 enabled=True
+EXT.2 停用 kb.create_note -> [200] {"toolKey":"kb.create_note","toolVersion":"1.0.0","enabled":false,"riskLevel":"MEDIUM","inputSchema":{"type":"object","required":["kbId","title","contentMarkdown"],"properties":{"kbId":{"type":"string"},"title":{"type":"string","maxLength":255},"folderId":{"type":"string"},"contentMarkdown":{"type":"string"}}},"outputSchema":{"type":"object","properties":{"docId":{"type":"string"},"version":{"type":"integer"},"currentRevisionId":{"type":"string"}}}}
+EXT.3 停用后列表 enabled=False
+EXT.4 停用工具后建 Agent 任务 -> taskRunId=tsk_43135611402a495b8f6d4b9890842568
+EXT.5 任务状态=SUCCEEDED/ errorCode= steps=SKIPPED:kb.create_note
+EXT.6 事件流片段 -> [-1] Unable to read data from the transport connection: The connection was closed.
+EXT.7 bob 是否能看 alice 该任务: False
+EXT.8 恢复启用 -> [200] {"toolKey":"kb.create_note","toolVersion":"1.0.0","enabled":true,"riskLevel":"MEDIUM","inputSchema":{"type":"object","required":["kbId","title","contentMarkdown"],"properties":{"kbId":{"type":"string"},"title":{"type":"string","maxLength":255},"folderId":{"type":"string"},"contentMarkdown":{"type":"string"}}},"outputSchema":{"type":"object","properties":{"docId":{"type":"string"},"version":{"type":"integer"},"currentRevisionId":{"type":"string"}}}}

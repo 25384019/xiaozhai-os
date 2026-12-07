@@ -1,0 +1,12 @@
+HTTP/1.1 200 
+X-Trace-Id: trc_f0299e351eb54e54878e3e62
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Pragma: no-cache
+Expires: 0
+X-Frame-Options: DENY
+Content-Type: text/event-stream;charset=UTF-8
+Transfer-Encoding: chunked
+Date: Mon, 07 Dec 2026 09:05:00 GMT
+

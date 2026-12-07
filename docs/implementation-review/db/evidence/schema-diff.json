@@ -1,0 +1,165 @@
+{
+  "ref_tables": [
+    "agent_plan",
+    "agent_run",
+    "agent_step",
+    "ai_model_usage",
+    "ai_provider_config",
+    "auth_approval",
+    "auth_grant",
+    "auth_session",
+    "chat_message",
+    "chat_session",
+    "chat_stream_event",
+    "ext_tool_definition",
+    "ext_tool_user_state",
+    "file_folder",
+    "file_object",
+    "file_version",
+    "file_workspace",
+    "kb_base",
+    "kb_chunk",
+    "kb_document",
+    "kb_folder",
+    "kb_revision",
+    "mem_entry",
+    "mem_usage_log",
+    "music_queue_state",
+    "music_track",
+    "prod_timer_session",
+    "sys_audit_event",
+    "sys_config",
+    "sys_idempotency_record",
+    "sys_secret_vault",
+    "sys_user",
+    "task_event_log",
+    "task_manual_todo",
+    "task_run",
+    "tool_invocation_attempt",
+    "ws_app_registry",
+    "ws_notification",
+    "ws_recent_app"
+  ],
+  "act_tables": [
+    "agent_plan",
+    "agent_run",
+    "agent_step",
+    "ai_model_usage",
+    "ai_provider_config",
+    "auth_approval",
+    "auth_grant",
+    "auth_session",
+    "chat_message",
+    "chat_session",
+    "chat_stream_event",
+    "ext_tool_definition",
+    "ext_tool_user_state",
+    "file_folder",
+    "file_object",
+    "file_version",
+    "file_workspace",
+    "kb_base",
+    "kb_chunk",
+    "kb_document",
+    "kb_folder",
+    "kb_revision",
+    "mem_entry",
+    "mem_usage_log",
+    "music_queue_state",
+    "music_track",
+    "prod_timer_session",
+    "sys_audit_event",
+    "sys_config",
+    "sys_idempotency_record",
+    "sys_secret_vault",
+    "sys_user",
+    "task_event_log",
+    "task_manual_todo",
+    "task_run",
+    "tool_invocation_attempt",
+    "ws_app_registry",
+    "ws_notification",
+    "ws_recent_app"
+  ],
+  "missing_tables": [],
+  "extra_tables": [],
+  "ref_count": 39,
+  "act_count": 39,
+  "tables": {
+    "file_workspace": {
+      "missing_cols": [],
+      "extra_cols": [],
+      "col_diffs": [],
+      "missing_idx": [],
+      "extra_idx": [],
+      "idx_diffs": [],
+      "ref_checks": [
+        "CONSTRAINT `chk_file_workspace_quota` CHECK (`used_bytes` >= 0 AND `used_bytes` <= `quota_bytes`)"
+      ],
+      "act_checks": [
+        "CONSTRAINT `chk_file_workspace_quota` CHECK (((`used_bytes` >= 0) and (`used_bytes` <= `quota_bytes`)))"
+      ],
+      "checks_diff": true,
+      "ref_col_count": 7,
+      "act_col_count": 7,
+      "ref_idx_count": 2,
+      "act_idx_count": 2
+    },
+    "kb_chunk": {
+      "missing_cols": [],
+      "extra_cols": [],
+      "col_diffs": [],
+      "missing_idx": [],
+      "extra_idx": [],
+      "idx_diffs": [
+        {
+          "idx": "ft_kb_chunk_text",
+          "ref": [
+            "FULLTEXT",
+            [
+              "chunk_text"
+            ],
+            "WITH PARSER ngram"
+          ],
+          "act": [
+            "FULLTEXT",
+            [
+              "chunk_text"
+            ],
+            "/*!50100 WITH PARSER `ngram` */"
+          ]
+        }
+      ],
+      "ref_checks": [
+        "CONSTRAINT `chk_kb_chunk_offsets` CHECK (`char_start` >= 0 AND `char_start` < `char_end`)"
+      ],
+      "act_checks": [
+        "CONSTRAINT `chk_kb_chunk_offsets` CHECK (((`char_start` >= 0) and (`char_start` < `char_end`)))"
+      ],
+      "checks_diff": true,
+      "ref_col_count": 10,
+      "act_col_count": 10,
+      "ref_idx_count": 4,
+      "act_idx_count": 4
+    },
+    "music_queue_state": {
+      "missing_cols": [],
+      "extra_cols": [],
+      "col_diffs": [],
+      "missing_idx": [],
+      "extra_idx": [],
+      "idx_diffs": [],
+      "ref_checks": [
+        "CONSTRAINT `chk_music_queue_volume` CHECK (`volume` >= 0.000 AND `volume` <= 1.000)"
+      ],
+      "act_checks": [
+        "CONSTRAINT `chk_music_queue_volume` CHECK (((`volume` >= 0.000) and (`volume` <= 1.000)))"
+      ],
+      "checks_diff": true,
+      "ref_col_count": 11,
+      "act_col_count": 11,
+      "ref_idx_count": 2,
+      "act_idx_count": 2
+    }
+  }
+}

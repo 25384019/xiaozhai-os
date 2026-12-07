@@ -1,0 +1,37 @@
+﻿[
+    {
+        "method":  "POST",
+        "path":  "/providers",
+        "status":  "201",
+        "note":  "expect201",
+        "body":  "{\"providerId\":\"prv_12b26de4688846988610bab4c46889ee\",\"name\":\"契约Mock\",\"baseUrl\":\"mock://deterministic\",\"maskedKey\":\"MOCK_NO_KEY\",\"defaultModel\":\"mock-1\",\"isMock\":true,\"status\":\"AVAILABLE\"}"
+    },
+    {
+        "method":  "PATCH",
+        "path":  "/providers/prv_12b26de4688846988610bab4c46889ee",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"providerId\":\"prv_12b26de4688846988610bab4c46889ee\",\"name\":\"契约Mock2\",\"baseUrl\":\"mock://deterministic\",\"maskedKey\":\"MOCK_NO_KEY\",\"defaultModel\":\"mock-1\",\"isMock\":true,\"status\":\"UNVERIFIED\"}"
+    },
+    {
+        "method":  "POST",
+        "path":  "/providers/prv_12b26de4688846988610bab4c46889ee/probe",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"status\":\"AVAILABLE\",\"latencyMs\":12,\"capabilities\":{\"streaming\":\"VERIFIED\",\"tools\":\"VERIFIED\",\"vision\":\"UNSUPPORTED\"}}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/providers",
+        "status":  "200",
+        "note":  "check maskedKey",
+        "body":  "{\"items\":[{\"providerId\":\"prv_68a1bded765e4f72bee09ce9cdadfb1a\",\"name\":\"契约Mock\",\"baseUrl\":\"mock://deterministic\",\"maskedKey\":\"MOCK_NO_KEY\",\"defaultModel\":\"mock-1\",\"isMock\":true,\"status\":\"AVAILABLE\"},{\"providerId\":\"prv_12b26de4688846988610bab4c46889ee\",\"name\":\"契约Mock2\",\"baseUrl\":\"mock://deterministic\",\"maskedKey\":\"MOCK_NO_KEY\",\"defaultModel\":\"mock-1\",\"isMock\":true,\"status\":\"AVAILABLE\"},{\"providerId\":\"prv_alice_mock\",\"name\":\"Deterministic Mock Provider\",\"baseUrl\":\"mock://deterministic\",\"maskedKey\":\"MOCK_NO_KEY\",\"defaultModel\":\"mock-xiaozhai-v1\",\"isMock\":true,\"status\":\"AVAILABLE\"}],\"nextCursor\":nu"
+    },
+    {
+        "method":  "DELETE",
+        "path":  "/providers/prv_12b26de4688846988610bab4c46889ee",
+        "status":  "204",
+        "note":  "expect204",
+        "body":  ""
+    }
+]

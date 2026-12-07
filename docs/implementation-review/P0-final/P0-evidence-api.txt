@@ -1,0 +1,19 @@
+﻿=== 独立实例验证：worktree 后端 127.0.0.1:8085（DB 复用 3307；未启停 8080/3307/5173）===
+时间: 2026-12-07T18:43:47
+--- 1) health ---
+{"status":"UP","components":{"database":"UP","storage":"UP","api":"UP"}}
+--- 2) login demo_alice ---
+{"accessToken":"xz_Mjrsr7Q-HrTThIOgFBr1Eld6Ji_PhmqmNB6Y9hNFhAk","expiresAt":"2026-12-14T10:43:47.961243100Z","user":{"userId":"usr_demo_alice","username":"demo_alice","role":"USER","timezone":"Asia/Shanghai","quotaBytes":1073741824,"enabledApps":["files","kb","chat","tasks","approvals","memory","music","timer","calculator","providers","extensions","audit","settings"]}}
+--- 3) GET /auth/me ---
+{"userId":"usr_demo_alice","username":"demo_alice","role":"USER","timezone":"Asia/Shanghai","quotaBytes":1073741824,"enabledApps":["files","kb","chat","tasks","approvals","memory","music","timer","calculator","providers","extensions","audit","settings"]}
+--- 4) GET /workspace/apps（calculator 是否注册） ---
+{"items":[{"appKey":"files","displayName":"文件","enabled":true,"routePath":"/files","iconKey":"folder"},{"appKey":"kb","displayName":"知识库","enabled":true,"routePath":"/kb","iconKey":"book"},{"appKey":"chat","displayName":"AI 对话","enabled":true,"routePath":"/chat","iconKey":"chat"},{"appKey":"tasks","displayName":"任务","enabled":true,"routePath":"/tasks","iconKey":"tasks"},{"appKey":"approvals","displayName":"审批","enabled":true,"routePath":"/approvals","iconKey":"shield"},{"appKey":"memory","displayName":"记忆","enabled":true,"routePath":"/memory","iconKey":"brain"},{"appKey":"music","displayName":"音乐","enabled":true,"routePath":"/music","iconKey":"music"},{"appKey":"timer","displayName":"番茄钟","enabled":true,"routePath":"/timer","iconKey":"timer"},{"appKey":"calculator","displayName":"计算器","enabled":true,"routePath":"/calculator","iconKey":"calculator"},{"appKey":"providers","displayName":"模型供应商","enabled":true,"routePath":"/providers","iconKey":"plug"},{"appKey":"extensions","displayName":"扩展工具","enabled":true,"routePath":"/extensions","iconKey":"grid"},{"appKey":"audit","displayName":"审计","enabled":true,"routePath":"/audit","iconKey":"list"},{"appKey":"settings","displayName":"设置","enabled":true,"routePath":"/settings","iconKey":"settings"}],"nextCursor":null,"hasMore":false,"total":13}
+--- 5) PATCH calculator enabled=false ---
+{"appKey":"calculator","displayName":"计算器","enabled":false,"routePath":"/calculator","iconKey":"calculator"}
+--- 6) /auth/me 停用后 enabledApps ---
+{"userId":"usr_demo_alice","username":"demo_alice","role":"USER","timezone":"Asia/Shanghai","quotaBytes":1073741824,"enabledApps":["files","kb","chat","tasks","approvals","memory","music","timer","providers","extensions","audit","settings"]}
+--- 7) PATCH calculator enabled=true（恢复，避免污染）---
+{"appKey":"calculator","displayName":"计算器","enabled":true,"routePath":"/calculator","iconKey":"calculator"}
+--- 8) /auth/me 恢复后 enabledApps ---
+{"userId":"usr_demo_alice","username":"demo_alice","role":"USER","timezone":"Asia/Shanghai","quotaBytes":1073741824,"enabledApps":["files","kb","chat","tasks","approvals","memory","music","timer","calculator","providers","extensions","audit","settings"]}
+

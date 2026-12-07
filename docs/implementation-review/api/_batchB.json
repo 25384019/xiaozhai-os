@@ -1,0 +1,121 @@
+﻿[
+    {
+        "method":  "POST",
+        "path":  "/providers",
+        "status":  "201",
+        "note":  "expect201",
+        "body":  "{\"providerId\":\"prv_68a1bded765e4f72bee09ce9cdadfb1a\",\"name\":\"契约Mock\",\"baseUrl\":\"mock://deterministic\",\"maskedKey\":\"MOCK_NO_KEY\",\"defaultModel\":\"mock-1\",\"isMock\":true,\"status\":\"AVAILABLE\"}"
+    },
+    {
+        "method":  "PATCH",
+        "path":  "/providers/49024",
+        "status":  "404",
+        "note":  "expect200",
+        "body":  "{\"code\":\"RESOURCE_NOT_FOUND_OR_UNAUTHORIZED\",\"message\":\"资源不存在或无权访问\",\"traceId\":\"trc_99388f1b8ec241119e4d75e6\",\"retryable\":false}"
+    },
+    {
+        "method":  "POST",
+        "path":  "/providers/49024/probe",
+        "status":  "404",
+        "note":  "expect200",
+        "body":  "{\"code\":\"RESOURCE_NOT_FOUND_OR_UNAUTHORIZED\",\"message\":\"资源不存在或无权访问\",\"traceId\":\"trc_295b6b28f07e40cfbfa169ca\",\"retryable\":false}"
+    },
+    {
+        "method":  "DELETE",
+        "path":  "/providers/49024",
+        "status":  "404",
+        "note":  "expect204",
+        "body":  "{\"code\":\"RESOURCE_NOT_FOUND_OR_UNAUTHORIZED\",\"message\":\"资源不存在或无权访问\",\"traceId\":\"trc_dc3f70a1de9d4d63aa65455e\",\"retryable\":false}"
+    },
+    {
+        "method":  "POST",
+        "path":  "/music/tracks",
+        "status":  "400",
+        "note":  "expect201? (md not audio)",
+        "body":  "{\"code\":\"VALIDATION_ERROR\",\"message\":\"仅支持音频文件加入曲库\",\"traceId\":\"trc_a008fd47e34241a1afb2da45\",\"retryable\":false}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/music/queue",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"deviceId\":\"web-default\",\"trackIds\":[\"trk_c0c3cf46055344889762d400a3670344\"],\"currentIndex\":0,\"positionSec\":20.000,\"playMode\":\"SEQUENCE\",\"volume\":1.000,\"version\":2}"
+    },
+    {
+        "method":  "PUT",
+        "path":  "/music/queue",
+        "status":  "409",
+        "note":  "expect200",
+        "body":  "{\"code\":\"VERSION_CONFLICT\",\"message\":\"版本冲突，请刷新最新内容后重试\",\"traceId\":\"trc_2f053bdd740d42a5bac2d918\",\"retryable\":false}"
+    },
+    {
+        "method":  "PUT",
+        "path":  "/music/queue",
+        "status":  "409",
+        "note":  "stale version expect409",
+        "body":  "{\"code\":\"VERSION_CONFLICT\",\"message\":\"版本冲突，请刷新最新内容后重试\",\"traceId\":\"trc_a5791ed72f4145a5921a5cb2\",\"retryable\":false}"
+    },
+    {
+        "method":  "POST",
+        "path":  "/tools/timers",
+        "status":  "201",
+        "note":  "expect201",
+        "body":  "{\"timerId\":\"tmr_22bc01c349f34122ac6a2f8a013fa433\",\"endAtUtc\":\"2026-12-07T09:03:56.730268100Z\",\"status\":\"RUNNING\"}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/tools/timers/tmr_22bc01c349f34122ac6a2f8a013fa433",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"timerId\":\"tmr_22bc01c349f34122ac6a2f8a013fa433\",\"status\":\"RUNNING\",\"endAtUtc\":\"2026-12-07T09:03:56.730Z\",\"remainingSec\":null}"
+    },
+    {
+        "method":  "PATCH",
+        "path":  "/tools/timers/tmr_22bc01c349f34122ac6a2f8a013fa433",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"timerId\":\"tmr_22bc01c349f34122ac6a2f8a013fa433\",\"status\":\"PAUSED\",\"endAtUtc\":null,\"remainingSec\":119}"
+    },
+    {
+        "method":  "PATCH",
+        "path":  "/tools/timers/tmr_22bc01c349f34122ac6a2f8a013fa433",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"timerId\":\"tmr_22bc01c349f34122ac6a2f8a013fa433\",\"status\":\"RUNNING\",\"endAtUtc\":\"2026-12-07T09:03:55.889254100Z\",\"remainingSec\":null}"
+    },
+    {
+        "method":  "PATCH",
+        "path":  "/tools/timers/tmr_22bc01c349f34122ac6a2f8a013fa433",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"timerId\":\"tmr_22bc01c349f34122ac6a2f8a013fa433\",\"status\":\"CANCELLED\",\"endAtUtc\":null,\"remainingSec\":118}"
+    },
+    {
+        "method":  "POST",
+        "path":  "/tasks/todos",
+        "status":  "201",
+        "note":  "expect201",
+        "body":  "{\"todoId\":\"tdo_581fab452fab4902ab6a20ab59371db9\",\"title\":\"契约审查待办\",\"dueAt\":null,\"status\":\"OPEN\"}"
+    },
+    {
+        "method":  "PATCH",
+        "path":  "/tasks/todos/tdo_581fab452fab4902ab6a20ab59371db9",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"todoId\":\"tdo_581fab452fab4902ab6a20ab59371db9\",\"title\":\"契约审查待办\",\"dueAt\":null,\"status\":\"DONE\"}"
+    },
+    {
+        "method":  "GET",
+        "path":  "/extensions/tools",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"items\":[{\"toolKey\":\"file.read_meta\",\"toolVersion\":\"1.0.0\",\"enabled\":true,\"riskLevel\":\"LOW\",\"inputSchema\":{\"type\":\"object\",\"required\":[\"fileId\"],\"properties\":{\"fileId\":{\"type\":\"string\"}}},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"fileId\":{\"type\":\"string\"},\"mimeType\":{\"type\":\"string\"},\"sizeBytes\":{\"type\":\"integer\"},\"displayName\":{\"type\":\"string\"}}}},{\"toolKey\":\"kb.create_note\",\"toolVersion\":\"1.0.0\",\"enabled\":true,\"riskLevel\":\"MEDIUM\",\"inputSchema\":{\"type\":\"object\",\"required\":[\"kbId\",\"title\""
+    },
+    {
+        "method":  "PATCH",
+        "path":  "/extensions/tools/kb.create_note",
+        "status":  "200",
+        "note":  "expect200",
+        "body":  "{\"toolKey\":\"kb.create_note\",\"toolVersion\":\"1.0.0\",\"enabled\":true,\"riskLevel\":\"MEDIUM\",\"inputSchema\":{\"type\":\"object\",\"required\":[\"kbId\",\"title\",\"contentMarkdown\"],\"properties\":{\"kbId\":{\"type\":\"string\"},\"title\":{\"type\":\"string\",\"maxLength\":255},\"folderId\":{\"type\":\"string\"},\"contentMarkdown\":{\"type\":\"string\"}}},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"docId\":{\"type\":\"string\"},\"version\":{\"type\":\"integer\"},\"currentRevisionId\":{\"type\":\"string\"}}}}"
+    }
+]

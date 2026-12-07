@@ -1,0 +1,47 @@
+﻿ACTIVE KB-WRITE = grt_2cc73ed580e44e168aaf24d60f0c1fcd
+
+########## AC-TASK-001 待办勾选 DONE 不产生 task_run ##########
+T1.1 待办 todoId=tdo_2743e089affb452c929e3a1568fee4ee title=TASK001-3767
+T1.2 PATCH DONE -> [200] {"todoId":"tdo_2743e089affb452c929e3a1568fee4ee","title":"TASK001-3767","dueAt":null,"status":"DONE"}
+T1.3 task_run 总数 before=29 after=29 diff=0（应为 0）
+T1.4 AI 任务同标题 -> taskRunId=tsk_cdec3240638c45edaa12f6fffa37db6a
+T1.5 两者标识不同：todo=tdo_2743e089affb452c929e3a1568fee4ee run=tsk_cdec3240638c45edaa12f6fffa37db6a 独立=True
+T1.6 勾选后待办 status=DONE（AI 任务不受影响，其状态见下）
+T1.7 AI 任务当前 status=RUNNING/WAITING_CLARIFICATION
+
+########## AC-AUTH-003 撤权后排队步骤是否被阻止（关键复测） ##########
+A3.1 使用 KB-WRITE=grt_2cc73ed580e44e168aaf24d60f0c1fcd v1
+A3.2 taskRunId=tsk_434ea1079c884c3fb83a1070e539af14 status=RUNNING/WAITING_APPROVAL
+A3.3 撤权前 kb 文档数=30
+A3.4 撤销 KB-WRITE（无 body） -> [200] {"grantId":"grt_2cc73ed580e44e168aaf24d60f0c1fcd","resourceDomain":"KB","resourceScopeRef":"*","actionScope":"WRITE","destination":null,"grantVersion":2,"status":"REVOKED","expiresAt":null}
+A3.5 撤权后剩余 ACTIVE KB-WRITE=
+A3.6 已挂起审批单 apr_3161d0bca36e4553888ea6041e20c8b2
+A3.7 撤权后批准 -> [200] {"approvalId":"apr_3161d0bca36e4553888ea6041e20c8b2","actionType":"kb.create_note","targetId":"*","targetVersion":null,"destination":null,"canonicalParamsHash":"c63e5fb30510754a30a65c78dbbf68ca9c4bdd01832811022871bd1081e567c1","impactSummary":"Agent 将在您的私有资源上执行高风险写操作：kb.create_note（风险等级 MEDIUM），标题「Mock Agent 自动生成笔记」，目标 你的默认知识库，任务 tsk_434ea1079c884c3fb83a1070e539af14。批准后该操作会被执行一次并记录审计；拒绝则不会产生任何写入。","status":"APPROVED","expiresAt":"2026-1...
+A3.8 最终 status=SUCCEEDED/ errorCode= artifacts={"kbId":"kbb_alice_default","kind":"kb_document","docId":"doc_23f2b7d5d1fd4fc697897f1105a6431c","title":"Mock Agent 自动生成笔记","version":1,"verified":true,"revisionId":"rev_d7fdcfe0505f425ca3f3bfc0c7fcbd5d"}
+A3.9 撤权前后 kb 文档数: 30 -> 31 diff=1（若 >0 = 撤权未阻止写入）
+A3.10 SSE=task.queued,plan.updated,approval.required,approval.consumed,step.dispatched,step.succeeded,task.completed,task.stream.end
+A3.11 恢复 KB-WRITE -> status=201 id=grt_eb5d77ef39c14d10b45381cfe89f16d5
+
+########## AC-PROV-003 切换模型不改既有消息模型标记 ##########
+P3.1 供应商: prv_68a1bded765e4f72bee09ce9cdadfb1a:mock-1:AVAILABLE | prv_12b26de4688846988610bab4c46889ee:mock-1:DISABLED | prv_0ec6827b1fb6411e9e799c9eaff2cfea:gpt-4o-mini:DISABLED | prv_alice_mock:mock-xiaozhai-v1:AVAILABLE
+P3.3 会话设为 prv_68a1bded765e4f72bee09ce9cdadfb1a/mock-1 -> [400] {"code":"VALIDATION_ERROR","message":"没有任何需要更新的字段","traceId":"trc_27896a2a31a5442a9476dc97","retryable":false}
+P3.4 消息1 modelSnapshot={"mock":true,"mode":"QA","model":"mock-1","providerId":"prv_68a1bded765e4f72bee09ce9cdadfb1a","providerName":"契约Mock"}
+P3.5 切换到 prv_alice_mock/mock-xiaozhai-v1 -> status=400
+P3.6 消息2 modelSnapshot={"mock":true,"mode":"QA","model":"mock-1","providerId":"prv_68a1bded765e4f72bee09ce9cdadfb1a","providerName":"契约Mock"}
+P3.7 切换后重读消息1 modelSnapshot={"mock":true,"mode":"QA","model":"mock-1","providerId":"prv_68a1bded765e4f72bee09ce9cdadfb1a","providerName":"契约Mock"}
+P3.8 消息1模型标记是否被改写: False（应为 False）
+
+########## AC-PROV-004 / AC-CHAT-002 取消生成保留半段、无完成标记 ##########
+C2.1 立即 CANCEL -> [200] {"messageId":"msg_adca61e173d64ef59ef91bc33b551708","role":"ASSISTANT","contentText":"【XiaoZhaiOS Mock 回复】已收到您的问题：「请写一段很长的回答，用于测试取消」。\n当前模型：`mock-1","status":"CANCELLED","modelSnapshot":{"mock":true,"mode":"QA","model":"mock-1","providerId":"prv_68a1bded765e4f72bee09ce9cdadfb1a","providerName":"契约Mock"},"citations":[],"memoryRefs":["mem_eb7b9503f37c4844b2c7ad3c6179455c","mem_e38ff6aebe92480a8d470f1370714012","mem_d757cd21808048d7ab6370f...
+C2.2 取消后消息 status=CANCELLED 正文长度=60
+C2.3 正文片段=【XiaoZhaiOS Mock 回复】已收到您的问题：「请写一段很长的回答，用于测试取消」。\n当前模型：`mock-1
+C2.4 是否含完成标记/stream.completed 语义: status COMPLETED=False
+C2.5 对已完成消息再 CANCEL -> [200] {"messageId":"msg_3eedbf45efe243138920924646b226a1","role":"ASSISTANT","contentText":"【XiaoZhaiOS Mock 回复】已收到您的问题：「第二条用于已完成后再取消」。\n当前模型：`mock-1`。\n这是确定性流式分段输出，可用于验证前端 fetch SSE 渲染与断线重放。","status":"COMPLETED","modelSnapshot":{"mock":true,"mode":"QA","model":"mock-1","providerId":"prv_68a1bded765e4f72bee09ce9cdadfb1a","providerName":"契约Mock"},"citations":[],"memoryRefs":["mem_eb7b9503f37c4844b2c7ad3c6179455c","mem_e38ff6aebe92480a8d470f13...
+C2.6 再取消后 status=COMPLETED（迟到片段是否被追加：正文长度=97）
+
+########## AC-PROV-001 删除连接后新请求不能使用该凭据 ##########
+PV1.1 DELETE mock 供应商 prv_68a1bded765e4f72bee09ce9cdadfb1a -> status=204
+PV1.2 删除后该 provider status=DISABLED（应为 DISABLED）
+PV1.3 会话指定已删除供应商 -> [400] {"code":"VALIDATION_ERROR","message":"没有任何需要更新的字段","traceId":"trc_85361bade212415884c1bed7","retryable":false}
+PV1.4 用已删除凭据发消息 -> [409] {"code":"CONFLICT","message":"该模型供应商已停用，请先在供应商页启用","traceId":"trc_2ce6d0399cd042f7ab769937","retryable":false}
+PV1.5 列表是否仍回明文密钥: True

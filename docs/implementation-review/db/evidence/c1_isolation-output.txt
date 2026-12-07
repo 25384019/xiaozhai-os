@@ -1,0 +1,116 @@
+﻿+-------------------------------------------------------------------------------------------------+
+| section                                                                                         |
++-------------------------------------------------------------------------------------------------+
+| === C0. 每个私有表的 owner_id 取值分布（防止出现越界 owner / NULL owner） ===                   |
++-------------------------------------------------------------------------------------------------+
++-------------------------+--------------------------------------+-----+
+| t                       | owner_id                             | n   |
++-------------------------+--------------------------------------+-----+
+| agent_plan              | usr_demo_alice                       |  20 |
+| agent_plan              | usr_demo_bob                         |   2 |
+| agent_run               | usr_demo_alice                       |  21 |
+| agent_run               | usr_demo_bob                         |   2 |
+| agent_step              | usr_demo_alice                       |  20 |
+| agent_step              | usr_demo_bob                         |   2 |
+| ai_model_usage          | usr_demo_alice                       |  29 |
+| ai_model_usage          | usr_demo_bob                         |   1 |
+| ai_provider_config      | usr_demo_alice                       |   4 |
+| ai_provider_config      | usr_demo_bob                         |   1 |
+| auth_approval           | usr_demo_alice                       |  12 |
+| auth_approval           | usr_demo_bob                         |   2 |
+| auth_grant              | usr_73f0653609234a4395141970a661227a |   6 |
+| auth_grant              | usr_demo_admin                       |   6 |
+| auth_grant              | usr_demo_alice                       |   7 |
+| auth_grant              | usr_demo_bob                         |   6 |
+| auth_session            | usr_73f0653609234a4395141970a661227a |   1 |
+| auth_session            | usr_demo_admin                       |   3 |
+| auth_session            | usr_demo_alice                       |  66 |
+| auth_session            | usr_demo_bob                         |  20 |
+| chat_message            | usr_demo_alice                       |  50 |
+| chat_message            | usr_demo_bob                         |   2 |
+| chat_session            | usr_demo_alice                       |  23 |
+| chat_session            | usr_demo_bob                         |   1 |
+| chat_stream_event       | usr_demo_alice                       | 223 |
+| chat_stream_event       | usr_demo_bob                         |   9 |
+| file_object             | usr_demo_alice                       |   8 |
+| file_object             | usr_demo_bob                         |   1 |
+| file_version            | usr_demo_alice                       |   8 |
+| file_version            | usr_demo_bob                         |   1 |
+| file_workspace          | usr_73f0653609234a4395141970a661227a |   1 |
+| file_workspace          | usr_demo_alice                       |   1 |
+| file_workspace          | usr_demo_bob                         |   1 |
+| kb_base                 | usr_73f0653609234a4395141970a661227a |   1 |
+| kb_base                 | usr_demo_alice                       |   2 |
+| kb_base                 | usr_demo_bob                         |   1 |
+| kb_chunk                | usr_demo_alice                       |  29 |
+| kb_chunk                | usr_demo_bob                         |   1 |
+| kb_document             | usr_demo_alice                       |  37 |
+| kb_document             | usr_demo_bob                         |   1 |
+| kb_revision             | usr_demo_alice                       |  42 |
+| kb_revision             | usr_demo_bob                         |   1 |
+| mem_entry               | usr_demo_alice                       |  25 |
+| mem_entry               | usr_demo_bob                         |   1 |
+| mem_usage_log           | usr_demo_alice                       |  97 |
+| mem_usage_log           | usr_demo_bob                         |   1 |
+| prod_timer_session      | usr_demo_alice                       |   4 |
+| sys_audit_event         | usr_73f0653609234a4395141970a661227a |   2 |
+| sys_audit_event         | usr_demo_admin                       |   4 |
+| sys_audit_event         | usr_demo_alice                       | 207 |
+| sys_audit_event         | usr_demo_bob                         |  32 |
+| task_event_log          | usr_demo_alice                       | 102 |
+| task_event_log          | usr_demo_bob                         |  14 |
+| task_run                | usr_demo_alice                       |  21 |
+| task_run                | usr_demo_bob                         |   2 |
+| tool_invocation_attempt | usr_demo_alice                       |   5 |
+| tool_invocation_attempt | usr_demo_bob                         |   2 |
++-------------------------+--------------------------------------+-----+
++-------------------------------------------------------------------------------------------------+
+| section                                                                                         |
++-------------------------------------------------------------------------------------------------+
+| === C1. 跨用户串数据检测：子表 owner 与父表 owner 不一致（应为 0 行） ===                       |
++-------------------------------------------------------------------------------------------------+
++-----------------------------------------------------------------------+------------+
+| rule                                                                  | violations |
++-----------------------------------------------------------------------+------------+
+| kb_chunk.owner != kb_document.owner                                   |          0 |
+| kb_chunk.owner != kb_revision.owner                                   |          0 |
+| kb_revision.owner != kb_document.owner                                |          0 |
+| kb_document.owner != kb_base.owner                                    |          0 |
+| chat_message.owner != chat_session.owner                              |          0 |
+| chat_stream_event.owner != chat_message.owner                         |          0 |
+| agent_run.owner != task_run.owner                                     |          0 |
+| agent_step.owner != agent_run.owner                                   |          0 |
+| agent_plan.owner != agent_run.owner                                   |          0 |
+| tool_invocation_attempt.owner != agent_run.owner（经 step 关联）      |          0 |
+| task_event_log.owner != task_run.owner                                |          0 |
+| file_object.owner != file_workspace.owner                             |          0 |
+| file_version.owner != file_object.owner                               |          0 |
+| auth_approval.owner != task_run.owner                                 |          0 |
++-----------------------------------------------------------------------+------------+
++------------------------------------------------------------------------------------------------------+
+| section                                                                                              |
++------------------------------------------------------------------------------------------------------+
+| === C2. 越权可见性抽查：alice 的查询能否看到 bob 的任何东西（都应为 0） ===                          |
++------------------------------------------------------------------------------------------------------+
++----------------------------------+---+
+| probe                            | n |
++----------------------------------+---+
+| alice能看到bob的kb_document      | 0 |
+| alice能看到bob的file_object      | 0 |
+| alice能看到bob的mem_entry        | 0 |
+| alice能看到bob的chat_session     | 0 |
+| alice能看到bob的task_run         | 0 |
++----------------------------------+---+
++--------------------------------------------------------------------------------------+
+| section                                                                              |
++--------------------------------------------------------------------------------------+
+| === C3. 每个用户的私有资源计数概览（人工核对是否左右串） ===                         |
++--------------------------------------------------------------------------------------+
++----------------+---------+-------+----------+---------------+-----------+-----------+--------+-----------+--------------+
+| username       | kb_docs | files | memories | chat_sessions | task_runs | providers | grants | approvals | audit_events |
++----------------+---------+-------+----------+---------------+-----------+-----------+--------+-----------+--------------+
+| demo_admin     |       0 |     0 |        0 |             0 |         0 |         0 |      6 |         0 |            4 |
+| demo_alice     |      37 |     8 |       25 |            23 |        21 |         4 |      7 |        12 |          207 |
+| demo_bob       |       1 |     1 |        1 |             1 |         2 |         1 |      6 |         2 |           32 |
+| e2e_user_84191 |       0 |     0 |        0 |             0 |         0 |         0 |      6 |         0 |            2 |
++----------------+---------+-------+----------+---------------+-----------+-----------+--------+-----------+--------------+

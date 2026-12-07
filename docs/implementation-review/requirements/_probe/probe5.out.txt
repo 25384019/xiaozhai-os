@@ -1,0 +1,67 @@
+﻿########## AC-KB-003 导出后重新导入保留标题与段落 ##########
+KB3.1 建文档 docId=doc_a54d14fb11744d848a91509f454d7f17 version=1
+KB3.2 export title=KB003 导出导入 rev=rev_f0275994bae44ee7bd3ae0ead99ff429 mdLen=40
+KB3.3 上传导出内容为文件 fileId=fil_1392afa51c9445eea9cd8403a70afd31
+KB3.4 import PREVIEW -> [200] {"previewMarkdown":"# 一级标题\n\n第一段：导出导入验证。\n\n## 二级标题\n\n第二段：段落应保留。","title":"reimport-003","sourceHash":"e7df7e8db3b32e6497317d32a33b56987f2fa5ea81946a11f97213f9fb4017b6","document":null}
+KB3.5 import COMMIT -> [200] {"previewMarkdown":"# 一级标题\n\n第一段：导出导入验证。\n\n## 二级标题\n\n第二段：段落应保留。","title":"KB003 导出导入","sourceHash":"e7df7e8db3b32e6497317d32a33b56987f2fa5ea81946a11f97213f9fb4017b6","document":{"docId":"doc_4a16be86a6294c458453134712591895","kbId":"kbb_alice_default","folderId":null,"title":"KB003 导出导入","currentRevisionId":"rev_1af56e068e3c4c24a8d23037e5452ce7","version":1,"status":"ACTIVE","sourceFileId":"fil_1392afa51c9445eea9cd8403a70afd31","contentMarkdown":"# 一级标题\n\n第一段：导出导入验证。\n\n## 二级标题\n\n第二段：段落应保留。"}}
+KB3.9 重复 PREVIEW 同文件 -> [200] {"previewMarkdown":"# 一级标题\n\n第一段：导出导入验证。\n\n## 二级标题\n\n第二段：段落应保留。","title":"reimport-003","sourceHash":"e7df7e8db3b32e6497317d32a33b56987f2fa5ea81946a11f97213f9fb4017b6","document":null}
+
+########## AC-KB-001 移动目录后旧引用定位 + 层级无环 ##########
+KB1.1 移动前检索 hits=2 docId=doc_e27405ac685f49a8be4f3a2d728744d6 rev=rev_3d99bdb3abf24c6b9531ea97e84bc121
+KB1.2 移动到目录 -> [200] {"docId":"doc_e27405ac685f49a8be4f3a2d728744d6","kbId":"kbb_alice_default","folderId":"kbf_bdc033012385450cb9f49b7f122d6ba3","title":"KB001 移动验证","currentRevisionId":"rev_3d99bdb3abf24c6b9531ea97e84bc121","version":2,"status":"ACTIVE","sourceFileId":null,"contentMarkdown":"# 移动验证\n\n移动引用8363 是移动后引用定位词。"}
+KB1.3 移动后旧引用解析 -> [200] {"docId":"doc_e27405ac685f49a8be4f3a2d728744d6","docTitle":"KB001 移动验证","revisionId":"rev_3d99bdb3abf24c6b9531ea97e84bc121","headingPath":"移动验证","charStart":8,"charEnd":27,"excerpt":"移动引用8363 是移动后引用定位词。"}
+KB1.4 移动后再检索 hits=2 folderId=
+KB1.5 三层目录成环提交（应 409 CONFLICT） -> [409] {"code":"CONFLICT","message":"移动会形成目录环","traceId":"trc_e33f55ec88e549dab5fa7898","retryable":false}
+
+########## AC-MEM-004 住杭州->搬到南京 当前值/历史；AC-MEM-003 跨用户 ##########
+MEM4.1 CONFIRMED 住杭州 memoryId=mem_e38ff6aebe92480a8d470f1370714012 v=1 validFrom=2026-12-07T09:09:45.1685211
+MEM4.2 CONFIRMED 搬到南京（同 topicKey） -> [201] {"memoryId":"mem_eb7b9503f37c4844b2c7ad3c6179455c","category":"FACT","topicKey":"res.city.8732","scope":"GLOBAL","contentText":"我搬到南京了","status":"CONFLICT_PENDING","allowExternalSend":true,"isSensitive":false,"version":1,"sourceType":"MANUAL","sourceRefId":null,"validFrom":"2026-12-07T09:09:45.1925512","validTo":null,"statementType":"USER_EXPLICIT"}
+MEM4.3 同 topicKey: mem_eb7b9503f37c4844b2c7ad3c6179455c:CONFLICT_PENDING:我搬到南京了:v1 | mem_e38ff6aebe92480a8d470f1370714012:CONFIRMED:我住在杭州:v1
+MEM4.4 对新条目执行 CONFIRM -> [200] {"memoryId":"mem_eb7b9503f37c4844b2c7ad3c6179455c","category":"FACT","topicKey":"res.city.8732","scope":"GLOBAL","contentText":"我搬到南京了","status":"CONFIRMED","allowExternalSend":true,"isSensitive":false,"version":2,"sourceType":"MANUAL","sourceRefId":null,"validFrom":"2026-12-07T09:09:45.193","validTo":null,"statementType":"USER_EXPLICIT"}
+MEM4.5 提问 memoryRefs=mem_eb7b9503f37c4844b2c7ad3c6179455c,mem_e38ff6aebe92480a8d470f1370714012,mem_d757cd21808048d7ab6370f590936e05,mem_03a20a21425b48cc83d5b40086b693b1,mem_a113a465d1b34e9c834f2e7d8cff706a
+MEM4.6 refs 含新值(南京)=True 含旧值(杭州)=True
+MEM4.7 裁决后条目: CONFIRMED:我搬到南京了:v2:to= | CONFIRMED:我住在杭州:v1:to=
+MEM3.1 bob memoryRefs=mem_26b3d3b846cc449c9e824daec9eea293 含 alice 记忆=False
+
+########## AC-CHAT-004 普通问答不写数据；执行模式有任务记录 ##########
+CHAT4.1 QA 模式发写笔记指令 -> messageId=msg_cf5a2f93c2f041ebbabe3a673aa76335 taskRunId=  响应体 taskRunId=
+CHAT4.2 QA 前后 task_run 数: 20 -> 20 (差 0)
+CHAT4.3 QA 前后 kb 文档数: 28 -> 28 (差 0)
+CHAT4.4 AGENT 模式发同一指令 -> taskRunId=（响应体）
+CHAT4.5 AGENT 前后 task_run 数: 20 -> 20 (差 0)
+CHAT4.6 AGENT 消息状态=COMPLETED 正文前40=我已为您规划调用知识库工具 `kb.create_note` 写入新笔记。
+
+########## AC-AGENT-001 未指定资料 -> 执行记录无文件读取 ##########
+AG1.1 '整理资料' 任务 -> taskRunId=tsk_7f47e4c9247c473bba67840f55295e91 status=RUNNING/WAITING_CLARIFICATION
+AG1.2 steps=1:kb.search:PENDING
+AG1.3 是否出现 file.* 工具: True
+AG1.4 事件类型: 
+
+########## AC-AGENT-006 暂停/继续只产生一个业务记录；取消后无新步骤 ##########
+AG6.1 任务  状态=/ steps=
+AG6.2 PAUSE -> [400] {"timestamp":"2026-12-07T09:11:55.747+00:00","status":400,"error":"Bad Request","path":"/api/v1/tasks/runs//pause"}
+AG6.3 暂停后状态=/
+AG6.4 RESUME -> [400] {"timestamp":"2026-12-07T09:11:55.909+00:00","status":400,"error":"Bad Request","path":"/api/v1/tasks/runs//resume"}
+AG6.5 继续后状态=/ steps=:
+AG6.6 暂停继续前后文档数:  -> 28 (差 28) artifacts=0
+AG6.7 CANCEL -> [200] {"taskRunId":"tsk_376be9c4b4154f2d84a898152334aee5","status":"CANCELLED","subStatus":null,"artifacts":[],"createdAt":"2026-12-07T09:12:01.001Z","planVersion":1,"steps":[{"stepId":"stp_b568603ebb2b454fa3d1207640d43195","stepNo":1,"status":"CANCELLED","toolKey":"kb.create_note","summary":"写入：Mock Agent 自动生成笔记"}],"latestSeq":4,"notificationPending":true,"errorCode":null}
+AG6.8 取消后状态=CANCELLED steps=CANCELLED 等待5s后仍为取消态=True
+
+########## AC-PROV-001 真实供应商脱敏/删除后不可用 ##########
+PROV1.api.openai.com -> [400] {"code":"OUTBOUND_URL_BLOCKED","message":"禁止访问回环、保留或内网地址: api.openai.com","traceId":"trc_a77c8e331ee44e4ab4657a9e","retryable":false}
+PROV1.api.deepseek.com -> [400] {"code":"OUTBOUND_URL_BLOCKED","message":"禁止访问回环、保留或内网地址: api.deepseek.com","traceId":"trc_bdad68a6547d416e8162f2b2","retryable":false}
+PROV1.www.baidu.com -> [400] {"code":"OUTBOUND_URL_BLOCKED","message":"禁止访问回环、保留或内网地址: www.baidu.com","traceId":"trc_a21b2022b1574c53a35cfd4d","retryable":false}
+
+########## AC-MUSIC-002 无标签音频入库/重命名/他人不可读 ##########
+MUS2.1 可用音频 fileId=fil_c3675d47203d4caf9945cfb7da3deb01 name=_test_audio.wav
+MUS2.2 建曲目 -> [201] {"trackId":"trk_b04c5a53cb824cc8b751612dedd5a47a","fileId":"fil_c3675d47203d4caf9945cfb7da3deb01","title":"无标签音频-别名","artist":"未知","album":null,"coverFileId":null,"durationSec":null,"mimeType":"audio/wav","status":"ACTIVE"}
+MUS2.3 重命名 -> [200] {"trackId":"trk_b04c5a53cb824cc8b751612dedd5a47a","fileId":"fil_c3675d47203d4caf9945cfb7da3deb01","title":"重命名后的曲名","artist":"未知","album":null,"coverFileId":null,"durationSec":null,"mimeType":"audio/wav","status":"ACTIVE"}
+MUS2.4 alice stream=200  bob stream=404（bob 应 404）
+MUS2.5 queue -> [200] {"deviceId":"web-default","trackIds":["trk_d4c45c471f9c41aeb691920c2d336a77"],"currentIndex":0,"positionSec":0.000,"playMode":"SEQUENCE","volume":1.000,"version":3}
+
+########## AC-TASK-002 关页后服务端完成，登录可查产物与脱敏日志 ##########
+TASK2.1 已完成任务 tsk_9e68581d42174b98aedaf3c64082aba8 artifacts={"kbId":"kbb_alice_default","kind":"kb_document","docId":"doc_4f1dd46ba90f4f59b5a65667ec9f7607","title":"Mock Agent 自动生成笔记","version":1,"verified":true,"revisionId":"rev_f6c00eb846f044ceb4b1759d69a8e91c"}
+TASK2.2 notificationPending=True createdAt=2026-12-07T09:04:10.534Z
+TASK2.3 事件序列=
+TASK2.4 审计条数=4 决策=ALLOW,ALLOW,ALLOW,ALLOW
+TASK7.1 通知通道未实现（无投递接口），notificationPending=True

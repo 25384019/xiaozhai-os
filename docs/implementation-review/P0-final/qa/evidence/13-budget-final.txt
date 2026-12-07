@@ -1,0 +1,19 @@
+﻿time=2026-12-07T19:20:20.2578422+08:00 HEAD=13d2f11
+KB-WRITE grant=grt_45ba71c5383f4824ab44ac2a909a655c
+
+########## AC-AGENT-004 预算（统一用会规划 kb.create_note 的 goal） ##########
+B2.1 默认预算 -> tsk_0d4427cacdf44c45a8f74c81f3a1e4c9 status=SUCCEEDED err= steps=1:SUCCEEDED:kb.create_note artifacts=1
+B2.2 maxModelCalls=1 -> tsk_a7d4b12664a14750b4f109d396ece789 status=FAILED err=BUDGET_MODEL_CALLS_EXCEEDED steps=1:SKIPPED:kb.create_note artifacts=0
+B2.3 maxSteps=1 -> tsk_35e7f5d639a546269b4b14d26b592dd2 status=SUCCEEDED err= steps=1:SUCCEEDED:kb.create_note artifacts=1
+B2.4 timeoutSec=1 -> tsk_e6e005b37e544b618dbc38199ed422b0 status=FAILED err=BUDGET_TIMEOUT steps=1:SKIPPED:kb.create_note
+B2.5 maxCost=0.000001 -> tsk_def6a14466104c7d901917986026e2b5 status=SUCCEEDED err= steps=1:SUCCEEDED:kb.create_note
+B2.6 maxToolCalls=1 -> tsk_3618a23527994aafa7b1db77e5fc8d1e status=SUCCEEDED err= steps=1:SUCCEEDED:kb.create_note
+B2.7 KB 文档总变化=4
+B2.8 原因码汇总=默认预算（对照）=>SUCCEEDED//art=1 maxModelCalls=1=>FAILED/BUDGET_MODEL_CALLS_EXCEEDED/art=0 maxSteps=1=>SUCCEEDED//art=1 timeoutSec=1=>FAILED/BUDGET_TIMEOUT/art=0 maxCost=0.000001=>SUCCEEDED//art=1 maxToolCalls=1=>SUCCEEDED//art=1
+B2.VERDICT=PARTIAL 受限通过=2/5 默认=SUCCEEDED
+
+########## DEF-014 复测（只停用工具，应用保持启用） ##########
+D14.1 任务=tsk_5c8207f6d3ef45ceb19bb3d75ab902f6 审批= 终态=PARTIAL/ err=STEP_SKIPPED_ALL artifacts=0
+D14.2 steps=1:SKIPPED:kb.create_note 文档 delta=0
+D14.VERDICT=PASS（零产物且不再谎报成功）
+D14.3 已恢复工具 enabled=true

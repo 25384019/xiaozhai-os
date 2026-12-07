@@ -1,0 +1,19 @@
+=== 场景1：崩溃现场 RUNNING + sub_status=NULL + 租约过期 → 调度器接管（DEF-011 修复运行时取证）===
+注入现场: RUNNING|sub=NULL|owner=node-killed|ver=4|expired_at=10:32:18
+  观测: RUNNING|sub=WAITING_CLARIFICATION|owner=-|ver=5
+最终: RUNNING|sub=WAITING_CLARIFICATION|owner=-|ver=5
+接管成功: True  接管时刻: 12/07/2026 18:37:19
+接管后事件流（证明真的执行过，不是仅仅改了租约）:
+1|task.started|10:37:18
+2|plan.updated|10:37:18
+3|task.clarification_required|10:37:18
+
+=== 场景3：租约互斥（并发抢同一行，只有一个成功；租约未过期不可抢）===
+A 抢 ver=0 → 影响行数=1（期望 1）
+B 抢 ver=0（陈旧版本）→ 影响行数=0（期望 0，乐观锁拒绝）
+B 抢 ver=1（版本对但租约未过期）→ 影响行数=0（期望 0，不能打断 A）
+当前租约: RUNNING|owner=node-A|ver=1|expires=10:39:19
+租约过期后 B 抢 ver=1 → 影响行数=1（期望 1，允许接管）
+C 抢 ver=1（B 已抢走到 ver=2 之后）→ 影响行数=0（期望 0，唯一执行者）
+最终租约: owner=node-B|ver=2
+已清理本次取证用的两行测试任务

@@ -1,0 +1,17 @@
+﻿TOKEN=46 time=2026-12-07T18:45:44.4625324+08:00 HEAD=6004f14
+
+########## DEF-014 全跳过是否仍报 SUCCEEDED（HEAD 6004f14） ##########
+D14.1 任务=tsk_01a3fda3408d449b89ebbee16dc0bb6d 等待态=SUCCEEDED/ 审批=
+D14.2 终态=SUCCEEDED/ artifacts=0 文档delta=0
+D14.3 steps=1:SKIPPED:kb.create_note
+D14.VERDICT=FAIL（零产物报成功）
+
+########## AC-EXT-001 停用知识库应用是否拦截工具写入（HEAD 6004f14） ##########
+E1.1 停用 kb 应用 -> 200 apps.kb.enabled=False tool.enabled=True
+E1.2 任务=tsk_b25b45afab2b4604ba76902c61273791 等待态=RUNNING/WAITING_APPROVAL 审批=apr_e8d5c566e1d24287a53aeff3f91a5f90/200
+E1.3 终态=SUCCEEDED artifacts=1 文档 delta=1 steps=1:SUCCEEDED:kb.create_note
+E1.VERDICT=FAIL（应用停用仍写入 delta=1）
+
+########## 对照组：应用启用 + 工具启用 -> 成功写入 ##########
+C1.1 任务=tsk_a4543fbfd36a4fd28719d1d22812ab58 终态=SUCCEEDED artifacts=1 文档 delta=1 steps=1:SUCCEEDED:kb.create_note
+C1.VERDICT=PASS（正常成功）

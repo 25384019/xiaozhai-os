@@ -1,0 +1,14 @@
+﻿TOKENS 46/46 time=2026-12-07T18:44:03.6859687+08:00 HEAD=6004f14
+
+########## AC-FILE-004 Idempotency-Key 重复提交只一个版本 ##########
+F4.1 首次提交(key=qa-idem-74300) -> [201] {"fileId":"fil_be375efcd8fc47eba4ad3692410d9e3b","workspaceId":"fws_alice_default","folderId":null,"displayName":"qa-idem-74300.md","mimeType":"text/markdown","detectedMimeType":"text/markdown","sizeBytes":72,"sha256":"ad1ded0a4144973b773a23bfba693493cc8c3ac03b5be726eeb05227b9b91d7b","currentVersionNo":1,"status":"ACTIVE","createdAt":null}
+F4.2 重复提交同 key -> [409] {"code":"IDEMPOTENCY_CONFLICT","message":"重复请求：该 Idempotency-Key 已成功处理过，请勿重复提交","traceId":"trc_15412a8da6774af2ac362d42","retryable":true}
+F4.3 换 key 提交 -> [201] {"fileId":"fil_ccf8f892191d4211b9ecd736ca80999e","workspaceId":"fws_alice_default","folderId":null,"displayName":"qa-idem-74300.md","mimeType":"text/markdown","detectedMimeType":"text/markdown","sizeBytes":72,"sha256":"ad1ded0a4144973b773a23bfba693493cc8c3ac03b5be726eeb05227b9b91d7b","currentVersionNo":1,"status":"ACTIVE","createdAt":null}
+F4.VERDICT=PASS
+
+########## AC-MEM-004 复测（6004f14 后 CONFIRM 是否关闭旧值） ##########
+M4.1 old=mem_7072207ab6d4439dac6a583bd235be42:CONFIRMED new=mem_69a7985d4c2449de875d345833a1d611:CONFLICT_PENDING
+M4.2 CONFIRM -> [200] {"memoryId":"mem_69a7985d4c2449de875d345833a1d611","category":"FACT","topicKey":"qa4.city.74300","scope":"GLOBAL","contentText":"我搬到南京了","status":"CONFIRMED","allowExternalSend":true,"isSensitive":false,"version":2,"sourceType":"MANUAL","sourceRefId":null,"validFrom":"2026-12-07T10:44:03.893","validTo":null,"statementType":"USER_EXPLICIT"}
+M4.3 条目=我搬到南京了:CONFIRMED:v2:to= | 我住在杭州:SUPERSEDED:v2:to=
+M4.4 提问 refs 含新=True 含旧=False
+M4.VERDICT=PASS

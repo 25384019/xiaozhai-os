@@ -1,0 +1,6 @@
+tsk_it_restart_c48454|1|task.started
+tsk_it_restart_c48454|2|plan.updated
+tsk_it_restart_c48454|3|task.clarification_required
+tsk_it_restart_q16349|1|task.started
+tsk_it_restart_q16349|2|plan.updated
+tsk_it_restart_q16349|3|task.clarification_required

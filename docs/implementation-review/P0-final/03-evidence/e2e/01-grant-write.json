@@ -1,0 +1,10 @@
+{
+    "grantId":  "grt_4508d1cdcac4447e929924d1381d11e2",
+    "resourceDomain":  "KB",
+    "resourceScopeRef":  "kbb_alice_default",
+    "actionScope":  "WRITE",
+    "destination":  null,
+    "grantVersion":  1,
+    "status":  "ACTIVE",
+    "expiresAt":  null
+}

@@ -1,0 +1,17 @@
+﻿{
+    "/files":  "fileId,workspaceId,folderId,displayName,mimeType,detectedMimeType,sizeBytes,sha256,currentVersionNo,status,createdAt",
+    "/workspace/notifications":  "(empty)",
+    "/music/tracks":  "trackId,fileId,title,artist,album,coverFileId,durationSec,mimeType,status",
+    "/sys/audit-events":  "eventId,traceId,taskRunId,stepId,action,decision,reasonCode,createdAt",
+    "/workspace/apps":  "appKey,displayName,enabled,routePath,iconKey",
+    "/workspace/recent":  "(empty)",
+    "/kb/bases":  "kbId,name,description",
+    "/auth/grants":  "grantId,resourceDomain,resourceScopeRef,actionScope,destination,grantVersion,status,expiresAt",
+    "/tasks/todos":  "(empty)",
+    "/providers":  "providerId,name,baseUrl,maskedKey,defaultModel,isMock,status",
+    "/auth/approvals":  "approvalId,actionType,targetId,targetVersion,destination,canonicalParamsHash,impactSummary,status,expiresAt,taskRunId,stepId,createdAt",
+    "/tasks/runs":  "taskRunId,status,subStatus,artifacts,createdAt,planVersion,steps,latestSeq,notificationPending,errorCode",
+    "/memories":  "memoryId,category,topicKey,scope,contentText,status,allowExternalSend,isSensitive,version,sourceType,sourceRefId,validFrom,validTo,statementType",
+    "/extensions/tools":  "toolKey,toolVersion,enabled,riskLevel,inputSchema,outputSchema",
+    "/chat/sessions":  "sessionId,title,mode,activeProviderId,activeModel,boundKbIds,createdAt,updatedAt"
+}

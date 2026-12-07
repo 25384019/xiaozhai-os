@@ -1,0 +1,2 @@
+task_run_id	status	sub_status	lease_owner	lease_version	error_code
+tsk_it_crash_751206	RUNNING	WAITING_CLARIFICATION	NULL	5	NULL

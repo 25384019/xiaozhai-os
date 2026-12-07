@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dock — Proximity scaling</title>
+<style>
+  *{box-sizing:border-box} :root{color-scheme:light;font-family:Arial,Helvetica,sans-serif;color:#555;background:#f8f8f8}
+  body{margin:0;min-height:100svh;display:grid;place-items:center;background:#f8f8f8}
+  main{width:min(100%,800px);min-height: min(640px,100svh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:58px;padding:42px 0 50px}
+  .demo{width:100%;display:flex;flex-direction:column;align-items:center;gap:22px;margin:0}
+  .dock{position:relative;width:min(100%,460px);height:96px;isolation:isolate;touch-action:pan-y;--base:48px;--pad:8px;--gap:6px}
+  .tray{position:absolute;left:50%;bottom:0;width:1px;height:64px;pointer-events:none;z-index:0}
+  .tray-shadow{position:absolute;bottom:0;left:0;width:284px;height:64px;border-radius:16px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.08),0 2px 7px rgba(0,0,0,.035);transform-origin:center;will-change:transform}
+  .tray-piece{position:absolute;bottom:0;height:64px;background:linear-gradient(#fff,#fdfdfd);border-top:1px solid #e9e9e9;border-bottom:1px solid #e8e8e8;will-change:transform}
+  .tray-middle{left:0;width:252px;transform-origin:center}
+  .tray-left,.tray-right{left:0;width:17px;transform-origin:left center}
+  .tray-left{border-left:1px solid #e9e9e9;border-radius:16px 0 0 16px}
+  .tray-right{border-right:1px solid #e9e9e9;border-radius:0 16px 16px 0}
+  .tile{position:absolute;left:50%;bottom:8px;width:48px;height:48px;padding:0;border:0;border-radius:12px;background:#e8e8e8;transform-origin:0 100%;will-change:transform;cursor:default;outline-offset:3px;-webkit-tap-highlight-color:transparent}
+  .tile::after{content:"";position:absolute;inset:0;background:#c6c6c6;border-radius:inherit;opacity:var(--ink,0);will-change:opacity}
+  .tile:focus-visible{outline:2px solid #7c7c7c}
+  figcaption{font-size:13px;font-weight:500;line-height:18px;color:#555;user-select:none}
+  .slow{font:500 12px/1.2 Arial,Helvetica,sans-serif;border:0;background:#e2e2e2;color:#272727;border-radius:9px;padding:9px 13px;cursor:pointer;position:relative;margin-top:8px;isolation:isolate;min-width:85px;outline-offset:4px}
+  .slow::before{content:"";position:absolute;inset:0;border-radius:inherit;background:#1b1b1b;z-index:-1;opacity:0;transition:opacity .18s ease}
+  .slow[aria-pressed=true]{color:#fff}.slow[aria-pressed=true]::before{opacity:1}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  @media(max-width:480px){main{gap:46px;padding:28px 0 38px;min-height: min(580px,100svh)}.demo{gap:20px}.dock{height:90px}.slow{margin-top:2px}}
+  @media(prefers-reduced-motion:reduce){.slow::before{transition:none}.tile,.tray-piece,.tray-shadow{will-change:auto}}
+</style>
+</head>
+<body>
+<main aria-label="Comparison of two dock scaling interactions">
+  <figure class="demo"><div class="dock" data-mode="proximity" role="group" aria-label="Using proximity" aria-describedby="help"></div><figcaption>Using Proximity</figcaption></figure>
+  <figure class="demo"><div class="dock" data-mode="direct" role="group" aria-label="Direct scaling" aria-describedby="help"></div><figcaption>Direct Scaling</figcaption></figure>
+  <button class="slow" type="button" aria-pressed="false">Slow Motion</button>
+  <p id="help" class="sr-only">Move your pointer across the tiles, or use Tab and arrow keys. On a touch screen, touch or slide across the tiles. The slow motion toggle slows spring movement by four times.</p>
+</main>
+<script>
+(()=>{'use strict';
+const N=5, BASE=48, GAP=6, PAD=8, RADIUS=150, K=300, C=25, MASS=.4;
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let slow=false, raf=0,last=0;
+const docks=[...document.querySelectorAll('.dock')].map(el=>{
+  el.innerHTML='<div class="tray" aria-hidden="true"><div class="tray-shadow"></div><div class="tray-piece tray-middle"></div><div class="tray-piece tray-left"></div><div class="tray-piece tray-right"></div></div>'+Array.from({length:N},(_,i)=>`<button type="button" class="tile" aria-label="Tile ${i+1}"></button>`).join('');
+  const d={el,mode:el.dataset.mode,tiles:[...el.querySelectorAll('.tile')],shadow:el.querySelector('.tray-shadow'),middle:el.querySelector('.tray-middle'),left:el.querySelector('.tray-left'),right:el.querySelector('.tray-right'),sizes:Array(N).fill(BASE),vel:Array(N).fill(0),centers:[],width:0,pointer:Infinity,py:Infinity,focus:-1,touch:null,rect:null,active:-1};
+  return d;
+});
+function geometry(d){const content=d.sizes.reduce((s,x)=>s+x,0)+(N-1)*GAP;d.width=content+PAD*2;let x=-content/2;d.centers=d.sizes.map(s=>{const mid=x+s/2;x+=s+GAP;return mid;});}
+function render(d){geometry(d);const w=d.width;d.shadow.style.transform=`translateX(-142px) scaleX(${w/284})`;d.middle.style.transform=`translateX(-126px) scaleX(${(w-32)/252})`;d.left.style.transform=`translateX(${-w/2}px)`;d.right.style.transform=`translateX(${w/2-17}px)`;
+  d.tiles.forEach((el,i)=>{let size=d.sizes[i],x=d.centers[i]-size/2;el.style.transform=`translate3d(${x}px,0,0) scale(${size/BASE})`;el.style.setProperty('--ink',clamp((size-BASE)/(d.mode==='direct'?16:32),0,1));});
+}
+function maxSize(d){ // Leave a small safe margin on narrow phone displays.
+ return d.mode==='direct'?64:Math.min(80,BASE+Math.max(0,(d.rect.width-BASE*N-GAP*(N-1)-PAD*2-8)/2.7));
+}
+function targets(d){if(reduce.matches)return Array(N).fill(BASE);let x=d.pointer;
+ if(d.focus>=0 && !Number.isFinite(x))x=d.centers[d.focus];
+ if(!Number.isFinite(x))return Array(N).fill(BASE);
+ if(d.mode==='direct'){
+   let idx=d.focus>=0&&!Number.isFinite(d.pointer)?d.focus:-1;
+   if(idx<0){let best=Infinity;for(let i=0;i<N;i++){const dist=Math.abs(x-d.centers[i]);if(dist<best && dist<=d.sizes[i]/2+GAP/2){best=dist;idx=i;}}}
+   return d.sizes.map((_,i)=>i===idx?maxSize(d):BASE);
+ }
+ return d.centers.map(center=>BASE+(maxSize(d)-BASE)*Math.max(0,1-Math.abs(x-center)/RADIUS));
+}
+function frame(now){raf=0;const elapsed=last?Math.min((now-last)/1000,.05):1/60;last=now;let moving=false;
+ for(const d of docks){const time=elapsed/(slow?4:1);const steps=Math.max(1,Math.ceil(time*240));const dt=time/steps;
+  if(reduce.matches){d.sizes.fill(BASE);d.vel.fill(0);render(d);continue;}
+  for(let j=0;j<steps;j++){geometry(d);const dest=targets(d);for(let i=0;i<N;i++){const a=(K*(dest[i]-d.sizes[i])-C*d.vel[i])/MASS;d.vel[i]+=a*dt;d.sizes[i]+=d.vel[i]*dt;}}
+  geometry(d);const dest=targets(d);for(let i=0;i<N;i++){if(Math.abs(d.sizes[i]-dest[i])<.012&&Math.abs(d.vel[i])<.08){d.sizes[i]=dest[i];d.vel[i]=0;}else moving=true;}render(d);
+ }
+ if(moving)raf=requestAnimationFrame(frame);else last=0;
+}
+function wake(){if(!raf){last=0;raf=requestAnimationFrame(frame);}}
+function measure(){for(const d of docks){d.rect=d.el.getBoundingClientRect();render(d);}wake();}
+function clear(d){d.pointer=Infinity;d.py=Infinity;wake();}
+function update(d,e){const r=d.rect;const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top;const bottom=r.height-PAD;const top=bottom-Math.max(...d.sizes);const inside=Math.abs(x)<=d.width/2+3 && y>=Math.min(top,bottom-BASE)-5 && y<=r.height+2;
+ if(inside||d.touch!==null){d.pointer=x;d.py=y;d.focus=-1;wake();}else clear(d);
+}
+for(const d of docks){render(d);
+ d.el.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&d.touch!==e.pointerId)return;update(d,e);});
+ d.el.addEventListener('pointerleave',()=>{if(d.touch===null)clear(d);});
+ d.el.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){d.touch=e.pointerId;d.el.setPointerCapture(e.pointerId);update(d,e);}});
+ const end=e=>{if(d.touch===e.pointerId){d.touch=null;clear(d);}};d.el.addEventListener('pointerup',end);d.el.addEventListener('pointercancel',end);d.el.addEventListener('lostpointercapture',end);
+ d.tiles.forEach((tile,i)=>{tile.addEventListener('focus',()=>{if(tile.matches(':focus-visible')){d.focus=i;d.pointer=Infinity;wake();}});tile.addEventListener('blur',()=>{d.focus=-1;wake();});tile.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();d.tiles[(i+(e.key==='ArrowRight'?1:N-1))%N].focus();}});});
+}
+const btn=document.querySelector('.slow');btn.addEventListener('click',()=>{slow=!slow;btn.setAttribute('aria-pressed',String(slow));wake();});
+reduce.addEventListener('change',wake);window.addEventListener('resize',measure,{passive:true});window.addEventListener('blur',()=>docks.forEach(clear));window.addEventListener('scroll',measure,{passive:true});new ResizeObserver(measure).observe(document.querySelector('main'));measure();
+})();
+</script>
+</body></html>

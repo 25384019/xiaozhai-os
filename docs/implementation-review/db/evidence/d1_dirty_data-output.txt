@@ -1,0 +1,71 @@
+﻿+----------------------------------------------------------------------+
+| section                                                              |
++----------------------------------------------------------------------+
+| === D1. 任务书要求的三个孤儿检查（全部应为 0） ===                   |
++----------------------------------------------------------------------+
++----------------------------------------+---+
+| orphan_kind                            | n |
++----------------------------------------+---+
+| kb_chunk -> kb_revision 不存在         | 0 |
+| chat_message -> chat_session 不存在    | 0 |
+| agent_step -> agent_run 不存在         | 0 |
++----------------------------------------+---+
++-------------------------------------------------------------------+
+| section                                                           |
++-------------------------------------------------------------------+
+| === D2. 扩展孤儿扫描（全表关系，全部应为 0） ===                  |
++-------------------------------------------------------------------+
++-------------------------------------------------------------------------------+---+
+| orphan_kind                                                                   | n |
++-------------------------------------------------------------------------------+---+
+| kb_chunk -> kb_document 不存在                                                | 0 |
+| kb_chunk.revision 不属于同 doc（悬挂修订）                                    | 0 |
+| kb_document.current_revision_id -> kb_revision 不存在                         | 0 |
+| kb_document.current_revision_id 属于别的文档                                  | 0 |
+| kb_document -> kb_base 不存在                                                 | 0 |
+| kb_revision -> kb_document 不存在                                             | 0 |
+| kb_folder.parent 不存在                                                       | 0 |
+| file_version -> file_object 不存在                                            | 0 |
+| file_object -> file_workspace 不存在                                          | 0 |
+| file_folder.parent 不存在                                                     | 0 |
+| chat_stream_event -> chat_message 不存在                                      | 0 |
+| chat_message -> chat_session 不存在（重复）                                   | 0 |
+| agent_plan -> agent_run 不存在                                                | 0 |
+| agent_run -> task_run 不存在                                                  | 0 |
+| agent_step -> agent_run 不存在（重复）                                        | 0 |
+| tool_invocation_attempt -> agent_step 不存在                                  | 0 |
+| task_event_log -> task_run 不存在                                             | 0 |
+| auth_approval -> task_run 不存在（有 taskRunId 时）                           | 0 |
+| auth_approval -> agent_step 不存在（有 stepId 时）                            | 0 |
+| mem_entry.replaced_by -> mem_entry 不存在                                     | 0 |
+| mem_usage_log -> mem_entry 不存在                                             | 0 |
+| music_track -> file_object 不存在                                             | 0 |
+| ai_provider_config.secret_ref -> sys_secret_vault 不存在（有引用时）          | 0 |
+| auth_session -> sys_user 不存在                                               | 0 |
+| 所有 owner_id 指向不存在用户（逐表汇总）                                      | 0 |
++-------------------------------------------------------------------------------+---+
++-----------------------------------+
+| section                           |
++-----------------------------------+
+| === D3. 业务语义脏数据 ===        |
++-----------------------------------+
++--------------------------------------------------------------------------------------------------+---+
+| issue                                                                                            | n |
++--------------------------------------------------------------------------------------------------+---+
+| kb_document ACTIVE 但 current_revision_id 为空                                                   | 0 |
+| kb_document DELETED 但 deleted_at 为空                                                           | 0 |
+| kb_document status 非法值                                                                        | 0 |
+| kb_chunk 偏移非法（char_start<0 或 >=char_end）                                                  | 0 |
+| task_run 有 lease_owner 但已终态                                                                 | 0 |
+| task_run 终态但 finished_at 为空                                                                 | 0 |
+| task_run status 非法值                                                                           | 0 |
+| agent_run 终态但 finished_at 为空                                                                | 0 |
+| agent_step SUCCEEDED 但无 artifact_ref_json                                                      | 0 |
+| mem_entry 为 REVOKED 但仍允许外发                                                                | 0 |
+| mem_entry CONFLICT_PENDING 多于同 topic 的 CONFIRMED（异常冲突堆积）                             | 0 |
+| auth_session 已过期但仍 ACTIVE                                                                   | 0 |
+| auth_session 非 ACTIVE 但 token_hash 重复                                                        | 0 |
+| file_workspace used_bytes 超 quota                                                               | 0 |
+| file_object RECYCLED 但仍占配额（owner 配额合计 > workspace.used_bytes 不该出现）                | 0 |
+| ai_model_usage 无对应消息（message_id 悬挂）                                                     | 0 |
++--------------------------------------------------------------------------------------------------+---+
