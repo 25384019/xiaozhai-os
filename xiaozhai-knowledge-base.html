@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识库与笔记 · XiaoZhaiOS</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font:16px system-ui,sans-serif;color:#e8f7f8;background:linear-gradient(149deg,#547f88 0%,#456e78 23%,#739da2 23.3%,#335764 24%,#0c2b40 51%,#365968 51.4%,#173b48 68%,#0a293a 69%,#244d49 100%) fixed;min-height:100vh}
+.layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:28px;padding:16px;max-width:1700px;margin:auto} aside,.panel{background:#0b2935b8;border:1px solid #93bbc050;border-radius:20px} aside{display:flex;flex-direction:column;position:sticky;top:16px;height:calc(100vh - 32px);overflow:auto} header,.account{padding:17px;border-bottom:1px solid #93bbc050} header strong{font-size:19px} small, p,summary,.hint{color:#a6c4cb} header small{display:block;margin-top:4px;letter-spacing:.1em} nav{padding:12px;flex:1} nav p{margin:15px 6px 5px;font-size:13px;font-weight:bold} nav span{display:block;padding:9px 12px;color:#b6d2d8} nav .active{border:1px solid #94daca88;border-left:4px solid #a9f4dd;border-radius:10px;background:#60969955;color:#fff;font-weight:bold} .account{border-bottom:0;border-top:1px solid #93bbc050}
+.top,.hero,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap} .top{min-height:48px;color:#c4dee3} .hero{margin:22px 0 28px} h1{font-size:clamp(30px,4vw,43px);margin:0} h2{font-size:20px;margin:0 0 14px} p{margin:8px 0} .panel{padding:19px;margin-bottom:18px} .grid{display:grid;grid-template-columns:minmax(205px,30%) minmax(0,1fr);gap:16px} button,input,textarea{font:inherit;color:inherit;border:1px solid #9ebfc162;border-radius:11px;background:#081d29a8;padding:10px 12px} button{background:#385c70aa;cursor:pointer} button:hover,button[aria-selected=true]{background:#505f91} .search{display:flex;gap:8px} input,textarea{width:100%;min-width:0} .choice{display:block;width:100%;text-align:left;margin-bottom:10px;background:#313f67}.choice small{display:block;margin-top:4px}.title{font-weight:bold;font-size:18px}.tabs,.toolbar{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0} textarea{min-height:240px;resize:vertical;border-top-left-radius:0}.preview{white-space:pre-wrap;min-height:240px}.results button{display:block;margin-top:8px}.graph{padding:48px 10px;text-align:center}.graph b{display:inline-block;padding:12px;border:1px solid #94daca88;border-radius:12px}.light{color:#183a48;background:#c1dee2}.light aside,.light .panel,.light input,.light textarea{background:#f3fbfdc9}.light button,.light nav span,.light .top,.light small,.light p,.light .hint{color:#193a48}.light button{background:#d2e4ef}@media(max-width:800px){.layout{grid-template-columns:1fr;gap:12px}aside{position:static;height:auto}nav,.account{display:none}}@media(max-width:550px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside aria-label="工作空间导航">
+<header><strong>✳　XiaoZhaiOS</strong><small>GLASS WORKSPACE</small></header>
+<nav><p>工作空间</p><span>⌂　工作台</span><span>✦　AI 对话</span><span>✓　任务与 Agent</span><span class="active" aria-current="page">▤　知识库与笔记</span><span>▱　文件空间</span><span>◎　长期记忆</span><p>个人工具</p><span>⊞　工具目录</span><span>♫　音乐中心</span><p>系统</p><span>◇　授权与审批</span><span>▥　模型供应商</span></nav>
+<div class="account">◈　演示用户</div>
+</aside>
+<main>
+<div class="top"><strong>个人空间　/　知识库与笔记</strong><button id="theme" type="button" aria-pressed="false">切换主题</button></div>
+<div class="hero"><div><h1>知识库与笔记</h1><p>查找资料，整理文档和笔记。</p></div><div class="row"><button id="import">↑ 导入 MD / TXT</button><button id="refresh">↺ 刷新文档</button><input id="file" type="file" accept=".md,.txt,text/plain,text/markdown" hidden></div></div>
+<section class="panel"><h2>全文检索与引用溯源</h2><form class="search" id="search"><input id="query" aria-label="搜索文档正文" placeholder="⌕ 搜索文档正文" required><button>搜索</button></form><div id="results" class="results" aria-live="polite"></div></section>
+<div class="grid"><div>
+<section class="panel"><h2>知识库</h2><div class="choice" style="padding:11px;border-radius:10px"><strong>个人知识库</strong><small>用于演示笔记管理与全文检索</small></div></section>
+<section class="panel"><div class="row"><h2>目录树</h2><button id="new-note">新建笔记</button></div><div id="files"></div></section>
+</div><section class="panel">
+<div class="row"><h2>编辑器</h2><small>知识库：个人知识库</small></div>
+<input class="title" id="title" aria-label="笔记标题">
+<div class="tabs" role="tablist" aria-label="编辑器视图"><button role="tab" id="tab-edit" aria-controls="edit" aria-selected="true">编辑</button><button role="tab" id="tab-preview" aria-controls="preview" aria-selected="false">预览</button><button role="tab" id="tab-graph" aria-controls="graph" aria-selected="false">知识图谱</button></div>
+<div id="edit" role="tabpanel" aria-labelledby="tab-edit"><div class="toolbar"><button data-wrap="**">粗体</button><button data-wrap="*">斜体</button><button data-wrap="`">代码</button></div><textarea id="body" aria-label="Markdown 正文"></textarea></div>
+<div id="preview" class="preview" role="tabpanel" aria-labelledby="tab-preview" hidden></div>
+<div id="graph" class="graph" role="tabpanel" aria-labelledby="tab-graph" hidden>个人知识库　→　<b id="graph-note"></b></div>
+<div class="row"><button id="save">保存笔记</button><small id="status" role="status">独立演示 · 数据保存在当前浏览器</small></div>
+</section></div>
+</main></div>
+<script>
+const el = id => document.getElementById(id);
+const key = 'xiaozhai-kb-demo-v1';
+const initialNotes = [{title:'工作空间使用笔记',body:'# 工作空间使用笔记\n\n记录项目决策、待办事项和参考资料。\n\n可以搜索正文、导入 Markdown 或新建笔记。'}];
+function load() {
+  try { return JSON.parse(localStorage.getItem(key)) || structuredClone(initialNotes); }
+  catch { return structuredClone(initialNotes); }
+}
+let notes = load();
+let active = 0;
+const views = ['edit','preview','graph'];
+function show(view) {
+  for (const name of views) {
+    el(name).hidden = name !== view;
+    el('tab-' + name).setAttribute('aria-selected', name === view);
+  }
+  el('preview').textContent = el('body').value;
+  el('graph-note').textContent = el('title').value || '未命名笔记';
+}
+function openNote(index) {
+  active = index;
+  el('title').value = notes[index].title;
+  el('body').value = notes[index].body;
+  el('files').replaceChildren(...notes.map((note, i) => {
+    const button = document.createElement('button');
+    button.className = 'choice';
+    button.textContent = note.title;
+    button.setAttribute('aria-pressed', i === index);
+    button.onclick = () => openNote(i);
+    return button;
+  }));
+  show('edit');
+}
+function save() {
+  notes[active] = {title: el('title').value.trim() || '未命名笔记', body: el('body').value};
+  try {
+    localStorage.setItem(key, JSON.stringify(notes));
+    el('status').textContent = '已保存到当前浏览器';
+  } catch {
+    el('status').textContent = '浏览器存储不可用，本次修改仅保留在页面中';
+  }
+  openNote(active);
+}
+for (const view of views) el('tab-' + view).onclick = () => show(view);
+el('save').onclick = save;
+el('refresh').onclick = () => {notes = load();openNote(0);el('results').replaceChildren();};
+el('new-note').onclick = () => {notes.push({title:'未命名笔记',body:''});openNote(notes.length - 1);el('title').select();};
+el('import').onclick = () => el('file').click();
+el('file').onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    notes.push({title:file.name.replace(/\.(md|txt)$/i,''),body:await file.text()});
+    openNote(notes.length - 1);
+    save();
+  } catch { el('status').textContent = '无法读取文件'; }
+  event.target.value = '';
+};
+el('search').onsubmit = event => {
+  event.preventDefault();
+  const query = el('query').value.trim().toLowerCase();
+  const output = el('results');
+  output.replaceChildren();
+  if (!query) return;
+  notes.forEach((note, index) => {
+    const position = note.body.toLowerCase().indexOf(query);
+    if (position < 0 && !note.title.toLowerCase().includes(query)) return;
+    const result = document.createElement('button');
+    result.textContent = position < 0 ? note.title : note.title + ' · ' + note.body.slice(Math.max(0, position - 20), position + query.length + 45);
+    result.onclick = () => openNote(index);
+    output.append(result);
+  });
+  if (!output.childElementCount) output.textContent = '没有找到匹配的笔记。';
+};
+el('theme').onclick = () => el('theme').setAttribute('aria-pressed',document.body.classList.toggle('light'));
+document.querySelectorAll('[data-wrap]').forEach(button => {
+  button.onclick = () => {
+    const body = el('body');
+    const {selectionStart:start,selectionEnd:end} = body;
+    const marker = button.dataset.wrap;
+    body.setRangeText(marker + body.value.slice(start,end) + marker,start,end,'end');
+    body.focus();
+    body.setSelectionRange(start+marker.length,end+marker.length);
+  };
+});
+openNote(0);
+</script>
+</body>
+</html>
