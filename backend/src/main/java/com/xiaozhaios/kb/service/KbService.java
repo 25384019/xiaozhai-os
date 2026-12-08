@@ -19,6 +19,8 @@ import com.xiaozhaios.kernel.exception.ErrorCode;
 import com.xiaozhaios.kernel.port.in.AuditPort;
 import com.xiaozhaios.kernel.port.in.FilePort;
 import com.xiaozhaios.kernel.util.IdGenerator;
+import com.xiaozhaios.kb.parser.DocumentFormat;
+import com.xiaozhaios.kb.parser.DocumentParser;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,6 +58,9 @@ public class KbService {
     private final KbChunkMapper chunkMapper;
     private final FilePort filePort;
     private final AuditPort auditPort;
+    private final KbVectorIndexService vectorIndexService;
+    private final KbGraphService graphService;
+    private final com.xiaozhaios.kb.parser.DocumentParserRegistry parserRegistry;
 
     public KbService(KbBaseMapper baseMapper,
                      KbFolderMapper folderMapper,
@@ -63,7 +68,10 @@ public class KbService {
                      KbRevisionMapper revisionMapper,
                      KbChunkMapper chunkMapper,
                      FilePort filePort,
-                     AuditPort auditPort) {
+                     AuditPort auditPort,
+                     KbVectorIndexService vectorIndexService,
+                     KbGraphService graphService,
+                     com.xiaozhaios.kb.parser.DocumentParserRegistry parserRegistry) {
         this.baseMapper = baseMapper;
         this.folderMapper = folderMapper;
         this.documentMapper = documentMapper;
@@ -71,6 +79,9 @@ public class KbService {
         this.chunkMapper = chunkMapper;
         this.filePort = filePort;
         this.auditPort = auditPort;
+        this.vectorIndexService = vectorIndexService;
+        this.graphService = graphService;
+        this.parserRegistry = parserRegistry;
     }
 
     public static LocalDateTime utcNow() {
@@ -309,6 +320,9 @@ public class KbService {
 
         recordAudit(ownerId, "kb.document.create", "KB_DOCUMENT", doc.getDocId(),
                 Map.of("title", normalizedTitle, "sourceType", normalizeSourceType(sourceType)));
+        // 可选语义索引：未启用时内部直接返回，不影响主流程
+        vectorIndexService.indexRevision(doc, revision);
+        graphService.onDocumentSaved(ownerId, kbId, doc.getDocId(), content);
         return toView(doc, content);
     }
 
@@ -349,6 +363,9 @@ public class KbService {
         doc.setCurrentRevisionId(revision.getRevisionId());
         recordAudit(ownerId, "kb.document.update", "KB_DOCUMENT", docId,
                 Map.of("title", normalizedTitle, "revisionNo", nextNo));
+        // 增量更新向量：内部先按 docId 清理旧向量，只保留当前修订
+        vectorIndexService.indexRevision(doc, revision);
+        graphService.onDocumentSaved(ownerId, doc.getKbId(), docId, content);
         return toView(doc, content);
     }
 
@@ -366,6 +383,8 @@ public class KbService {
         }
         // 检索 SQL 强制 join ACTIVE 文档 + 当前修订，删除后即刻不可搜（分片保留但不可达）
         recordAudit(ownerId, "kb.document.delete", "KB_DOCUMENT", docId, Map.of());
+        // 清理该文档的向量
+        vectorIndexService.onDocumentDeleted(ownerId, docId, doc.getKbId());
     }
 
     @Transactional
@@ -426,6 +445,10 @@ public class KbService {
 
     // ---------------------------------------------------------------- 导入 / 导出
 
+    /**
+     * 导入预览 / 提交：通过 {@link DocumentParserRegistry} 统一解析，原生支持 TXT / MD / HTML；
+     * DOCX / PDF 明确返回 UNSUPPORTED（不伪解析）。保持既有响应契约不变。
+     */
     public KbDtos.ImportResponse importDocument(String ownerId, KbDtos.ImportRequest request) {
         if (request == null || blankToNull(request.kbId()) == null || blankToNull(request.fileId()) == null) {
             throw new BizException(ErrorCode.VALIDATION_ERROR, "kbId 与 fileId 必填");
@@ -437,9 +460,17 @@ public class KbService {
         }
         FilePort.FileMetaSnapshot meta = filePort.getActiveFileMeta(ownerId, request.fileId())
                 .orElseThrow(BizException::notFoundOrUnauthorized);
-        String fileName = meta.displayName() == null ? "" : meta.displayName().toLowerCase(Locale.ROOT);
-        if (!(fileName.endsWith(".md") || fileName.endsWith(".markdown") || fileName.endsWith(".txt"))) {
-            throw new BizException(ErrorCode.VALIDATION_ERROR, "仅支持导入 TXT / MD 文件");
+        // 格式判定用原始文件名（大小写不敏感），解析前先给出明确的支持范围
+        DocumentFormat format = DocumentFormat.fromFileName(meta.displayName());
+        if (format == DocumentFormat.UNKNOWN) {
+            format = DocumentFormat.fromMimeType(meta.mimeType() != null ? meta.mimeType() : meta.detectedMimeType());
+        }
+        if (format == DocumentFormat.DOCX || format == DocumentFormat.PDF) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR,
+                    "暂不支持解析 " + format + " 文档（未引入解析库），可先转换为 TXT / MD / HTML 后再导入");
+        }
+        if (!format.nativelyParsed()) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "仅支持导入 TXT / MD / HTML 文件");
         }
         if (meta.sizeBytes() > MAX_IMPORT_BYTES) {
             throw new BizException(ErrorCode.QUOTA_EXCEEDED, "导入文件超过 5MB 上限");
@@ -453,7 +484,12 @@ public class KbService {
             throw new BizException(ErrorCode.INTERNAL_ERROR, "读取导入文件失败");
         }
         String sourceHash = IdGenerator.sha256Hex(bytes);
-        String text = new String(bytes, StandardCharsets.UTF_8);
+        DocumentParser.ParseResult parsed = parserRegistry.parse(meta.displayName(), meta.mimeType(), bytes);
+        if (!parsed.isOk()) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR,
+                    parsed.message() == null ? "文档解析失败" : parsed.message());
+        }
+        String text = parsed.markdown();
         String title = blankToNull(request.title()) != null
                 ? request.title().trim() : stripExtension(meta.displayName());
 
@@ -479,6 +515,15 @@ public class KbService {
     // ---------------------------------------------------------------- 检索
 
     public KbDtos.SearchResponse search(String ownerId, List<String> kbIds, String query, Integer limit) {
+        KeywordResult result = keywordSearchChunks(ownerId, kbIds, query, limit);
+        return new KbDtos.SearchResponse(result.indexStatus(), "KEYWORD", toCitationViews(result.chunks()));
+    }
+
+    /**
+     * 关键词检索内核：返回原始 {@link KbChunk} 列表与索引状态。
+     * 供 {@link KbService#search} 与混合检索（{@code HybridKbSearchService}）复用，保持 ngram 行为不变。
+     */
+    public KeywordResult keywordSearchChunks(String ownerId, List<String> kbIds, String query, Integer limit) {
         String keyword = query == null ? "" : query.trim();
         if (keyword.isEmpty()) {
             throw new BizException(ErrorCode.VALIDATION_ERROR, "检索关键词不能为空");
@@ -505,7 +550,11 @@ public class KbService {
                 chunks = fallback;
             }
         }
-        return new KbDtos.SearchResponse(indexStatus, toCitationViews(chunks));
+        return new KeywordResult(indexStatus, chunks);
+    }
+
+    /** 关键词检索结果：分片列表 + 索引状态。 */
+    public record KeywordResult(String indexStatus, List<KbChunk> chunks) {
     }
 
     /** 供 KbPort 复用：显式 ownerId + 返回原始实体信息 */

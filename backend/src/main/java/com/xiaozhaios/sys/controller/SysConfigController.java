@@ -1,6 +1,7 @@
 package com.xiaozhaios.sys.controller;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.xiaozhaios.kernel.crypto.MasterKeyRing;
 import com.xiaozhaios.kernel.security.CurrentUserContext;
 import com.xiaozhaios.sys.entity.SysAuditEvent;
 import com.xiaozhaios.sys.mapper.SysAuditEventMapper;
@@ -43,24 +44,28 @@ public class SysConfigController {
 
     private final SysAuditEventMapper auditEventMapper;
 
-    /** 主密钥只用于判断「是否已被环境变量覆盖」，绝不参与任何输出。 */
-    @Value("${xiaozhai.security.master-key:}")
-    private String masterKey;
+    /**
+     * 主密钥环只用于判断「是否已显式配置」，绝不输出任何密钥原文。
+     * S-1：使用内置默认值时 {@code masterKeyConfigured} 必须如实为 false。
+     */
+    private final MasterKeyRing masterKeyRing;
 
-    @Value("${xiaozhai.security.key-version:1}")
-    private String keyVersion;
+    private final long maxFileSizeBytes;
 
-    @Value("${xiaozhai.storage.max-file-size-bytes:0}")
-    private long maxFileSizeBytes;
+    private final long sessionTtlHours;
 
-    @Value("${xiaozhai.auth.session-ttl-hours:0}")
-    private long sessionTtlHours;
+    private final String outboundAllowlist;
 
-    @Value("${xiaozhai.security.outbound.allowlist:}")
-    private String outboundAllowlist;
-
-    public SysConfigController(SysAuditEventMapper auditEventMapper) {
+    public SysConfigController(SysAuditEventMapper auditEventMapper,
+                               MasterKeyRing masterKeyRing,
+                               @Value("${xiaozhai.storage.max-file-size-bytes:0}") long maxFileSizeBytes,
+                               @Value("${xiaozhai.auth.session-ttl-hours:0}") long sessionTtlHours,
+                               @Value("${xiaozhai.security.outbound.allowlist:}") String outboundAllowlist) {
         this.auditEventMapper = auditEventMapper;
+        this.masterKeyRing = masterKeyRing;
+        this.maxFileSizeBytes = maxFileSizeBytes;
+        this.sessionTtlHours = sessionTtlHours;
+        this.outboundAllowlist = outboundAllowlist;
     }
 
     /**
@@ -72,16 +77,21 @@ public class SysConfigController {
         // 要求已认证（未登录会在此抛出 401），避免匿名探配置
         String ownerId = CurrentUserContext.requireUserId();
 
-        boolean masterKeyConfigured = masterKey != null && !masterKey.isBlank();
-        // 只报长度量级，不报任何字节内容；即便长度也不精确暴露（取整到 8 位）
+        boolean masterKeyConfigured = masterKeyRing.isConfigured();
+        // 只报长度量级，不报任何字节内容；未显式配置（内置默认值）时不暴露长度
         Integer masterKeyLengthBucket = masterKeyConfigured
-                ? (masterKey.length() / 8) * 8
+                ? masterKeyRing.currentKeyLengthBytes()
+                        .map(length -> (length / 8) * 8)
+                        .orElse(null)
                 : null;
 
         Map<String, Object> security = new LinkedHashMap<>();
         security.put("masterKeyConfigured", masterKeyConfigured);
+        // 如实标注当前密钥来源，避免「看起来配了其实用的是内置默认值」
+        security.put("masterKeySource", masterKeyConfigured ? "EXTERNAL" : "BUILTIN_DEFAULT");
         security.put("masterKeyLengthBucket", masterKeyLengthBucket);
-        security.put("keyVersion", keyVersion);
+        security.put("keyVersion", masterKeyRing.currentVersion());
+        security.put("keyVersionsAvailable", masterKeyRing.availableVersions());
         security.put("sessionTtlHours", sessionTtlHours);
 
         Map<String, Object> outbound = new LinkedHashMap<>();

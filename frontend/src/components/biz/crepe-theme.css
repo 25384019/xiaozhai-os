@@ -1,0 +1,114 @@
+/* ============================================================================
+ * Milkdown Crepe 主题适配层
+ *
+ * 目标：不引入第二套主题。把 Crepe 自身暴露的 --crepe-* 变量
+ * 映射到 XiaoZhaiOS Liquid Precision V4 的设计令牌（--ink / --surface /
+ * --accent / --line / --xz-ui-*）。深浅色切换只由 :root[data-xz-theme]
+ * 下的令牌决定，Crepe 不需要感知主题。
+ * ========================================================================== */
+
+.xz-milkdown .milkdown {
+  --crepe-color-background: transparent;
+  --crepe-color-on-background: var(--ink);
+  --crepe-color-surface: var(--surface);
+  --crepe-color-surface-low: var(--inset);
+  --crepe-color-on-surface: var(--ink);
+  --crepe-color-on-surface-variant: var(--secondary);
+  --crepe-color-outline: var(--border);
+  --crepe-color-primary: var(--accent);
+  --crepe-color-secondary: var(--accent-soft);
+  --crepe-color-on-secondary: var(--accent-on);
+  --crepe-color-inverse: var(--solid);
+  --crepe-color-on-inverse: var(--ink);
+  --crepe-color-inline-code: var(--danger);
+  --crepe-color-error: var(--danger);
+  --crepe-color-hover: var(--accent-soft);
+  --crepe-color-selected: var(--accent-soft);
+  --crepe-color-inline-area: var(--inset);
+
+  --crepe-base-font-size: 14px;
+  --crepe-font-default: inherit;
+  --crepe-font-title: inherit;
+  --crepe-font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;
+
+  --crepe-shadow-1: var(--glass-shadow);
+  --crepe-shadow-2: var(--glass-shadow);
+
+  color: var(--ink);
+  background: transparent;
+}
+
+/* 编辑器正文留白：Crepe 默认 60px 120px 太宽，收窄到卡片内可用区域 */
+.xz-milkdown .milkdown .ProseMirror {
+  padding: 18px 22px 26px;
+  min-height: 360px;
+  caret-color: var(--accent);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.xz-milkdown .milkdown .ProseMirror:focus {
+  outline: none;
+}
+
+.xz-milkdown .milkdown .ProseMirror h1,
+.xz-milkdown .milkdown .ProseMirror h2,
+.xz-milkdown .milkdown .ProseMirror h3,
+.xz-milkdown .milkdown .ProseMirror h4,
+.xz-milkdown .milkdown .ProseMirror h5,
+.xz-milkdown .milkdown .ProseMirror h6 {
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.xz-milkdown .milkdown .ProseMirror a {
+  color: var(--accent-ink);
+}
+
+.xz-milkdown .milkdown .ProseMirror code {
+  background: var(--inset);
+  color: var(--ink);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+
+.xz-milkdown .milkdown .ProseMirror blockquote {
+  border-left: 3px solid var(--accent-line);
+  background: var(--soft);
+  color: var(--secondary);
+  border-radius: 0 8px 8px 0;
+  padding: 6px 12px;
+}
+
+.xz-milkdown .milkdown .ProseMirror table {
+  border-color: var(--line);
+}
+
+.xz-milkdown .milkdown .ProseMirror th,
+.xz-milkdown .milkdown .ProseMirror td {
+  border-color: var(--line);
+}
+
+.xz-milkdown .milkdown .ProseMirror hr {
+  border-top-color: var(--line);
+}
+
+/* 斜杠命令 / 链接气泡等浮层跟随液态玻璃圆角 */
+.xz-milkdown .milkdown .milkdown-slash-menu,
+.xz-milkdown .milkdown .milkdown-link-preview,
+.xz-milkdown .milkdown .milkdown-toolbar {
+  border-radius: 12px;
+}
+
+/* 代码块（CodeMirror）保持深色底，与预览侧 Shiki 的深色代码块一致 */
+.xz-milkdown .milkdown .cm-editor {
+  border-radius: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xz-milkdown .milkdown * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

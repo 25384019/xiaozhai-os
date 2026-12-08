@@ -6,6 +6,8 @@ import com.xiaozhaios.kernel.config.XiaoZhaiProperties;
 import com.xiaozhaios.kernel.exception.BizException;
 import com.xiaozhaios.kernel.exception.ErrorCode;
 import com.xiaozhaios.kernel.security.OutboundUrlValidator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
@@ -30,6 +32,8 @@ import java.util.function.Consumer;
  */
 @Component
 public class OpenAiCompatibleProvider implements AiModelClient {
+
+    private static final Logger log = LoggerFactory.getLogger(OpenAiCompatibleProvider.class);
 
     private final OutboundUrlValidator urlValidator;
     private final ObjectMapper objectMapper;
@@ -118,6 +122,22 @@ public class OpenAiCompatibleProvider implements AiModelClient {
             msgs.add(Map.of("role", m.role(), "content", m.content()));
         }
         payload.put("messages", msgs);
+        // 功能修复：真实模型必须能发起工具调用，否则 Agent 规划永远只能退化成只读检索。
+        // OpenAI 兼容协议的 function calling 格式：tools[].function.{name,description,parameters}。
+        if (request.tools() != null && !request.tools().isEmpty()) {
+            List<Map<String, Object>> tools = new ArrayList<>(request.tools().size());
+            for (ToolSpec spec : request.tools()) {
+                Map<String, Object> function = new LinkedHashMap<>();
+                function.put("name", spec.toolKey());
+                function.put("description", spec.description() == null ? "" : spec.description());
+                function.put("parameters", spec.inputSchema() == null
+                        ? Map.of("type", "object", "properties", Map.of())
+                        : spec.inputSchema());
+                tools.add(Map.of("type", "function", "function", function));
+            }
+            payload.put("tools", tools);
+            payload.put("tool_choice", "auto");
+        }
 
         try {
             String jsonBody = objectMapper.writeValueAsString(payload);
@@ -147,6 +167,8 @@ public class OpenAiCompatibleProvider implements AiModelClient {
             int chunkIdx = 0;
             Long promptTokens = null;
             Long completionTokens = null;
+            // 工具调用在流式响应里是分片到达的：同一 index 的 name/arguments 需要跨帧累积。
+            Map<Integer, ToolCallAccumulator> toolCallsByIndex = new LinkedHashMap<>();
 
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(response.body(), StandardCharsets.UTF_8))) {
                 String line;
@@ -191,6 +213,24 @@ public class OpenAiCompatibleProvider implements AiModelClient {
                                 }
                             }
                         }
+                        JsonNode toolCallDeltas = delta.path("tool_calls");
+                        if (toolCallDeltas.isArray()) {
+                            for (JsonNode toolDelta : toolCallDeltas) {
+                                int index = toolDelta.path("index").asInt(0);
+                                ToolCallAccumulator accumulator = toolCallsByIndex.computeIfAbsent(
+                                        index, ignored -> new ToolCallAccumulator());
+                                if (toolDelta.hasNonNull("id")) {
+                                    accumulator.callId.append(toolDelta.get("id").asText());
+                                }
+                                JsonNode function = toolDelta.path("function");
+                                if (function.hasNonNull("name")) {
+                                    accumulator.toolKey.append(function.get("name").asText());
+                                }
+                                if (function.hasNonNull("arguments")) {
+                                    accumulator.arguments.append(function.get("arguments").asText());
+                                }
+                            }
+                        }
                         if (choice0.hasNonNull("finish_reason")) {
                             finishReason = choice0.get("finish_reason").asText();
                         }
@@ -198,15 +238,32 @@ public class OpenAiCompatibleProvider implements AiModelClient {
                 }
             }
 
+            List<ToolCallInvocation> toolCalls = toolCallsByIndex.values().stream()
+                    .map(ToolCallAccumulator::toInvocation)
+                    .toList();
             long totalMs = Math.max(firstTokenMs, (System.nanoTime() - startNs) / 1_000_000L);
-            return new ChatCompletionResult(fullText.toString(), List.of(), promptTokens, completionTokens,
+            return new ChatCompletionResult(fullText.toString(), toolCalls, promptTokens, completionTokens,
                     false, firstTokenMs, totalMs, finishReason);
         } catch (BizException e) {
             throw e;
         } catch (HttpTimeoutException e) {
             throw new BizException(ErrorCode.PROVIDER_TIMEOUT);
         } catch (Exception e) {
-            throw new BizException(ErrorCode.PROVIDER_STREAM_INTERRUPTED, "模型流式调用异常: " + e.getMessage());
+            // 不把 e.getMessage() 回传：它可能带上游主机名/URL/内部实现细节（错误信息泄露）。
+            // 原始异常只写日志，客户端只拿到稳定错误码 + 通用文案。
+            log.warn("model stream call failed", e);
+            throw new BizException(ErrorCode.PROVIDER_STREAM_INTERRUPTED);
+        }
+    }
+
+    /** 累积一个流式 function call 的 id/name/arguments 分片。 */
+    private static final class ToolCallAccumulator {
+        private final StringBuilder callId = new StringBuilder();
+        private final StringBuilder toolKey = new StringBuilder();
+        private final StringBuilder arguments = new StringBuilder();
+
+        private ToolCallInvocation toInvocation() {
+            return new ToolCallInvocation(callId.toString(), toolKey.toString(), arguments.toString());
         }
     }
 

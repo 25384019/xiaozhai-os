@@ -53,7 +53,11 @@ public class TaskNotificationService {
     private static final Set<String> TERMINAL = Set.of("SUCCEEDED", "PARTIAL", "FAILED", "CANCELLED");
 
     /** 通知来源类型（ws_notification.source_type 枚举）。 */
-    private static final String SOURCE_TYPE_TASK = "TASK";
+    public static final String SOURCE_TYPE_TASK = "TASK";
+    /** 审批来源（预留，本类不写，供其他模块复用同一去重写入通道）。 */
+    public static final String SOURCE_TYPE_APPROVAL = "APPROVAL";
+    /** 计时器来源（AC-TOOL-002，由 {@code TimerNotificationAdapter} 使用）。 */
+    public static final String SOURCE_TYPE_TIMER = "TIMER";
 
     /** 单条通知摘要里的目标文本上限，避免把长目标整段塞进通知列表。 */
     private static final int GOAL_DISPLAY_LIMIT = 120;
@@ -134,21 +138,41 @@ public class TaskNotificationService {
         boolean terminal = TERMINAL.contains(run.getStatus());
         String dedupeKey = dedupeKeyOf(run.getTaskRunId(), eventKey);
 
-        boolean existed = notificationExists(run.getOwnerId(), dedupeKey);
-        if (!existed) {
-            WsNotification row = buildRow(run, eventKey, dedupeKey);
-            try {
-                notificationMapper.insert(row);
-            } catch (DuplicateKeyException duplicate) {
-                // 唯一键 (owner_id, dedupe_key) 兜住并发/重试：同一事件只允许一条
-                existed = true;
-                log.debug("通知已存在，跳过重复写入 dedupeKey={}", dedupeKey);
-            }
-        }
+        boolean inserted = publishDeduped(run.getOwnerId(), dedupeKey, SOURCE_TYPE_TASK,
+                run.getTaskRunId(), titleOf(eventKey), summaryOf(run, eventKey));
         if (terminal) {
             taskRunMapper.markNotificationDelivered(run.getTaskRunId(), utcNow());
         }
-        return !existed;
+        return inserted;
+    }
+
+    /**
+     * 通用幂等通知写入：供其他模块（如计时器到期、审批提醒）复用本类的去重通道。
+     *
+     * <p>幂等性完全依赖 {@code ws_notification} 的
+     * {@code uk(owner_id, dedupe_key)} 唯一键：先查再插只是减少无谓插入，
+     * 并发下另一个节点插入成功时本方法捕获 {@link DuplicateKeyException}
+     * 并返回 {@code false}，绝不产生第二条。</p>
+     *
+     * @return true 表示本次真正新建了一条通知；false 表示此前已存在
+     */
+    public boolean publishDeduped(String ownerId, String dedupeKey, String sourceType,
+                                  String sourceId, String title, String summary) {
+        if (ownerId == null || ownerId.isBlank() || dedupeKey == null || dedupeKey.isBlank()) {
+            return false;
+        }
+        if (notificationExists(ownerId, dedupeKey)) {
+            return false;
+        }
+        WsNotification row = buildRow(ownerId, dedupeKey, sourceType, sourceId, title, summary);
+        try {
+            notificationMapper.insert(row);
+            return true;
+        } catch (DuplicateKeyException duplicate) {
+            // 唯一键 (owner_id, dedupe_key) 兜住并发/重试：同一事件只允许一条
+            log.debug("通知已存在，跳过重复写入 dedupeKey={}", dedupeKey);
+            return false;
+        }
     }
 
     /**
@@ -257,16 +281,23 @@ public class TaskNotificationService {
         return idx < 0 ? null : dedupeKey.substring(idx + 1);
     }
 
-    private WsNotification buildRow(TaskRun run, String eventKey, String dedupeKey) {
+    /**
+     * 构造一条通知行（task / timer / 其他来源共用）。
+     *
+     * <p>{@code sourceType} 由调用方给出并落入 {@code ws_notification.source_type}，
+     * 便于通知中心按来源显示图标与跳转。</p>
+     */
+    private WsNotification buildRow(String ownerId, String dedupeKey, String sourceType,
+                                    String sourceId, String title, String summary) {
         LocalDateTime now = utcNow();
         WsNotification row = new WsNotification();
         row.setNotificationId(IdGenerator.nextId("ntf_"));
-        row.setOwnerId(run.getOwnerId());
+        row.setOwnerId(ownerId);
         row.setDedupeKey(dedupeKey);
-        row.setSourceType(SOURCE_TYPE_TASK);
-        row.setSourceId(run.getTaskRunId());
-        row.setTitle(titleOf(eventKey));
-        row.setSummary(summaryOf(run, eventKey));
+        row.setSourceType(sourceType == null || sourceType.isBlank() ? SOURCE_TYPE_TASK : sourceType);
+        row.setSourceId(sourceId);
+        row.setTitle(title == null || title.isBlank() ? "通知" : title);
+        row.setSummary(summary == null ? "" : summary);
         row.setIsRead(false);
         row.setCreatedAt(now);
         row.setUpdatedAt(now);

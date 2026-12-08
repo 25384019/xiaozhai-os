@@ -7,13 +7,21 @@ import GlassButton from '@/components/xiaozhai-ui/GlassButton.vue'
 import PageHeader from '@/components/xiaozhai-ui/PageHeader.vue'
 import PrecisionSegmented from '@/components/xiaozhai-ui/PrecisionSegmented.vue'
 import GlassPanel from '@/components/xiaozhai-ui/GlassPanel.vue'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ApiError, http } from '@/api/http'
 import type { CitationSnippet, CursorPage, KbBase, KbDocument, KbFolder, UserProfile } from '@/api/types'
 import GlassToasts from '@/components/xiaozhai-ui/GlassToasts.vue'
+import GlassMenu from '@/components/xiaozhai-ui/GlassMenu.vue'
+import GlassTooltip from '@/components/xiaozhai-ui/GlassTooltip.vue'
 import MarkdownPreview from '@/components/biz/MarkdownPreview.vue'
 import StatusPill from '@/components/biz/StatusPill.vue'
+
+// 编辑器（Crepe）与图谱（G6）体积较大，按需异步加载：
+// - 编辑器只在打开文档时拉取；
+// - 图谱只在切到「知识图谱」页签时拉取，避免拖慢知识库首屏。
+const MarkdownEditor = defineAsyncComponent(() => import('@/components/biz/MarkdownEditor.vue'))
+const KnowledgeGraph = defineAsyncComponent(() => import('@/components/biz/KnowledgeGraph.vue'))
 import { describeError, useFeedback } from '@/components/biz/useFeedback'
 import { fileBaseName } from '@/components/biz/format'
 import {
@@ -51,7 +59,7 @@ const activeDoc = ref<KbDocument | null>(null)
 const editorTitle = ref('')
 const editorContent = ref('')
 const editorVersion = ref(0)
-const editorMode = ref<'edit' | 'preview'>('edit')
+const editorMode = ref<'edit' | 'preview' | 'graph'>('edit')
 const loading = ref(false)
 const saving = ref(false)
 const importing = ref(false)
@@ -465,6 +473,43 @@ async function discardDraftAndReload() {
   }
 }
 
+/** 导出当前文档为本地 .md 文件（复用后端 export 接口，只导出本人文档）。 */
+async function exportDocument() {
+  const doc = activeDoc.value
+  if (!doc) return
+  try {
+    const exported = await http.get<{ title: string; markdown: string; revisionId?: string }>(
+      `/api/v1/kb/documents/${encodeURIComponent(doc.docId)}/export`
+    )
+    const blob = new Blob([exported.markdown ?? ''], { type: 'text/markdown;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = `${exported.title || doc.title}.md`
+    document.body.appendChild(anchor)
+    anchor.click()
+    anchor.remove()
+    URL.revokeObjectURL(url)
+    feedback.push('ok', `已导出「${exported.title || doc.title}」`)
+  } catch (err) {
+    feedback.push('error', `导出失败：${describeError(err)}`)
+  }
+}
+
+const docMenuItems = [
+  { key: 'export', label: '导出 Markdown' },
+  { key: 'delete', label: '删除文档', danger: true }
+]
+
+function onDocMenuSelect(key: string) {
+  if (!activeDoc.value) return
+  if (key === 'export') {
+    void exportDocument()
+  } else if (key === 'delete') {
+    void deleteDocument(activeDoc.value)
+  }
+}
+
 async function deleteDocument(doc: KbDocument) {
   if (!await requestGlassConfirmation('删除文档', `确认删除「${doc.title}」？删除后该文档会立刻从全文检索与引用中消失。`, '删除')) return
   deletingDocId.value = doc.docId
@@ -759,28 +804,36 @@ onMounted(async () => {
                 placeholder="标题"
                 data-testid="kb-editor-title"
               />
-              <span class="version-pill xz-pill info">v{{ editorVersion }}</span>
+              <GlassTooltip :content="`当前服务端修订版本 v${editorVersion}`">
+                <span class="version-pill xz-pill info" tabindex="0">v{{ editorVersion }}</span>
+              </GlassTooltip>
             </div>
 
             <div class="editor-tabs">
               <PrecisionSegmented
                 v-model="editorMode"
                 label="文档视图"
-                :options="[{ value: 'edit', label: '编辑' }, { value: 'preview', label: '预览' }]"
+                :options="[
+                  { value: 'edit', label: '编辑' },
+                  { value: 'preview', label: '预览' },
+                  { value: 'graph', label: '知识图谱' }
+                ]"
               />
             </div>
 
-            <textarea
-              v-if="editorMode === 'edit'"
-              v-model="editorContent"
-              class="xz-textarea editor-textarea"
-              rows="18"
-              placeholder="Markdown 内容"
-              data-testid="kb-editor-content"
-              @keydown.ctrl.s.prevent="saveDocument"
-            />
-            <div v-else class="preview-box">
+            <div v-show="editorMode === 'edit'" class="editor-wrap">
+              <MarkdownEditor
+                v-model="editorContent"
+                :disabled="saving"
+                placeholder="开始写作，输入 / 唤起命令…"
+                @save="saveDocument"
+              />
+            </div>
+            <div v-if="editorMode === 'preview'" class="preview-box">
               <MarkdownPreview :markdown="editorContent" />
+            </div>
+            <div v-if="editorMode === 'graph'" class="graph-box">
+              <KnowledgeGraph :kb-id="activeKbId" @open-document="openDocument" />
             </div>
 
             <div v-if="conflictText" class="conflict-box" data-testid="kb-conflict">
@@ -799,14 +852,13 @@ onMounted(async () => {
               <GlassButton type="button" class="xz-btn primary" :disabled="saving" data-testid="kb-save" @click="saveDocument">
                 {{ saving ? '保存中…' : '保存为新修订' }}
               </GlassButton>
-              <GlassButton
-                type="button"
-                class="xz-btn danger"
-                :disabled="deletingDocId === activeDoc.docId"
-                @click="deleteDocument(activeDoc)"
-              >
-                {{ deletingDocId === activeDoc.docId ? '删除中…' : '删除文档' }}
-              </GlassButton>
+              <GlassMenu :items="docMenuItems" :disabled="deletingDocId === activeDoc.docId" @select="onDocMenuSelect">
+                <template #trigger>
+                  <GlassButton type="button" class="xz-btn">
+                    {{ deletingDocId === activeDoc.docId ? '处理中…' : '更多操作' }}
+                  </GlassButton>
+                </template>
+              </GlassMenu>
               <span class="draft-status" data-testid="draft-status">{{ draftStatusText }}</span>
             </div>
           </template>
@@ -1065,6 +1117,17 @@ onMounted(async () => {
   border-radius: 8px;
   padding: 12px 14px;
   background: #23324c;
+}
+
+.editor-wrap {
+  min-height: 380px;
+}
+
+.graph-box {
+  border: 1px solid var(--line, rgba(62, 91, 105, 0.16));
+  border-radius: 10px;
+  padding: 12px;
+  background: var(--soft, rgba(255, 255, 255, 0.4));
 }
 
 .conflict-box {

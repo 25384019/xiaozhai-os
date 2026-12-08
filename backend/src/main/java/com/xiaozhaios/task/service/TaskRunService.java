@@ -20,6 +20,9 @@ import com.xiaozhaios.task.dto.TaskRunView;
 import com.xiaozhaios.task.entity.TaskRun;
 import com.xiaozhaios.task.mapper.TaskRunMapper;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -52,19 +55,27 @@ public class TaskRunService {
     private final ToolInvocationAttemptMapper attemptMapper;
     private final TaskEventService eventService;
     private final ObjectProvider<AuditPort> auditPortProvider;
+    /** planSteps 注入通道是否可用（默认关闭；生产 profile 下恒为 false）。 */
+    private final boolean planStepsInjectionAllowed;
 
     public TaskRunService(TaskRunMapper taskRunMapper,
                           AgentRunMapper agentRunMapper,
                           AgentStepMapper agentStepMapper,
                           ToolInvocationAttemptMapper attemptMapper,
                           TaskEventService eventService,
-                          ObjectProvider<AuditPort> auditPortProvider) {
+                          ObjectProvider<AuditPort> auditPortProvider,
+                          Environment environment,
+                          @Value("${xiaozhai.task.plan-steps-injection-enabled:false}")
+                          boolean planStepsInjectionEnabled) {
         this.taskRunMapper = taskRunMapper;
         this.agentRunMapper = agentRunMapper;
         this.agentStepMapper = agentStepMapper;
         this.attemptMapper = attemptMapper;
         this.eventService = eventService;
         this.auditPortProvider = auditPortProvider;
+        boolean production = environment != null
+                && environment.acceptsProfiles(Profiles.of("prod", "production"));
+        this.planStepsInjectionAllowed = PlanStepsInjectionPolicy.isAllowed(production, planStepsInjectionEnabled);
     }
 
     // ==================================================================
@@ -371,7 +382,10 @@ public class TaskRunService {
         if (request.model() == null || request.model().isBlank()) {
             throw new BizException(ErrorCode.VALIDATION_ERROR, "model 不能为空");
         }
-        if (TERMINAL.contains(run.getStatus())) {
+        // 失败任务允许换模型续跑（个人工作台的常见诉求：这个模型不通就换一个），
+        // 已成功/部分成功/已取消的任务仍然禁止切换，避免重放已发生的副作用。
+        boolean retryAfterFailure = "FAILED".equals(run.getStatus());
+        if (TERMINAL.contains(run.getStatus()) && !retryAfterFailure) {
             throw new BizException(ErrorCode.CONFLICT, "任务已结束，无法切换模型");
         }
         AgentRun agentRun = findAgentRun(taskRunId);
@@ -386,7 +400,9 @@ public class TaskRunService {
         scope.put("model", request.model());
         agentRun.setAllowedScope(scope);
         agentRun.setUpdatedAt(now);
-        if ("WAITING_CLARIFICATION".equals(agentRun.getStatus()) || "PAUSED".equals(agentRun.getStatus())) {
+        if ("WAITING_CLARIFICATION".equals(agentRun.getStatus())
+                || "PAUSED".equals(agentRun.getStatus())
+                || "FAILED".equals(agentRun.getStatus())) {
             agentRun.setStatus("RUNNING");
         }
         agentRunMapper.updateById(agentRun);
@@ -396,6 +412,10 @@ public class TaskRunService {
         }
         run.setStatus("QUEUED");
         run.setSubStatus(null);
+        if (retryAfterFailure) {
+            // 清掉上一次失败的错误码，避免重新排队后界面仍显示旧错误。
+            run.setErrorCode(null);
+        }
         run.setLeaseExpiresAt(null);
         run.setUpdatedAt(now);
         taskRunMapper.updateById(run);
@@ -427,6 +447,14 @@ public class TaskRunService {
                     "sourceType 只允许 CHAT_AGENT / MANUAL / IMPORT");
         }
 
+        // 安全修复（SECURITY-REVIEW M-5）：planSteps 是测试/演示注入通道，可绕过模型直接指定工具调用。
+        // 必须在任何落库之前拒绝，避免留下半成品任务；生产 profile 或未显式开启时返回 403。
+        if (request.planSteps() != null && !planStepsInjectionAllowed) {
+            throw new BizException(ErrorCode.FORBIDDEN,
+                    "planSteps 注入通道仅限非生产环境并需显式开启"
+                            + "（xiaozhai.task.plan-steps-injection-enabled=true）");
+        }
+
         TaskRun run = new TaskRun();
         run.setTaskRunId(IdGenerator.nextId("tsk_"));
         run.setOwnerId(ownerId);
@@ -449,8 +477,8 @@ public class TaskRunService {
         if (request.model() != null) {
             scope.put("model", request.model());
         }
-        // P0 定点开发：可控多步骤规划通道（仅测试/演示用）。
-        // 透传给 AgentPlanner，用 planSteps 显式指定步骤序列，
+        // P0 定点开发：可控多步骤规划通道（仅测试/演示用，准入已在上方由
+        // PlanStepsInjectionPolicy 把关）。透传给 AgentPlanner，用 planSteps 显式指定步骤序列，
         // 以构造「步数预算」「写入后暂停」等必须多步的场景。
         if (request.planSteps() != null) {
             scope.put("planSteps", request.planSteps());

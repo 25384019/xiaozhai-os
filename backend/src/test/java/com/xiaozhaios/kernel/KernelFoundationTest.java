@@ -42,7 +42,7 @@ class KernelFoundationTest {
         assertThrows(BizException.class, () -> validator.validateAndNormalize("http://169.254.169.254/latest/meta-data"));
         assertThrows(BizException.class, () -> validator.validateAndNormalize("file:///etc/passwd"));
 
-        props.getSecurity().getOutbound().setAllowlist(List.of("localhost"));
+        props.getSecurity().getOutbound().setPrivateAllowlist(List.of("localhost"));
         assertDoesNotThrow(() -> validator.validateAndNormalize("http://localhost:11434/v1"));
     }
 

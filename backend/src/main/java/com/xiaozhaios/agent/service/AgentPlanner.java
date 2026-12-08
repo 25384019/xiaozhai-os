@@ -9,6 +9,7 @@ import com.xiaozhaios.extension.dto.ToolDefinitionView;
 import com.xiaozhaios.extension.service.ToolCatalogService;
 import com.xiaozhaios.kernel.exception.BizException;
 import com.xiaozhaios.kernel.exception.ErrorCode;
+import com.xiaozhaios.provider.service.ProviderService;
 import com.xiaozhaios.provider.spi.AiModelClient;
 import com.xiaozhaios.provider.spi.DeterministicMockProvider;
 import org.springframework.beans.factory.ObjectProvider;
@@ -39,49 +40,71 @@ public class AgentPlanner {
     private final DeterministicMockProvider mockProvider;
     private final ToolCatalogService toolCatalogService;
     private final ObjectMapper objectMapper;
+    /** 按任务所选供应商解析真实端点与凭据（个人工作台：模型可随时切换）。 */
+    private final ProviderService providerService;
 
     public AgentPlanner(ObjectProvider<List<AiModelClient>> clientsProvider,
                         DeterministicMockProvider mockProvider,
                         ToolCatalogService toolCatalogService,
-                        ObjectMapper objectMapper) {
+                        ObjectMapper objectMapper,
+                        ProviderService providerService) {
         this.clientsProvider = clientsProvider;
         this.mockProvider = mockProvider;
         this.toolCatalogService = toolCatalogService;
         this.objectMapper = objectMapper;
+        this.providerService = providerService;
     }
 
     /**
-     * 在<b>步骤预算之内</b>规划（AC-AGENT-004）。
+     * 规划（AC-AGENT-004）。
      *
-     * <p>这是 Harness 强制点之一：即使模型「想」产出更多步骤，也不允许规划出超过剩余预算的计划。
-     * 超出即抛 {@link AgentBudgetExceededException}，由运行时统一终止为
-     * {@code BUDGET_STEPS_EXCEEDED}，绝不「先多规划再慢慢跑」。</p>
+     * <p><b>规划期不再预截断</b>：本方法只负责「产出模型给出的完整步骤清单」，
+     * 不再把超出剩余预算的步骤静默丢弃。步数预算的裁决统一集中到
+     * {@code AgentRuntimeService}：它会保留全部步骤行，对超出预算的步骤在
+     * <b>派发前</b>显式置 {@code SKIPPED}（带 reasonCode）、写 {@code task.budget_exceeded}
+     * 事件并把任务收口为预算超限（非 SUCCEEDED）。</p>
      *
-     * @param maxSteps 剩余可执行步数（&lt;= 0 直接拒绝）
+     * <p>为什么必须这样分权：原实现在这里把计划截断到 maxSteps（保留前 N 步、丢弃其余，
+     * 不抛异常不发事件），导致运行时拿到时 {@code planSteps.size()} 已等于剩余步数，
+     * 那段「截断 + 发事件 + 收口」的分支成了死代码——第 3 步被静默吞掉、任务还报成功。</p>
+     *
+     * @param maxSteps 剩余可执行步数（&lt;= 0 直接拒绝；&gt; 0 时本方法不再据此裁剪步骤，
+     *                 仅作为「确实还有预算」的前置校验）
      */
     public PlanResult plan(String goal, Map<String, Object> allowedScope, int maxSteps) {
+        return plan(goal, null, allowedScope, maxSteps);
+    }
+
+    /**
+     * 带 owner 的规划：只把<b>当前用户可见</b>的工具交给模型。
+     *
+     * <p>为什么必须带 owner：外部（MCP）工具的定义行存在全局表里，若照旧用
+     * "全部 ACTIVE 定义"喂给模型，A 接入的 MCP 工具就会出现在 B 的规划上下文里——
+     * 既是信息泄露，也会让模型规划出 B 根本无法执行、甚至无权看到的步骤。
+     * 执行层虽然还有可见性闸门兜底，但"不该知道的东西被模型看到"本身就是缺陷。</p>
+     */
+    public PlanResult plan(String goal, String ownerId, Map<String, Object> allowedScope, int maxSteps) {
         if (maxSteps <= 0) {
             throw new AgentBudgetExceededException(AgentBudgetGuard.BUDGET_STEPS_EXCEEDED,
                     "剩余步骤预算为 0，拒绝再次规划");
         }
-        PlanResult result = plan(goal, allowedScope);
-        if (result.steps().size() > maxSteps) {
-            // 缺陷修复（P0 定点开发 AC-AGENT-004）：
-            // 验收要求「步数设为 2、提供三个待执行步骤 → 最多出现两个已派发步骤且终止原因可见」，
-            // 即应当**截断到预算上限后继续执行**，而不是整体拒绝规划。
-            // 这里保留前 maxSteps 步，其余丢弃；具体的「为何截断」由运行时层
-            // 记 task.budget_exceeded 事件（终止原因可见）。步骤编号保持 1..N 连续。
-            List<PlanStep> truncated = new ArrayList<>(result.steps().subList(0, maxSteps));
-            return new PlanResult(result.model(), result.rawText(), truncated,
-                    result.promptTokens(), result.completionTokens(), result.estimated(),
-                    result.firstTokenLatencyMs(), result.totalLatencyMs(), result.finishReason());
-        }
-        return result;
+        // 缺陷修复（P0 定点开发 AC-AGENT-004）：
+        // 这里**不再**按 maxSteps 预截断计划。旧实现保留前 maxSteps 步、静默丢弃其余，
+        // 使 AgentRuntimeService 的「超预算 → 剩余步骤 SKIPPED + task.budget_exceeded 事件
+        // + 预算超限终态」分支在 planSteps 注入路径下成为死代码（第 3 步被吞、任务报成功）。
+        // 现改为返回模型给出的完整步骤清单，由运行时统一判定并留痕（见 AgentRuntimeService.plan）。
+        return plan(goal, ownerId, allowedScope);
     }
 
     public PlanResult plan(String goal, Map<String, Object> allowedScope) {
-        String model = resolveModel(allowedScope);
-        List<ToolDefinitionView> definitions = toolCatalogService.listActiveDefinitions();
+        return plan(goal, null, allowedScope);
+    }
+
+    /** 规划主流程：ownerId 为空时退化为"全部 ACTIVE 定义"（仅供无用户上下文的内部调用）。 */
+    public PlanResult plan(String goal, String ownerId, Map<String, Object> allowedScope) {
+        List<ToolDefinitionView> definitions = ownerId == null
+                ? toolCatalogService.listActiveDefinitions()
+                : toolCatalogService.listActiveDefinitions(ownerId);
         List<AiModelClient.ToolSpec> tools = new ArrayList<>(definitions.size());
         for (ToolDefinitionView definition : definitions) {
             tools.add(new AiModelClient.ToolSpec(
@@ -90,9 +113,15 @@ public class AgentPlanner {
                     definition.inputSchema()));
         }
 
-        AiModelClient.ProviderEndpoint endpoint = new AiModelClient.ProviderEndpoint(
-                "prv_agent_mock", "Deterministic Mock Provider",
-                "mock://deterministic", null, model, true);
+        // 供应商切换必须真正生效：任务 allowedScope 里的 providerId 决定实际端点，
+        // 而不是写死 Mock。只有用户确实没有配置任何供应商时，ProviderService 才会
+        // 创建并返回默认 Mock（零配置可演示），配置了真实供应商则一律走真实模型。
+        AiModelClient.ProviderEndpoint endpoint = providerService
+                .resolve(ownerId, stringOf(allowedScope, "providerId"))
+                .endpoint();
+        // 模型：任务显式指定的优先；否则用所选供应商的默认模型（而不是硬编码 mock 模型名，
+        // 否则真实供应商会收到一个它根本不认识的模型标识）。
+        String model = resolveModel(allowedScope, endpoint.defaultModel());
 
         List<AiModelClient.ChatMessageItem> messages = List.of(
                 new AiModelClient.ChatMessageItem("system", PLANNER_SYSTEM),
@@ -113,21 +142,29 @@ public class AgentPlanner {
                                                          AiModelClient.ChatRequest request) {
         List<AiModelClient> clients = clientsProvider.getIfAvailable(List::of);
         for (AiModelClient client : clients) {
+            if (!client.supports(endpoint)) {
+                continue;
+            }
             try {
-                if (client.supports(endpoint)) {
-                    return client.streamChat(endpoint, request, chunk -> {
-                        // 规划阶段不需要流式 UI，忽略增量
-                    });
-                }
+                return client.streamChat(endpoint, request, chunk -> {
+                    // 规划阶段不需要流式 UI，忽略增量
+                });
             } catch (BizException ex) {
                 throw ex;
             } catch (RuntimeException ex) {
-                // 该适配器不可用，继续尝试下一个
+                // 选定供应商失败必须显式失败，不能悄悄换成别的模型继续执行。
+                throw new BizException(ErrorCode.PROVIDER_UNAVAILABLE,
+                        "模型规划调用失败，请检查当前供应商配置或切换模型后重试");
             }
         }
-        return mockProvider.streamChat(endpoint, request, chunk -> {
-            // 兜底：确定性 Mock，保证离线可演示
-        });
+        if (endpoint.mock()) {
+            return mockProvider.streamChat(endpoint, request, chunk -> {
+                // 仅显式的零配置默认 Mock 使用确定性规划。
+            });
+        }
+        // 真实端点没有适配器时明确失败；不允许将生产请求静默降级为 Mock。
+        throw new BizException(ErrorCode.PROVIDER_UNAVAILABLE,
+                "当前模型供应商没有可用的模型客户端，请切换供应商后重试");
     }
 
     /**
@@ -211,26 +248,26 @@ public class AgentPlanner {
     }
 
     /**
-     * 规范化 kb.create_note 的目标知识库：
-     * 任务显式限定了 kbIds → 用范围里的第一个；否则**移除模型给出的 kbId**，
-     * 交由 {@code KbPort.createNote(null)} 落到「当前用户自己的默认知识库」。
-     *
-     * <p>原因：Mock 供应商在示例里会硬编码 `kbb_alice_default`，若原样透传给 demo_bob
-     * 或新注册用户，会撞 404/越权。这里改成"用户自己的默认库"，既安全又能让任意用户跑通主线。</p>
+     * 规范化 kb.create_note 的目标知识库：只接受任务范围中唯一且非空的 kbId。
+     * 模型自带的 kbId 不可信，不能在缺少任务目标时拿它猜库或回退到默认库。
      */
     private static void normalizeNoteKbId(Map<String, Object> args, Map<String, Object> allowedScope) {
-        String scopedKbId = null;
-        if (allowedScope != null && allowedScope.get("kbIds") instanceof List<?> kbIds && !kbIds.isEmpty()) {
-            Object first = kbIds.get(0);
-            if (first != null && !String.valueOf(first).isBlank()) {
-                scopedKbId = String.valueOf(first);
+        List<String> scopedKbIds = new ArrayList<>();
+        if (allowedScope != null && allowedScope.get("kbIds") instanceof List<?> kbIds) {
+            for (Object kbId : kbIds) {
+                if (kbId != null && !String.valueOf(kbId).isBlank()) {
+                    String value = String.valueOf(kbId).trim();
+                    if (!scopedKbIds.contains(value)) {
+                        scopedKbIds.add(value);
+                    }
+                }
             }
         }
-        if (scopedKbId != null) {
-            args.put("kbId", scopedKbId);
-        } else {
-            args.remove("kbId");
+        if (scopedKbIds.size() != 1) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR,
+                    "未指定唯一的目标知识库（kbId），无法规划 kb.create_note；请先选择一个目标知识库后重试");
         }
+        args.put("kbId", scopedKbIds.get(0));
     }
 
     /**
@@ -386,14 +423,26 @@ public class AgentPlanner {
         return toolKey;
     }
 
-    private static String resolveModel(Map<String, Object> allowedScope) {
+    private static String resolveModel(Map<String, Object> allowedScope, String fallback) {
         if (allowedScope != null) {
             Object model = allowedScope.get("model");
             if (model instanceof String text && !text.isBlank()) {
                 return text;
             }
         }
-        return "mock-xiaozhai-v1";
+        return fallback == null || fallback.isBlank() ? "mock-xiaozhai-v1" : fallback;
+    }
+
+    /** 读取 allowedScope 中的字符串字段；缺失或空白返回 null。 */
+    private static String stringOf(Map<String, Object> scope, String key) {
+        if (scope == null) {
+            return null;
+        }
+        Object value = scope.get(key);
+        if (value instanceof String text && !text.isBlank()) {
+            return text;
+        }
+        return null;
     }
 
     private static String truncate(String text, int max) {

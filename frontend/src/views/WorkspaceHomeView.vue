@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import GlassRefresh from '@/components/xiaozhai-ui/GlassRefresh.vue'
 import GlassAccordion from '@/components/xiaozhai-ui/GlassAccordion.vue'
@@ -77,6 +77,8 @@ const notifications = ref<NotificationItem[]>([])
 const todos = ref<TodoItem[]>([])
 const newTodoTitle = ref('')
 const addingTodo = ref(false)
+const updatingTodoIds = ref(new Set<string>())
+const todoList = ref<HTMLElement>()
 const serverUnreadCount = ref(0)
 const notificationFilter = ref<'all' | 'unread'>('all')
 const notificationFilters = [
@@ -87,16 +89,41 @@ const markingAllRead = ref(false)
 const loading = ref(false)
 const togglingAppKey = ref('')
 
-const todayLabel = computed(() => {
-  const now = new Date()
-  const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
-  return `${weekdays[now.getDay()]} · ${now.getMonth() + 1}月${now.getDate()}日`
-})
+const today = ref(new Date())
+const dateLabel = new Intl.DateTimeFormat('zh-CN', { weekday: 'short', month: 'long', day: 'numeric' })
+const dayKey = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' })
+const todayLabel = computed(() => dateLabel.format(today.value))
 
 const completedTodoCount = computed(() => todos.value.filter((t) => t.status === 'DONE').length)
 const todoPercent = computed(() =>
   todos.value.length === 0 ? 0 : Math.round((completedTodoCount.value / todos.value.length) * 100)
 )
+const todoGroups = computed(() => [
+  { label: '待完成', items: todos.value.filter((item) => item.status === 'OPEN') },
+  { label: '已完成', items: todos.value.filter((item) => item.status === 'DONE') }
+].filter((group) => group.items.length))
+
+const week = computed(() => {
+  const current = today.value
+  const weekday = (current.getDay() + 6) % 7
+  const dueByDay = new Map<string, { total: number; done: number }>()
+  for (const item of todos.value) {
+    if (!item.dueAt) continue
+    const key = dayKey.format(new Date(item.dueAt))
+    const counts = dueByDay.get(key) ?? { total: 0, done: 0 }
+    counts.total++
+    if (item.status === 'DONE') counts.done++
+    dueByDay.set(key, counts)
+  }
+  return ['一', '二', '三', '四', '五', '六', '日'].map((label, index) => {
+    const date = new Date(current.getFullYear(), current.getMonth(), current.getDate() - weekday + index)
+    const currentDay = index === weekday
+    const counts = currentDay
+      ? { total: todos.value.length, done: completedTodoCount.value }
+      : dueByDay.get(dayKey.format(date)) ?? { total: 0, done: 0 }
+    return { label, date: dateLabel.format(date), current: currentDay, ...counts }
+  })
+})
 
 const unreadCount = computed(() => {
   const localUnread = notifications.value.filter((item) => !item.isRead).length
@@ -145,6 +172,7 @@ function updateEnabledApps() {
 }
 
 async function loadTodos() {
+  today.value = new Date()
   try {
     const page = await http.get<CursorPage<TodoItem>>('/api/v1/tasks/todos?limit=20')
     todos.value = page.items ?? []
@@ -153,17 +181,25 @@ async function loadTodos() {
   }
 }
 
-async function toggleTodo(item: TodoItem) {
+async function toggleTodo(item: TodoItem, event: MouseEvent) {
+  if (updatingTodoIds.value.has(item.todoId)) return
+  updatingTodoIds.value.add(item.todoId)
   const nextStatus = item.status === 'DONE' ? 'OPEN' : 'DONE'
-  const prevStatus = item.status
-  item.status = nextStatus
+  const trigger = event.currentTarget
   try {
-    await http.patch<TodoItem>(`/api/v1/tasks/todos/${encodeURIComponent(item.todoId)}`, {
+    const updated = await http.patch<TodoItem>(`/api/v1/tasks/todos/${encodeURIComponent(item.todoId)}`, {
       status: nextStatus
     })
+    const restoreFocus = document.activeElement === trigger
+    todos.value = todos.value.map((todo) => todo.todoId === updated.todoId ? updated : todo)
+    if (restoreFocus) {
+      await nextTick()
+      todoList.value?.querySelector<HTMLButtonElement>(`[data-todo-id="${CSS.escape(item.todoId)}"]`)?.focus()
+    }
   } catch (err) {
-    item.status = prevStatus
     feedback.push('error', `更新待办失败：${describeError(err)}`)
+  } finally {
+    updatingTodoIds.value.delete(item.todoId)
   }
 }
 
@@ -321,32 +357,53 @@ onMounted(loadOverview)
         @open="openChat"
       />
 
-      <GlassPanel class="xz-panel habits-card">
+      <section class="habits-card" aria-labelledby="habits-title">
         <div class="habits-head">
           <div>
-            <h2>今日待办</h2>
-            <p class="habits-sub">{{ todayLabel }} · {{ completedTodoCount }}/{{ todos.length }} 已完成</p>
+            <h2 id="habits-title">{{ todoPercent === 100 ? '全部完成' : '今日待办' }}</h2>
+            <p class="habits-sub" aria-live="polite">{{ todayLabel }} · {{ completedTodoCount }}/{{ todos.length }} 已完成</p>
           </div>
           <RouterLink v-if="quickLinks.some((l) => l.appKey === 'tasks')" to="/tasks" class="habits-more" title="打开任务与 Agent">
             ↗
           </RouterLink>
         </div>
 
-        <div class="habits-meter" :aria-label="`待办完成进度 ${todoPercent}%`">
-          <div class="habits-meter-track">
-            <span class="habits-meter-fill" :style="{ width: todoPercent + '%' }" />
-          </div>
-          <span class="habits-pct">{{ todoPercent }}%</span>
-        </div>
-
-        <ul v-if="todos.length > 0" class="habits-list">
-          <li v-for="item in todos.slice(0, 6)" :key="item.todoId" :class="{ done: item.status === 'DONE' }">
-            <button type="button" class="habit-row" @click="toggleTodo(item)">
-              <span class="habit-dot" aria-hidden="true">{{ item.status === 'DONE' ? '✓' : '' }}</span>
-              <span class="habit-title">{{ item.title }}</span>
-            </button>
+        <ul class="habits-week" aria-label="本周待办概览">
+          <li v-for="day in week" :key="day.label" :aria-current="day.current ? 'date' : undefined"
+              :title="`${day.date}：${day.total ? `${day.done}/${day.total} 已完成` : '无到期待办'}`">
+            <span>{{ day.label }}</span>
+            <span class="habits-day" :class="{ complete: day.total > 0 && day.done === day.total }"
+                  :style="{ '--day-fill': day.total ? (100 * day.done / day.total) + '%' : '0%' }">
+              <svg v-if="day.total && day.done === day.total" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m5 12 4.5 4.5L19 7" />
+              </svg>
+              <span class="habits-sr">{{ day.date }}，{{ day.total ? `${day.done}/${day.total} 已完成` : '无到期待办' }}</span>
+            </span>
           </li>
         </ul>
+
+        <div v-if="todoGroups.length" ref="todoList" class="habits-list">
+          <div v-for="group in todoGroups" :key="group.label" class="habits-group">
+            <h3>{{ group.label }}（{{ group.items.length }}）</h3>
+            <ul>
+              <li v-for="item in group.items" :key="item.todoId" :class="{ done: item.status === 'DONE' }">
+                <button type="button" class="habit-row" :aria-pressed="item.status === 'DONE'" :data-todo-id="item.todoId"
+                        :aria-disabled="updatingTodoIds.has(item.todoId)" @click="toggleTodo(item, $event)">
+                  <span class="habit-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M8 5H5v14h14V5h-3M8 3h8v4H8zM8 13l2 2 5-5" /></svg>
+                  </span>
+                  <span class="habit-title">
+                    <span>{{ item.title }}</span>
+                    <small v-if="item.dueAt">截止 {{ formatDateTime(item.dueAt) }}</small>
+                  </span>
+                  <span class="habit-dot" aria-hidden="true">
+                    <svg v-if="item.status === 'DONE'" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" /></svg>
+                  </span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
         <div v-else class="habits-empty">
           还没有待办事项，在下方写一条开启今天吧
         </div>
@@ -357,10 +414,11 @@ onMounted(loadOverview)
             class="xz-input"
             type="text"
             maxlength="120"
+            aria-label="添加今日待办"
             placeholder="＋ 添加今日待办，按 Enter 保存…"
           />
         </form>
-      </GlassPanel>
+      </section>
     </section>
 
     <!-- Bento Lower Row (1:1 glass-workspace): 快速入口 + 灵感收藏(3D文件夹) + 色彩灵感(流体轮播) -->
@@ -580,11 +638,23 @@ onMounted(loadOverview)
 
 /* Daily Habits / Todo Card */
 .habits-card {
+  color-scheme: light;
+  --habits-green: #19965d;
+  --habits-ink: #171817;
+  --habits-muted: #656963;
+  --habits-soft: #f1f1ef;
+  --habits-line: #deded9;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+  min-width: 0;
   height: 332px;
-  padding: 16px 18px;
+  padding: 19px;
+  border: 1px solid #d9d9d5;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--habits-ink);
+  box-shadow: 0 12px 29px #29292312, 0 2px 5px #24242005;
 }
 
 .habits-head {
@@ -598,13 +668,13 @@ onMounted(loadOverview)
   margin: 0;
   font-size: 16px;
   font-weight: 700;
-  color: var(--ink);
+  color: var(--habits-ink);
 }
 
 .habits-sub {
   margin: 3px 0 0;
   font-size: 11.5px;
-  color: var(--muted);
+  color: var(--habits-muted);
 }
 
 .habits-more {
@@ -613,56 +683,98 @@ onMounted(loadOverview)
   width: 28px;
   height: 28px;
   border-radius: 9px;
-  border: 1px solid var(--line);
-  background: var(--soft);
-  color: var(--secondary);
+  border: 1px solid var(--habits-line);
+  background: var(--habits-soft);
+  color: var(--habits-muted);
   text-decoration: none;
   font-size: 14px;
   transition: background-color 140ms ease, color 140ms ease;
 }
 
 .habits-more:hover {
-  background: var(--accent-soft);
-  color: var(--accent-ink);
+  background: #e0f3e9;
+  color: #166d47;
 }
 
-.habits-meter {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.habits-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  padding: 0;
+  margin: 2px 0;
+  list-style: none;
 }
 
-.habits-meter-track {
-  flex: 1;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--inset);
+.habits-week li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--habits-muted);
+  font-size: 11px;
+}
+
+.habits-day {
+  display: grid;
+  place-items: center;
+  width: min(34px, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(var(--habits-green) var(--day-fill), var(--habits-soft) 0);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.habits-week li[aria-current='date'] {
+  color: var(--habits-ink);
+  font-weight: 700;
+}
+
+.habits-week li[aria-current='date'] .habits-day {
+  outline: 1.5px solid var(--habits-ink);
+  outline-offset: 3px;
+}
+
+.habits-day svg, .habit-row svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.habits-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
-}
-
-.habits-meter-fill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--accent);
-  transition: width 320ms cubic-bezier(.16, 1, .3, 1);
-}
-
-.habits-pct {
-  font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  color: var(--accent-ink);
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .habits-list {
-  list-style: none;
   margin: 0;
   padding: 0;
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
+  min-height: 0;
   overflow-y: auto;
-  max-height: 225px;
+  border-top: 1px solid var(--habits-line);
+}
+
+.habits-group h3 {
+  margin: 8px 5px 3px;
+  color: var(--habits-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.habits-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 2px 3px;
 }
 
 .habit-row {
@@ -670,55 +782,93 @@ onMounted(loadOverview)
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 11px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: var(--soft);
-  color: var(--ink);
+  padding: 4px 3px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--habits-ink);
   font-size: 12.5px;
   text-align: left;
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
 }
 
+.habit-row:focus-visible {
+  outline: 2px solid var(--habits-green);
+  outline-offset: -2px;
+}
+
+.habit-row:active { transform: scale(.98); }
+
+.habit-row[aria-disabled='true'] { cursor: progress; }
+
 @media (hover: hover) {
   .habit-row:hover {
-    border-color: var(--accent-line);
-    background: var(--accent-soft);
+    background: var(--habits-soft);
   }
+}
+
+.habit-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--habits-soft);
+}
+
+.done .habit-icon {
+  background: #e0f3e9;
+  color: #238f60;
 }
 
 .habit-dot {
   flex: none;
   display: grid;
   place-items: center;
-  width: 19px;
-  height: 19px;
+  width: 22px;
+  height: 22px;
+  margin-inline: 5px;
   border-radius: 50%;
-  border: 1.5px solid var(--border);
-  background: var(--inset);
-  color: var(--accent-on);
+  border: 1.5px solid #a2a7a0;
+  background: #fff;
+  color: #fff;
   font-size: 11px;
   font-weight: 700;
   transition: background-color 180ms ease, border-color 180ms ease;
 }
 
 .habits-list li.done .habit-dot {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--habits-green);
+  border-color: var(--habits-green);
 }
 
 .habits-list li.done .habit-title {
-  text-decoration: line-through;
-  color: var(--muted);
+  color: var(--habits-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .habit-row, .habit-dot { transition: none; }
+  .habit-row:active { transform: none; }
 }
 
 .habit-title {
   flex: 1;
   min-width: 0;
+}
+
+.habit-title span, .habit-title small {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.habit-title small {
+  margin-top: 2px;
+  color: var(--habits-muted);
+  font-size: 11px;
 }
 
 .habits-empty {
@@ -728,12 +878,21 @@ onMounted(loadOverview)
   text-align: center;
   padding: 18px 10px;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--habits-muted);
 }
 
 .habit-add .xz-input {
   min-height: 34px;
+  border-color: var(--habits-line);
+  background: var(--habits-soft);
+  color: var(--habits-ink);
   font-size: 12px;
+}
+
+.habit-add .xz-input::placeholder { color: var(--habits-muted); }
+.habit-add .xz-input:focus-visible, .habits-more:focus-visible {
+  outline: 2px solid var(--habits-green);
+  outline-offset: 2px;
 }
 
 /* Lower 3-Column Bento */

@@ -1,0 +1,94 @@
+# =============================================================================
+# XiaoZhaiOS · 可选扩展组件（extras profile）
+#
+# 这个文件里的服务**不会**被 `docker compose up -d` 拉起，也不会被 core 服务
+# 依赖。启用方式（必须先起 core，因为它要加入 core 创建的网络）：
+#
+#   docker compose up -d                                   # 1) 起 core
+#   docker compose -f docker-compose.yml -f docker-compose.extras.yml \
+#                  --profile extras up -d                  # 2) 叠加 extras
+#
+# 或一次性：
+#   docker compose -f docker-compose.yml -f docker-compose.extras.yml \
+#                  --profile extras up -d --build
+#
+# 关掉 extras 不影响 core 运行：core 不 depends_on 这里的任何服务，
+# 后端在 Qdrant 不可达时会走关键词检索降级（mode=KEYWORD_FALLBACK）。
+# =============================================================================
+
+services:
+
+  # ===========================================================================
+  # Qdrant（可选语义检索向量库）
+  # 镜像来源：Docker Hub qdrant/qdrant:v1.15.4
+  #   摘要 sha256:6ac4807063bbecddca0250bfbcff52acf18c22263b904d12919349e6d0a408f1
+  #   （manifest list；amd64 子清单 sha256:b423476ddb45d044916245963ff5eecc68dee0432b9cb96bef95cd6d908c3ba3）
+  # 验收要求：只允许 127.0.0.1 绑定，绝不 0.0.0.0。
+  # 存储：命名卷；与 MySQL 不同，向量索引是**派生数据**，可由文档重建。
+  # ===========================================================================
+  qdrant:
+    profiles: ["extras"]
+    image: ${QDRANT_IMAGE:-qdrant/qdrant:v1.15.4}
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-UTC}
+      # 需要鉴权时取消注释（同时把 QDRANT_API_KEY 写进 .env）。
+      # 取消注释后必须同步给后端配置 QDRANT_API_KEY，否则后端 401。
+      # QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:-}
+      # 只监听容器内网卡；宿主侧再经 ports 限回环
+      QDRANT__SERVICE__HOST: 0.0.0.0
+      QDRANT__LOG_LEVEL: INFO
+    volumes:
+      - qdrant_data:/qdrant/storage
+    ports:
+      # 注意冒号左侧：显式 127.0.0.1，避免 docker 默认监听 0.0.0.0
+      - "${QDRANT_HTTP_BIND:-127.0.0.1:6333}:6333"
+      - "${QDRANT_GRPC_BIND:-127.0.0.1:6334}:6334"
+    networks:
+      - data
+    # 刻意不做 healthcheck：官方镜像未承诺内置 curl/wget/bash 探测工具，
+    # 写一个会在不同小版本间失效的探测不如不写。就绪判断用宿主侧：
+    #   curl -fsS http://127.0.0.1:6333/healthz
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    mem_limit: 1g
+
+  # ===========================================================================
+  # Adminer（可选数据库网页客户端，仅本机调试）
+  # 镜像来源：Docker Hub library/adminer:4.8.1
+  #   摘要 sha256:34d37131366c5aa84e1693dbed48593ed6f95fb450b576c1a7a59d3a9c9e8802
+  # 风险提示：它能在浏览器里执行任意 SQL（等价于 DB 全权）。因此
+  #   ① 只绑 127.0.0.1；② 只在 extras profile 下启动；③ 用完即 down。
+  #   生产/多人环境不要开。
+  # ===========================================================================
+  adminer:
+    profiles: ["extras"]
+    image: ${ADMINER_IMAGE:-adminer:4.8.1}
+    restart: "no"
+    environment:
+      TZ: ${TZ:-UTC}
+      # 默认就把服务器指向内网 mysql，省得手输
+      ADMINER_DEFAULT_SERVER: mysql
+    ports:
+      - "${ADMINER_BIND:-127.0.0.1:8081}:8080"
+    networks:
+      - data
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# 网络与卷由 docker-compose.yml 声明；这里只引用，不重复定义，
+# 避免两份文件对同一网络给出不同的 internal 语义。
+# 若单独用本文件启动（不带 core）会报 "network not found"，这是刻意的：
+# 可选组件不负责创建核心运行环境。
+
+volumes:
+  qdrant_data:
+    name: ${COMPOSE_PROJECT_NAME:-xiaozhaios}-qdrant-data

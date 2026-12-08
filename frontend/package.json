@@ -9,7 +9,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@antv/g6": "^5.1.1",
+    "@milkdown/crepe": "^7.24.0",
+    "@milkdown/vue": "^7.24.0",
+    "katex": "^0.19.1",
     "pinia": "^2.2.6",
+    "reka-ui": "^2.12.0",
+    "shiki": "^4.6.1",
     "vue": "^3.5.13",
     "vue-router": "^4.4.5"
   },

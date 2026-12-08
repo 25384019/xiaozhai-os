@@ -33,6 +33,8 @@ public enum ErrorCode {
     PROVIDER_RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "模型供应商触发限流（429），请稍后重试", true),
     PROVIDER_TIMEOUT(HttpStatus.GATEWAY_TIMEOUT, "模型供应商响应超时", true),
     PROVIDER_STREAM_INTERRUPTED(HttpStatus.BAD_GATEWAY, "模型流式输出异常中断", true),
+    /** 供应商不可用：未配置客户端、调用失败等；可切换模型后重试。 */
+    PROVIDER_UNAVAILABLE(HttpStatus.BAD_GATEWAY, "模型供应商不可用，请检查配置或切换模型后重试", true),
 
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "服务内部异常，请凭 TraceId 排查", true);
 

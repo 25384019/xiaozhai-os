@@ -3,6 +3,10 @@ package com.xiaozhaios.auth.controller;
 import com.xiaozhaios.auth.dto.AuthDtos;
 import com.xiaozhaios.auth.service.AuthService;
 import com.xiaozhaios.core.web.PageResponse;
+import com.xiaozhaios.kernel.exception.BizException;
+import com.xiaozhaios.kernel.exception.ErrorCode;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,8 +39,20 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public AuthDtos.LoginResponse login(@RequestBody AuthDtos.LoginRequest request) {
-        return authService.login(request);
+    public AuthDtos.LoginResponse login(@RequestBody AuthDtos.LoginRequest request,
+                                        HttpServletRequest httpRequest,
+                                        HttpServletResponse httpResponse) {
+        try {
+            // 只使用 TCP 远端地址做限流维度：X-Forwarded-For 可被客户端伪造，
+            // 会让攻击者通过轮换头部绕过限流。反向代理部署时可在此处接入可信代理头解析。
+            return authService.login(request, httpRequest.getRemoteAddr());
+        } catch (BizException ex) {
+            // 429 响应必须带 Retry-After（RFC 9110），前端据此做退避
+            if (ex.getErrorCode() == ErrorCode.RATE_LIMITED && ex.getRetryAfterSeconds() != null) {
+                httpResponse.setHeader("Retry-After", String.valueOf(ex.getRetryAfterSeconds()));
+            }
+            throw ex;
+        }
     }
 
     @PostMapping("/logout")

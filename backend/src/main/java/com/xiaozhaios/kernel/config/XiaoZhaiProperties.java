@@ -89,6 +89,7 @@ public class XiaoZhaiProperties {
 
     public static class Outbound {
         private List<String> allowlist = new ArrayList<>();
+        private List<String> privateAllowlist = new ArrayList<>();
         private int connectTimeoutMs = 10000;
         private int readTimeoutMs = 60000;
 
@@ -98,6 +99,15 @@ public class XiaoZhaiProperties {
 
         public void setAllowlist(List<String> allowlist) {
             this.allowlist = allowlist;
+        }
+
+        /** 仅显式列入「允许私网」的主机才可解析到回环/内网地址；与 allowlist 分开。 */
+        public List<String> getPrivateAllowlist() {
+            return privateAllowlist;
+        }
+
+        public void setPrivateAllowlist(List<String> privateAllowlist) {
+            this.privateAllowlist = privateAllowlist;
         }
 
         public int getConnectTimeoutMs() {

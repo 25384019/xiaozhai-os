@@ -205,6 +205,8 @@ export interface ChatMessage {
   citations?: CitationSnippet[]
   memoryRefs?: string[]
   lastSeq?: number
+  // AC-CHAT-004：AGENT 模式下由后端回填的后台任务 ID（QA 模式为 null/undefined）
+  taskRunId?: string | null
 }
 
 export interface SendMessageResponse {

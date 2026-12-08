@@ -24,6 +24,7 @@ import com.xiaozhaios.agent.mapper.ToolInvocationAttemptMapper;
 import com.xiaozhaios.agent.support.AgentAppGate;
 import com.xiaozhaios.agent.support.ApprovalFingerprint;
 import com.xiaozhaios.agent.tool.BuiltinToolExecutor;
+import com.xiaozhaios.agent.tool.ToolArgumentValidator;
 import com.xiaozhaios.agent.tool.ToolResult;
 import com.xiaozhaios.agent.tool.ToolVerificationException;
 import com.xiaozhaios.extension.dto.ToolDefinitionView;
@@ -261,9 +262,12 @@ public class AgentRuntimeService {
             return false;
         }
         try {
-            // 规划期同样受剩余步数约束：不允许规划出超过剩余预算的步骤清单
+            // 把「剩余可执行步数」传给规划器仅用于「是否还有预算可规划」的前置判断；
+            // 规划器不再据此裁剪步骤清单（详见 AgentPlanner.plan 的说明）——
+            // 超出剩余预算的尾部步骤由 runSteps 的逐派发预算判定显式终止并留痕。
             int remainingSteps = policy.remainingSteps(usedSteps(agentRun));
-            result = planner.plan(agentRun.getGoalText(), agentRun.getAllowedScope(), remainingSteps);
+            result = planner.plan(agentRun.getGoalText(), agentRun.getOwnerId(),
+                    agentRun.getAllowedScope(), remainingSteps);
         } catch (AgentBudgetExceededException ex) {
             terminateByBudget(run, agentRun, AgentBudgetCheck.exceeded(
                     ex.getReasonCode(), ex.getMessage(),
@@ -278,39 +282,24 @@ public class AgentRuntimeService {
         recordPlanUsage(run, agentRun, policy, result);
 
         List<PlanStep> planSteps = result.steps();
-        int maxSteps = policy.maxSteps();
-        int remainingSteps = policy.remainingSteps(usedSteps(agentRun));
         if (planSteps.isEmpty()) {
             failRun(run, "PLAN_EMPTY", "模型未产出任何可执行步骤");
             return false;
         }
-        if (planSteps.size() > remainingSteps) {
-            // 缺陷修复（P0 定点开发 AC-AGENT-004）：
-            // 验收原文要求「把步数设为 2 后提供三个待执行步骤，日志最多出现两个已派发步骤
-            // **且终止原因可见**」——即应当**截断执行到预算上限**，而不是整份计划被拒。
-            // 原实现直接 terminateByBudget，导致 0 步派发，反而更严格但也偏离验收语义。
-            // 现在改为：保留计划中前 remainingSteps 步执行，剩余步骤不派发，
-            // 记一条 BUDGET_STEPS_EXCEEDED 事件说明终止原因（可见），
-            // 执行完截断后的步骤后由 finalizeRun 收口为 PARTIAL（有产物但未全部完成）。
-            int originalSize = planSteps.size();
-            planSteps = new ArrayList<>(planSteps.subList(0, Math.max(0, remainingSteps)));
-            Map<String, Object> budgetNote = new LinkedHashMap<>();
-            budgetNote.put("reasonCode", AgentBudgetGuard.BUDGET_STEPS_EXCEEDED);
-            budgetNote.put("plannedSteps", originalSize);
-            budgetNote.put("executedSteps", planSteps.size());
-            budgetNote.put("maxSteps", maxSteps);
-            budgetNote.put("message", "计划 " + originalSize + " 步超出预算 " + maxSteps
-                    + " 步，仅执行前 " + planSteps.size() + " 步，其余不派发");
-            eventService.append(run.getOwnerId(), run.getTaskRunId(), "task.budget_exceeded",
-                    new LinkedHashMap<>(budgetNote));
-            if (planSteps.isEmpty()) {
-                terminateByBudget(run, agentRun, AgentBudgetCheck.exceeded(
-                        AgentBudgetGuard.BUDGET_STEPS_EXCEEDED,
-                        String.valueOf(budgetNote.get("message")),
-                        loadUsage(agentRun, 1).toSnapshot(policy)));
-                return false;
-            }
-        }
+        // ============================================================
+        // 缺陷修复（P0 定点开发 AC-AGENT-004）：规划期**不再截断**计划。
+        //
+        // 旧实现：这里把 planSteps 截断到 remainingSteps，只把前 N 步落库、其余静默丢弃，
+        // 并顺手发一条 task.budget_exceeded 事件。由于 AgentPlanner 早先也做了同样的预截断，
+        // 运行时拿到的 planSteps.size() 早已等于剩余步数，这段截断分支在 planSteps 注入路径下
+        // 成了死代码——第 3 步根本不进库，skipped=0、无事件、任务还报 SUCCEEDED。
+        //
+        // 新口径：把**完整**步骤清单（含超预算的尾部步骤）全部落库为 agent_step，
+        // 由 runSteps 的「逐派发预算判定」显式执行前 maxSteps 步；一旦剩余步骤无法派发，
+        // 走 terminateByBudget：把未完成的尾部步骤全部置 SKIPPED（带 reasonCode）、
+        // 写 task.budget_exceeded 事件、任务收口为 PARTIAL/FAILED（预算超限，绝不 SUCCEEDED）。
+        // 这样「超限」这件事在运行期由 AgentRuntimeService 统一判定并留痕，终止原因可见。
+        // ============================================================
 
         List<Map<String, Object>> stepsJson = new ArrayList<>();
         for (PlanStep step : planSteps) {
@@ -420,7 +409,15 @@ public class AgentRuntimeService {
     private Control dispatch(TaskRun run, AgentRun agentRun, AgentStep step) {
         Map<String, Object> args = step.getArgs() == null
                 ? new LinkedHashMap<>() : new LinkedHashMap<>(step.getArgs());
+        // 外部（MCP）工具必须按 owner 判定可见性：全局表里存在 ≠ 当前用户可用。
+        // 不可见时按「工具未注册」处理（统一 404 隐身），绝不放行到执行层。
+        // 内置工具（kb.* / file.* / task.*）不经过该判定，保持原有查找路径不变。
         ToolDefinitionView definition = toolCatalogService.findActive(step.getToolKey(), step.getToolVersion());
+        if (definition != null
+                && com.xiaozhaios.extension.spi.ToolVisibilityPort.isExternalToolKey(step.getToolKey())
+                && !toolCatalogService.isVisibleTo(run.getOwnerId(), step.getToolKey(), definition.toolVersion())) {
+            definition = null;
+        }
         if (definition == null) {
             failStep(run, step, "TOOL_NOT_FOUND", "工具未在目录中注册：" + step.getToolKey());
             return Control.CONTINUE;
@@ -428,6 +425,21 @@ public class AgentRuntimeService {
         if (!toolCatalogService.isEnabledForUser(run.getOwnerId(), step.getToolKey(), definition.toolVersion())) {
             skipStep(run, step, "TOOL_DISABLED_BY_USER");
             return Control.CONTINUE;
+        }
+
+        // AC-EXT-002：参数 JSON-Schema 类型校验（必填/类型/枚举/边界），派发前拦截。
+        // 只在「真的要执行」的位置校验：PENDING 与审批恢复两条路径都覆盖，
+        // 校验失败按 DENY 记账并让步骤 FAILED，绝不带非法参数去执行工具。
+        if ("PENDING".equals(step.getStatus()) || "WAITING_APPROVAL".equals(step.getStatus())) {
+            try {
+                ToolArgumentValidator.validate(step.getToolKey(), definition.inputSchema(), args);
+            } catch (BizException ex) {
+                failStep(run, step, "ARGUMENT_SCHEMA_INVALID", ex.getMessage());
+                audit(run, step, "DENY", "ARGUMENT_SCHEMA_INVALID",
+                        Map.of("errorMessage", String.valueOf(ex.getMessage()),
+                                "toolKey", String.valueOf(step.getToolKey())));
+                return Control.CONTINUE;
+            }
         }
 
         // AC-EXT-001：应用级启停与工具级启停是两套独立状态，必须同时满足。
@@ -440,7 +452,11 @@ public class AgentRuntimeService {
 
         String actionType = step.getToolKey();
         String targetId = resolveTargetId(actionType, args);
-        Long targetVersion = null;
+        // 安全审计 M-3：原实现把 targetVersion 恒置 null，导致审批单的
+        // 「目标版本漂移」校验完全退化（verifyAndConsumeApproval 里 Objects.equals(null, null) 恒真）。
+        // 现在从参数里取出调用方声明的目标版本：有值就进审批指纹与消费比对，
+        // 没有就保持 null（对于"新建"类动作本来就没有既有版本可漂移）。
+        Long targetVersion = resolveTargetVersion(args);
 
         // 崩溃恢复：DISPATCHED 表示上次执行在此步中断，必须依据回执决定去向
         if ("DISPATCHED".equals(step.getStatus())) {
@@ -695,7 +711,8 @@ public class AgentRuntimeService {
 
         long begin = System.currentTimeMillis();
         try {
-            ToolResult result = toolExecutor.execute(run.getOwnerId(), run.getTaskRunId(), step.getToolKey(), args);
+            ToolResult result = toolExecutor.execute(run.getOwnerId(), run.getTaskRunId(),
+                    run.getGrantIds(), step.getToolKey(), args);
             long latencyMs = Math.max(1L, System.currentTimeMillis() - begin);
 
             attempt.setReceiptStatus("SUCCEEDED");
@@ -1636,6 +1653,38 @@ public class AgentRuntimeService {
         }
         String targetId = resolveTargetId(toolKey, args);
         return "*".equals(targetId) ? "*" : targetId;
+    }
+
+    /**
+     * 解析"目标版本"，供审批防漂移校验使用（安全审计 M-3）。
+     *
+     * <p>约定：调用参数里若声明了 {@code version / expectedVersion / targetVersion}
+     * 之一，就把它当作<b>这次操作期望的目标版本</b>。审批单会把它写进
+     * {@code auth_approval.target_version}，并在消费时逐字比对——
+     * 于是"批准时对象是 v3，执行时已经变成 v4"这种漂移能被拦下。</p>
+     *
+     * <p>没有声明版本（例如新建笔记、检索）时返回 null：这类动作本来就没有
+     * 既有版本可比，强行编一个版本号反而会让指纹不稳定、审批永远对不上。</p>
+     */
+    private static Long resolveTargetVersion(Map<String, Object> args) {
+        if (args == null) {
+            return null;
+        }
+        for (String key : new String[]{"targetVersion", "version", "expectedVersion"}) {
+            Object value = args.get(key);
+            if (value == null) {
+                continue;
+            }
+            if (value instanceof Number number) {
+                return number.longValue();
+            }
+            try {
+                return Long.parseLong(String.valueOf(value).trim());
+            } catch (NumberFormatException ignored) {
+                // 非数值版本（例如语义化版本 "1.2.3"）不参与数值比对，忽略
+            }
+        }
+        return null;
     }
 
     private static LocalDateTime utcNow() {

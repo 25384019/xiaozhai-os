@@ -2,6 +2,7 @@ package com.xiaozhaios.agent.tool;
 
 import com.xiaozhaios.extension.dto.ToolDefinitionView;
 import com.xiaozhaios.extension.service.ToolCatalogService;
+import com.xiaozhaios.kernel.audit.AuditSanitizer;
 import com.xiaozhaios.kernel.exception.BizException;
 import com.xiaozhaios.kernel.exception.ErrorCode;
 import com.xiaozhaios.kernel.port.in.FilePort;
@@ -39,18 +40,49 @@ public class BuiltinToolExecutor {
     private final ObjectProvider<FilePort> filePortProvider;
     private final ToolCatalogService toolCatalogService;
     private final TaskManualTodoMapper todoMapper;
+    /** 外部（MCP）工具执行端口；未装配时为 null → 外部工具键一律按未注册处理。 */
+    private final ObjectProvider<ExternalToolPort> externalToolProvider;
 
     public BuiltinToolExecutor(ObjectProvider<KbPort> kbPortProvider,
                                ObjectProvider<FilePort> filePortProvider,
                                ToolCatalogService toolCatalogService,
                                TaskManualTodoMapper todoMapper) {
+        this(kbPortProvider, filePortProvider, toolCatalogService, todoMapper, null);
+    }
+
+    /**
+     * Spring 装配入口：两个构造器时必须显式指定，否则上下文启动失败
+     * （实测 {@code NoSuchMethodException: <init>()}）。保留四参构造器给既有单测直接 new。
+     */
+    @org.springframework.beans.factory.annotation.Autowired
+    public BuiltinToolExecutor(ObjectProvider<KbPort> kbPortProvider,
+                               ObjectProvider<FilePort> filePortProvider,
+                               ToolCatalogService toolCatalogService,
+                               TaskManualTodoMapper todoMapper,
+                               ObjectProvider<ExternalToolPort> externalToolProvider) {
         this.kbPortProvider = kbPortProvider;
         this.filePortProvider = filePortProvider;
         this.toolCatalogService = toolCatalogService;
         this.todoMapper = todoMapper;
+        this.externalToolProvider = externalToolProvider;
     }
 
+    /**
+     * 兼容入口：内部调用方（含旧单测）拿不到任务授权时按空授权处理，
+     * 外部工具因此必然被权限网关拒绝（fail-closed），与历史行为一致。
+     */
     public ToolResult execute(String ownerId, String taskRunId, String toolKey, Map<String, Object> args) {
+        return execute(ownerId, taskRunId, List.of(), toolKey, args);
+    }
+
+    /**
+     * 带任务授权的执行入口：Agent 运行时必须用这个重载，把 {@code task_run.grant_ids}
+     * 原样传给外部工具实现，否则「MCP 工具接入 Agent」在授权网关处永远是被拒的死路。
+     *
+     * @param grantIds 任务持有的授权 ID（内置工具不使用；外部工具必须据此过网关）
+     */
+    public ToolResult execute(String ownerId, String taskRunId, List<String> grantIds,
+                              String toolKey, Map<String, Object> args) {
         Map<String, Object> safeArgs = args == null ? Map.of() : args;
         return switch (toolKey) {
             case "kb.create_note" -> createNote(ownerId, taskRunId, safeArgs);
@@ -58,8 +90,36 @@ public class BuiltinToolExecutor {
             case "kb.read_doc" -> readDocument(ownerId, safeArgs);
             case "file.read_meta" -> readFileMeta(ownerId, safeArgs);
             case "task.create_todo" -> createTodo(ownerId, safeArgs);
-            default -> throw new BizException(ErrorCode.VALIDATION_ERROR, "工具未实现：" + toolKey);
+            default -> executeExternal(ownerId, taskRunId, grantIds, toolKey, safeArgs);
         };
+    }
+
+    /**
+     * 外部工具路由（MCP）。
+     *
+     * <p>两点刻意的设计：</p>
+     * <ol>
+     *   <li><b>没有免检通道</b>：这里不传"跳过权限"之类的开关，实现方必须自己过
+     *       {@code AuthzPort} 与审计。本端口只做路由。</li>
+     *   <li><b>取不到实现即未注册</b>：MCP 模块未装配时，外部工具键返回
+     *       {@code VALIDATION_ERROR「工具未实现」}，而不是静默成功或抛 NPE。</li>
+     * </ol>
+     *
+     * <p>关于 {@code grantIds}：由调用方显式传入任务授权（{@code task_run.grant_ids}）。
+     * 传空列表时外部实现必然被授权网关拒绝，这正是 fail-closed 行为：
+     * 没有授权就绝不产生外部副作用。本方法只做路由，不做任何免检判断。</p>
+     */
+    private ToolResult executeExternal(String ownerId, String taskRunId, List<String> grantIds,
+                                       String toolKey, Map<String, Object> args) {
+        if (!com.xiaozhaios.extension.spi.ToolVisibilityPort.isExternalToolKey(toolKey)) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "工具未实现：" + toolKey);
+        }
+        ExternalToolPort port = externalToolProvider == null ? null : externalToolProvider.getIfAvailable();
+        if (port == null || !port.supports(toolKey)) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR,
+                    "外部工具执行器未装配，无法执行：" + toolKey);
+        }
+        return port.execute(ownerId, taskRunId, grantIds == null ? List.of() : grantIds, toolKey, args);
     }
 
     /** 判断工具是否写操作（数据驱动：idempotent_mode != IDEMPOTENT）。 */
@@ -218,20 +278,36 @@ public class BuiltinToolExecutor {
     // 参数与回执脱敏
     // ------------------------------------------------------------------
 
-    /** 回执参数脱敏：长文本（正文）截断，避免把整篇笔记写进回执表。 */
+    /**
+     * 回执参数脱敏（第 4 项修复）。
+     *
+     * <p><b>缺陷</b>：旧实现只把长字符串裸截断到 160 字符，既不识别敏感键名
+     * （会把 {@code apiKey/token/password} 原样写进 {@code sanitized_args_json}），
+     * 也不处理嵌套结构。它与审计链路的 {@code AuditSanitizer} 是两套口径，导致同一份
+     * 参数在「审计事件」里脱敏、在「工具调用回执」里却泄露。</p>
+     *
+     * <p><b>修法</b>：统一走 {@link AuditSanitizer#sanitize(Map)}，获得敏感键名黑名单 +
+     * 值形态识别 + 嵌套 Map/List 递归 + 长度截断；再对回执场景的正文类字段做一次额外
+     * 长度收敛（工具回执不需要整篇正文）。</p>
+     */
     public static Map<String, Object> sanitizeArgs(Map<String, Object> args) {
-        Map<String, Object> sanitized = new LinkedHashMap<>();
         if (args == null) {
-            return sanitized;
+            return new LinkedHashMap<>();
         }
-        args.forEach((key, value) -> {
-            if (value instanceof String text && text.length() > MAX_RECEIPT_TEXT) {
-                sanitized.put(key, text.substring(0, MAX_RECEIPT_TEXT) + "...<truncated>");
+        // 先交给统一的脱敏器：敏感键整体掩码、嵌套递归、非敏感长文本 200 字符截断
+        Map<String, Object> sanitized = AuditSanitizer.sanitize(args);
+        // 回执表不需要整篇正文：把顶层仍超长的字符串再收敛到 MAX_RECEIPT_TEXT
+        Map<String, Object> result = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> entry : sanitized.entrySet()) {
+            Object value = entry.getValue();
+            if (value instanceof String text && text.length() > MAX_RECEIPT_TEXT
+                    && !AuditSanitizer.MASK.equals(text)) {
+                result.put(entry.getKey(), text.substring(0, MAX_RECEIPT_TEXT) + "...<truncated>");
             } else {
-                sanitized.put(key, value);
+                result.put(entry.getKey(), value);
             }
-        });
-        return sanitized;
+        }
+        return result;
     }
 
     private KbPort kbPort() {

@@ -58,6 +58,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final XiaoZhaiProperties properties;
     private final AuditPort auditPort;
+    private final LoginRateLimiter loginRateLimiter;
 
     public AuthService(SysUserMapper userMapper,
                        AuthSessionMapper sessionMapper,
@@ -68,7 +69,8 @@ public class AuthService {
                        WsAppRegistryMapper appRegistryMapper,
                        PasswordEncoder passwordEncoder,
                        XiaoZhaiProperties properties,
-                       AuditPort auditPort) {
+                       AuditPort auditPort,
+                       LoginRateLimiter loginRateLimiter) {
         this.userMapper = userMapper;
         this.sessionMapper = sessionMapper;
         this.grantMapper = grantMapper;
@@ -79,6 +81,7 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
         this.properties = properties;
         this.auditPort = auditPort;
+        this.loginRateLimiter = loginRateLimiter;
     }
 
     public static LocalDateTime utcNow() {
@@ -141,17 +144,44 @@ public class AuthService {
 
     @Transactional
     public AuthDtos.LoginResponse login(AuthDtos.LoginRequest request) {
+        return login(request, null);
+    }
+
+    /**
+     * 登录（带来源 IP，用于失败限流）。
+     *
+     * <p>安全修复（SECURITY-REVIEW H-2）：在口令比对前后接入
+     * {@link LoginRateLimiter}。失败按「用户名 + 来源 IP」滑动窗口计数，
+     * 达到阈值抛 {@link ErrorCode#RATE_LIMITED}（429，控制器补 Retry-After 头）；
+     * 成功登录清空该键，正常用户不会被别人的失败拖累。</p>
+     *
+     * @param clientIp 来源地址（只信任 TCP 远端地址，不信任可伪造的 X-Forwarded-For）
+     */
+    @Transactional
+    public AuthDtos.LoginResponse login(AuthDtos.LoginRequest request, String clientIp) {
         String username = trim(request == null ? null : request.username());
         String password = request == null ? null : request.password();
         if (username == null || password == null) {
+            // 缺字段同样计入失败，避免用空密码探测
+            loginRateLimiter.recordFailure(username, clientIp);
             throw new BizException(ErrorCode.INVALID_CREDENTIALS);
+        }
+        Long retryAfter = loginRateLimiter.retryAfterSeconds(username, clientIp);
+        if (retryAfter != null) {
+            throw new BizException(ErrorCode.RATE_LIMITED,
+                    "登录失败次数过多，请在 " + retryAfter + " 秒后重试",
+                    Math.toIntExact(Math.min(Integer.MAX_VALUE, retryAfter)),
+                    "稍后重试或联系管理员重置密码", null);
         }
         SysUser user = userMapper.selectOne(Wrappers.<SysUser>lambdaQuery().eq(SysUser::getUsername, username));
         // 统一错误信息，避免暴露用户名是否存在
         if (user == null || !"ACTIVE".equals(user.getStatus())
                 || !passwordEncoder.matches(password, user.getPasswordHash())) {
+            loginRateLimiter.recordFailure(username, clientIp);
             throw new BizException(ErrorCode.INVALID_CREDENTIALS);
         }
+        // 成功即清零，保证正常用户不会因历史失败被继续拦截
+        loginRateLimiter.recordSuccess(username, clientIp);
 
         String rawToken = IdGenerator.nextBearerToken();
         int ttlHours = properties.getAuth() == null ? 168 : properties.getAuth().getSessionTtlHours();
@@ -229,15 +259,22 @@ public class AuthService {
     // ---------------------------------------------------------------- 授权
 
     /**
-     * 演示友好的默认授权：当用户一条 ACTIVE 授权都没有时，预置 KB / FILE / TASK 的 READ + WRITE（scope=*）。
-     * Agent 执行写操作前仍需通过 AuthzPort 校验；高风险动作仍会生成 PENDING 审批单等待用户裁决。
+     * 演示友好的默认授权：仅在用户<b>从未有过任何授权记录</b>（任何状态，含 REVOKED）时
+     * 预置 KB / FILE / TASK 的 READ + WRITE（scope=*）。
+     *
+     * <p>安全修复（SECURITY-REVIEW H-3）：此前的判断只看 ACTIVE 数量，
+     * 用户主动撤销全部授权后再次登录会被自动重新播种，等于撤销无效、授权闸门失去
+     * 最小权限含义。现在只要历史上存在过任何授权行（撤销后行仍在），就不再补发。</p>
+     *
+     * <p>Agent 执行写操作前仍需通过 AuthzPort 校验；高风险动作仍会生成 PENDING 审批单等待用户裁决。</p>
      */
     @Transactional
     public void ensureDefaultGrants(String ownerId) {
-        Long activeCount = grantMapper.selectCount(Wrappers.<AuthGrant>lambdaQuery()
-                .eq(AuthGrant::getOwnerId, ownerId)
-                .eq(AuthGrant::getStatus, "ACTIVE"));
-        if (activeCount != null && activeCount > 0) {
+        // 注意：这里故意不加 status 条件——REVOKED 的历史记录也代表「用户已经做过授权决策」，
+        // 不能再被登录/注册流程覆盖。否则撤销全部授权后重新登录会被悄悄恢复。
+        Long anyCount = grantMapper.selectCount(Wrappers.<AuthGrant>lambdaQuery()
+                .eq(AuthGrant::getOwnerId, ownerId));
+        if (anyCount != null && anyCount > 0) {
             return;
         }
         insertDefaultGrant(ownerId, "KB", "READ");

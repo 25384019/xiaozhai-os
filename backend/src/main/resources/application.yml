@@ -44,15 +44,37 @@ xiaozhai:
     root-dir: ${APP_STORAGE_ROOT:./data/storage}
     max-file-size-bytes: 52428800
   security:
-    # 生产环境必须通过环境变量 APP_MASTER_KEY 注入至少 32 字节强随机密钥
+    # 主密钥（S-1）：
+    #   - 生产 profile（prod/production）下若仍为下面这个内置开发默认值，或长度不足 32 字节，启动直接失败；
+    #   - 非生产可继续使用默认值，但启动会打 WARN，且 /api/v1/sys/config 如实返回 masterKeyConfigured=false；
+    #   - 生产请用 APP_MASTER_KEY 注入至少 32 字节强随机值。
     master-key: ${APP_MASTER_KEY:dev-only-32-byte-master-key-0001}
-    key-version: 1
+    # 密钥环（H-1）：当前加密写入使用的版本，可用 APP_MASTER_KEY_VERSION 覆盖。
+    # 多版本轮换时额外配置 APP_MASTER_KEY_V1/APP_MASTER_KEY_V2/...（与版本号对应），
+    # 历史密文按 sys_secret_vault.key_version 自动选择对应密钥解密；未配置任何 APP_MASTER_KEY_V<n> 时
+    # 行为等同单密钥（回退到上面的 master-key），保持向后兼容。
+    key-version: ${APP_MASTER_KEY_VERSION:1}
     outbound:
-      # 默认阻断回环与内网 IP；仅当明确配置白名单主机时放行。
-      # 可用环境变量 APP_OUTBOUND_ALLOWLIST 覆盖（逗号分隔），便于在
-      # 需要接真实 OpenAI 兼容供应商的部署环境做「定点放行」，而不放宽全局策略。
+      # SSRF 出站白名单（APP_OUTBOUND_ALLOWLIST，逗号分隔）。
+      # 语义（M-2 修复后，向后兼容）：
+      #   1) 普通条目（如 euueu.com）只表示「这是运维显式配置的主机」，
+      #      **仍然执行地址合法性校验**：解析到回环/私网/元数据地址一律拒绝。
+      #      （修复前 allowlist 命中会整体跳过地址校验，等于把内网暴露给该域名。）
+      #   2) 如果确实要放行一个「解析到内网」的自建服务（例如本机 Ollama），
+      #      必须用 private: 前缀显式声明，例如
+      #      APP_OUTBOUND_ALLOWLIST=private:localhost,api.openai.com
+      #      含义是「我明确知道并接受这台主机会走私网地址」。
+      #      注意：private: 只放开 loopback / site-local / IPv6 ULA；云元数据
+      #      169.254.0.0/16、any-local 0.0.0.0/8、CGNAT 100.64.0.0/10 等地址
+      #      即使加了 private: 也永不放行。
+      #   3) 启动时若发现 allowlist 里有「解析到非公网地址」的普通条目，会打 WARN
+      #      提示改用 private: 前缀（不阻断启动）。这是 allowlist 语义收紧带来的
+      #      破坏性变更，老部署（如 APP_OUTBOUND_ALLOWLIST=ollama）升级后需关注。
       # 例：APP_OUTBOUND_ALLOWLIST=euueu.com,api.openai.com
       allowlist: ${APP_OUTBOUND_ALLOWLIST:}
+      # 与 allowlist 等价的显式私网放行清单（程序化配置入口），
+      # 一般无需单独设置，使用上面 allowlist 的 private: 前缀即可。
+      private-allowlist: ${APP_OUTBOUND_PRIVATE_ALLOWLIST:}
       connect-timeout-ms: 10000
       read-timeout-ms: 60000
   auth:

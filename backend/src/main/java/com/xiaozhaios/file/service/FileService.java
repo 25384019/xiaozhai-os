@@ -15,6 +15,9 @@ import com.xiaozhaios.kernel.exception.ErrorCode;
 import com.xiaozhaios.kernel.port.in.AuditPort;
 import com.xiaozhaios.kernel.security.CurrentUserContext;
 import com.xiaozhaios.kernel.util.IdGenerator;
+import com.xiaozhaios.kernel.web.TraceIdFilter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -37,6 +40,8 @@ import java.util.Map;
  */
 @Service
 public class FileService {
+
+    private static final Logger log = LoggerFactory.getLogger(FileService.class);
 
     private static final long DEFAULT_QUOTA_BYTES = 1073741824L;
 
@@ -131,11 +136,20 @@ public class FileService {
                 written = Files.copy(digestInput, target);
             }
             sha256 = IdGenerator.sha256Hex(digest.digest());
-            detectedMime = MimeSniffer.detect(readHead(target), displayName, file.getContentType());
+            // 安全修复（M-1）：不传客户端声明的 Content-Type，避免被伪造成 text/html 等可执行类型
+            detectedMime = MimeSniffer.detect(readHead(target), displayName);
         } catch (IOException ex) {
-            throw new BizException(ErrorCode.INTERNAL_ERROR, "文件落盘失败: " + ex.getMessage());
+            // M-9：对外只返回稳定错误码 + 通用文案，绝不把 ex.getMessage() 拼进响应
+            //（其内容常含服务端绝对路径 / 磁盘信息）。原始异常只进日志，带 traceId 便于关联。
+            String traceId = TraceIdFilter.currentTraceId();
+            log.error("文件落盘失败 [traceId={}] fileId={} target={}", traceId, fileId, target, ex);
+            throw new BizException(ErrorCode.INTERNAL_ERROR,
+                    ErrorCode.INTERNAL_ERROR.getDefaultMessage());
         } catch (NoSuchAlgorithmException ex) {
-            throw new BizException(ErrorCode.INTERNAL_ERROR, "SHA-256 不可用");
+            String traceId = TraceIdFilter.currentTraceId();
+            log.error("SHA-256 算法不可用 [traceId={}]", traceId, ex);
+            throw new BizException(ErrorCode.INTERNAL_ERROR,
+                    ErrorCode.INTERNAL_ERROR.getDefaultMessage());
         }
 
         // 配额条件更新：只有 used_bytes + size <= quota_bytes 才会成功

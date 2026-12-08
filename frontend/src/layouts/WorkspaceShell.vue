@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import GlobalAudioPlayer from '@/components/GlobalAudioPlayer.vue'
 import GlassCommandPalette from '@/components/xiaozhai-ui/GlassCommandPalette.vue'
@@ -12,8 +12,8 @@ import '@/styles/xiaozhai-ui.css'
 const router = useRouter()
 const route = useRoute()
 const expandedPlayer = ref(false)
-const sidebarCollapsed = ref(false)
-const palette = ref<InstanceType<typeof GlassCommandPalette>>()
+const narrowScreen = window.matchMedia('(max-width: 720px)')
+const sidebarCollapsed = ref(narrowScreen.matches)
 const navRef = ref<HTMLElement | null>(null)
 const navLens = ref({ y: 0, h: 36, o: 0 })
 let hoveredLink: HTMLElement | null = null
@@ -112,10 +112,16 @@ watch(
   }
 )
 
+function collapseOnNarrowScreen() {
+  if (narrowScreen.matches) sidebarCollapsed.value = true
+}
+
 onMounted(async () => {
+  narrowScreen.addEventListener('change', collapseOnNarrowScreen)
   await nextTick()
   syncLens(null)
 })
+onBeforeUnmount(() => narrowScreen.removeEventListener('change', collapseOnNarrowScreen))
 
 async function handleLogout() {
   authStore.clearSession()
@@ -194,21 +200,8 @@ async function handleLogout() {
             </div>
           </div>
 
+          <GlassCommandPalette :items="commands" @open="collapseOnNarrowScreen" @navigate="router.push($event)" />
           <div class="topbar-user">
-            <button
-              type="button"
-              class="xz-tool xz-search-tool"
-              aria-keyshortcuts="Control+k"
-              title="搜索应用 (Ctrl / ⌘ + K)"
-              @click="palette?.open()"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.5-3.5" />
-              </svg>
-              <span>搜索</span>
-              <kbd>⌘K</kbd>
-            </button>
             <button
               v-if="route.name !== 'music'"
               type="button"
@@ -232,8 +225,6 @@ async function handleLogout() {
         <ProximityDock v-if="route.name === 'workspace'" :items="visibleDock" />
       </div>
     </div>
-
-    <GlassCommandPalette ref="palette" :items="commands" @navigate="router.push($event)" />
 
     <!-- 全局单例音频播放器：置于 router-view 之外，路由切换不中断播放 -->
     <GlobalAudioPlayer id="desktop-player" v-show="expandedPlayer || route.name === 'music'" />
@@ -523,6 +514,9 @@ async function handleLogout() {
 }
 
 .shell-topbar {
+  position: relative;
+  z-index: 2;
+  container-type: inline-size;
   height: 50px;
   min-height: 50px;
   padding: 0 18px;
@@ -535,6 +529,7 @@ async function handleLogout() {
 
 .topbar-left {
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 12px;
   min-width: 0;
@@ -576,6 +571,13 @@ async function handleLogout() {
   flex: none;
 }
 
+@container (max-width: 480px) {
+  .topbar-left:has(+ .command-search.is-open),
+  .command-search.is-open + .topbar-user {
+    display: none;
+  }
+}
+
 .xz-tool {
   height: 34px;
   min-width: 34px;
@@ -597,15 +599,6 @@ async function handleLogout() {
 .xz-tool svg {
   width: 16px;
   height: 16px;
-}
-
-.xz-tool kbd {
-  font-size: 10px;
-  font-family: inherit;
-  color: var(--muted);
-  padding: 1px 4px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
 }
 
 @media (hover: hover) {

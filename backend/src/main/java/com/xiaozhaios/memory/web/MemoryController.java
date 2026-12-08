@@ -59,6 +59,36 @@ public class MemoryController {
         return memoryService.patch(ownerId, memoryId, request);
     }
 
+    /**
+     * 记忆检索（只返回当前有效、未撤销/未替代的条目）。
+     *
+     * <p>新增接口而不是扩展 {@code GET /memories} 的语义：列表接口按状态/分类分页，
+     * 检索接口按关键词匹配，两者排序与过滤口径不同，混在一个参数集里会让
+     * "为什么这条没出现"难以解释。原 {@code GET /memories} 契约保持不变。</p>
+     */
+    @GetMapping("/search")
+    public PageResult<MemoryEntryView> search(@RequestParam(required = false) String query,
+                                              @RequestParam(required = false) String category,
+                                              @RequestParam(defaultValue = "50") int limit,
+                                              @RequestParam(required = false) String cursor) {
+        String ownerId = CurrentUserContext.requireUserId();
+        return memoryService.search(ownerId, query, category, limit, cursor);
+    }
+
+    /**
+     * 记忆使用日志（注入/更正/撤销/检索的完整痕迹，本人维度）。
+     *
+     * @param memoryId 可选：只看某一条记忆的命中链
+     */
+    @GetMapping("/usage-logs")
+    public PageResult<MemoryService.MemoryUsageView> usageLogs(
+            @RequestParam(required = false) String memoryId,
+            @RequestParam(defaultValue = "50") int limit,
+            @RequestParam(required = false) String cursor) {
+        String ownerId = CurrentUserContext.requireUserId();
+        return memoryService.listUsageLogs(ownerId, memoryId, limit, cursor);
+    }
+
     /** 撤销记忆：204，撤销后立即阻断新检索。expectedVersion 必填（并发撤销保护）。 */
     @DeleteMapping("/{memoryId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

@@ -21,6 +21,7 @@ import type {
   SendMessageResponse
 } from '@/api/types'
 import GlassToasts from '@/components/xiaozhai-ui/GlassToasts.vue'
+import GlassTooltip from '@/components/xiaozhai-ui/GlassTooltip.vue'
 import MarkdownPreview from '@/components/biz/MarkdownPreview.vue'
 import StatusPill from '@/components/biz/StatusPill.vue'
 import { describeError, useFeedback } from '@/components/biz/useFeedback'
@@ -960,7 +961,11 @@ onBeforeUnmount(() => {
             </div>
 
             <div v-if="message.role === 'ASSISTANT'" class="message-body">
-              <MarkdownPreview v-if="message.contentText" :markdown="message.contentText" />
+              <MarkdownPreview
+                v-if="message.contentText"
+                :markdown="message.contentText"
+                :streaming="message.status === 'STREAMING'"
+              />
               <span v-if="message.contentText && message.status === 'STREAMING'" class="stream-caret" />
               <GlassThinking v-if="!message.contentText && message.status === 'STREAMING' && !streamBroken" label="正在思考并生成回复" />
             </div>
@@ -968,16 +973,19 @@ onBeforeUnmount(() => {
 
             <div v-if="message.citations && message.citations.length > 0" class="citation-chips">
               <span class="citation-label">引用出处</span>
-              <GlassButton
+              <GlassTooltip
                 v-for="(citation, index) in message.citations"
                 :key="`${citation.docId}-${citation.charStart}-${index}`"
-                type="button"
-                class="citation-chip"
-                :title="`${citation.docId}${citation.excerpt ? ` · ${citation.excerpt}` : ''}`"
-                @click="showCitation(citation)"
+                :content="`${citation.docId}${citation.headingPath ? ` · ${citation.headingPath}` : ''}${citation.excerpt ? `\n${citation.excerpt}` : ''}`"
               >
-                [{{ index + 1 }}] {{ shortRef(citation.docId) }}
-              </GlassButton>
+                <GlassButton
+                  type="button"
+                  class="citation-chip"
+                  @click="showCitation(citation)"
+                >
+                  [{{ index + 1 }}] {{ shortRef(citation.docId) }}
+                </GlassButton>
+              </GlassTooltip>
             </div>
 
             <div v-if="message.memoryRefs && message.memoryRefs.length > 0" class="memory-refs">

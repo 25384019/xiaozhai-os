@@ -16,6 +16,19 @@ body,
   background: #f8fafc;
 }
 
+/* Keep the browsing caret out of static UI while retaining text selection. */
+body {
+  caret-color: transparent;
+}
+
+:where(input, textarea, [contenteditable="true"], [contenteditable="plaintext-only"], [contenteditable=""]) {
+  caret-color: auto;
+}
+
+[contenteditable="false"] {
+  caret-color: transparent;
+}
+
 .page-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;

@@ -6,6 +6,9 @@ import com.xiaozhaios.agent.budget.AgentBudgetPolicy;
 import com.xiaozhaios.agent.budget.AgentUsageRecorder;
 import com.xiaozhaios.agent.entity.AgentRun;
 import com.xiaozhaios.agent.entity.AgentStep;
+import com.xiaozhaios.agent.entity.AuthApproval;
+import com.xiaozhaios.kernel.exception.BizException;
+import com.xiaozhaios.kernel.exception.ErrorCode;
 import com.xiaozhaios.agent.mapper.AgentPlanMapper;
 import com.xiaozhaios.agent.mapper.AgentRunMapper;
 import com.xiaozhaios.agent.mapper.AgentStepMapper;
@@ -40,10 +43,12 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -132,7 +137,7 @@ class AgentRuntimeBudgetTest {
         service.execute(run.getTaskRunId());
 
         // 核心断言：预算耗尽后绝不派发
-        verify(toolExecutor, never()).execute(anyString(), anyString(), anyString(), any());
+        verify(toolExecutor, never()).execute(anyString(), anyString(), anyList(), anyString(), any());
         verify(planner, never()).plan(anyString(), any(), anyInt());
 
         AgentRun saved = capturedAgentRun();
@@ -160,7 +165,7 @@ class AgentRuntimeBudgetTest {
         service.execute(run.getTaskRunId());
 
         verify(planner, never()).plan(anyString(), any(), anyInt());
-        verify(toolExecutor, never()).execute(anyString(), anyString(), anyString(), any());
+        verify(toolExecutor, never()).execute(anyString(), anyString(), anyList(), anyString(), any());
         assertEquals("BUDGET_MODEL_CALLS_EXCEEDED", capturedAgentRun().getTerminalReason());
     }
 
@@ -175,7 +180,7 @@ class AgentRuntimeBudgetTest {
 
         service.execute(run.getTaskRunId());
 
-        verify(toolExecutor, never()).execute(anyString(), anyString(), anyString(), any());
+        verify(toolExecutor, never()).execute(anyString(), anyString(), anyList(), anyString(), any());
         assertEquals("BUDGET_TIMEOUT", capturedAgentRun().getTerminalReason());
     }
 
@@ -193,7 +198,7 @@ class AgentRuntimeBudgetTest {
         service.execute(run.getTaskRunId());
 
         // 零写入
-        verify(toolExecutor, never()).execute(anyString(), anyString(), anyString(), any());
+        verify(toolExecutor, never()).execute(anyString(), anyString(), anyList(), anyString(), any());
         assertEquals("SKIPPED", step.getStatus());
         assertEquals("APP_DISABLED", step.getArtifactRef().get("errorCode"));
 
@@ -217,7 +222,7 @@ class AgentRuntimeBudgetTest {
 
         service.execute(run.getTaskRunId());
 
-        verify(toolExecutor, never()).execute(anyString(), anyString(), anyString(), any());
+        verify(toolExecutor, never()).execute(anyString(), anyString(), anyList(), anyString(), any());
         TaskRun savedRun = capturedTaskRun();
         assertEquals("PARTIAL", savedRun.getStatus(), "零产物绝不能是 SUCCEEDED");
         assertEquals("STEP_SKIPPED_ALL", savedRun.getErrorCode());
@@ -242,12 +247,12 @@ class AgentRuntimeBudgetTest {
         Map<String, Object> artifact = new LinkedHashMap<>();
         artifact.put("kind", "kb_document");
         artifact.put("docId", "doc_budget_test");
-        when(toolExecutor.execute(anyString(), anyString(), eq("kb.create_note"), any()))
+        when(toolExecutor.execute(anyString(), anyString(), anyList(), eq("kb.create_note"), any()))
                 .thenReturn(ToolResult.written(Map.of("docId", "doc_budget_test"), artifact));
 
         service.execute(run.getTaskRunId());
 
-        verify(toolExecutor, times(1)).execute(anyString(), anyString(), eq("kb.create_note"), any());
+        verify(toolExecutor, times(1)).execute(anyString(), anyString(), anyList(), eq("kb.create_note"), any());
         TaskRun savedRun = capturedTaskRun();
         assertEquals("SUCCEEDED", savedRun.getStatus());
         assertNotNull(savedRun.getArtifacts());
@@ -336,9 +341,97 @@ class AgentRuntimeBudgetTest {
         assertFalse(cmd.sanitizedMeta().containsKey("targetIdSha256"));
     }
 
+    @Test
+    @DisplayName("安全：审批挂起后授权被撤销 → resume 在消费审批/执行写入前再次校验，零写入、审批不被吃掉")
+    void revokedGrantAfterApprovalParkBlocksResumeWrite() {
+        TaskRun run = queuedRun();
+        AgentRun agentRun = runningAgentRun(10, 20, 300);
+        AgentStep step = waitingApprovalStep();
+        stubRun(run, agentRun, List.of(step));
+        // 高风险写工具：本应走审批恢复路径
+        when(toolCatalogService.findActive(eq("kb.create_note"), any())).thenReturn(
+                new ToolDefinitionView("kb.create_note", "1.0.0", "kb", "HIGH",
+                        "KEYED_IDEMPOTENT", Map.of(), Map.of()));
+        when(approvalMapper.selectById("apr_resume_test")).thenReturn(approvedApproval());
+        // 关键场景：审批挂起期间，步骤要求的 grant 被撤销/删除 → 实时校验必须拒绝
+        doThrow(new BizException(ErrorCode.GRANT_REQUIRED_OR_REVOKED))
+                .when(authzPort).assertGrantActive(anyString(), anyList(), anyString(),
+                        anyString(), anyString(), any());
+
+        service.execute(run.getTaskRunId());
+
+        // 1) 绝不产生业务副作用：工具零调用、回执零写入
+        verify(toolExecutor, never()).execute(anyString(), anyString(), anyList(), anyString(), any());
+        verify(attemptMapper, never()).insert(any(com.xiaozhaios.agent.entity.ToolInvocationAttempt.class));
+        // 2) 一次性审批绝不能被无效操作消费掉（否则补授权后用户还得重新审批）
+        verify(authzPort, never()).verifyAndConsumeApproval(anyString(), anyString(),
+                anyString(), anyString(), any(), anyString());
+        // 3) 步骤保持挂起等待补充授权，不被标记成功/失败
+        assertEquals("WAITING_APPROVAL", step.getStatus());
+        // 4) 必须留下 DENY/GRANT_REVOKED_BEFORE_APPROVAL 审计，便于事后追责
+        ArgumentCaptor<AuditPort.AuditCommand> audit = ArgumentCaptor.forClass(AuditPort.AuditCommand.class);
+        verify(auditPort, atLeastOnce()).recordEvent(audit.capture());
+        assertTrue(audit.getAllValues().stream().anyMatch(cmd ->
+                        "DENY".equals(cmd.decision())
+                                && "GRANT_REVOKED_BEFORE_APPROVAL".equals(cmd.reasonCode())),
+                "审批恢复时授权已被撤销必须记 DENY/GRANT_REVOKED_BEFORE_APPROVAL 审计");
+        // 5) 任务保持可恢复的安全状态，而非终态
+        TaskRun savedRun = capturedTaskRun();
+        assertEquals("RUNNING", savedRun.getStatus());
+        assertEquals("WAITING_CLARIFICATION", savedRun.getSubStatus());
+        assertEquals("WAITING_CLARIFICATION", capturedAgentRun().getStatus());
+    }
+
+    @Test
+    @DisplayName("正常授权：审批已批准且 grant 仍有效 → 消费审批并真实执行一次")
+    void activeGrantAfterApprovalParkProceeds() {
+        TaskRun run = queuedRun();
+        AgentRun agentRun = runningAgentRun(10, 20, 300);
+        AgentStep step = waitingApprovalStep();
+        stubRun(run, agentRun, List.of(step));
+        when(toolCatalogService.findActive(eq("kb.create_note"), any())).thenReturn(
+                new ToolDefinitionView("kb.create_note", "1.0.0", "kb", "HIGH",
+                        "KEYED_IDEMPOTENT", Map.of(), Map.of()));
+        when(approvalMapper.selectById("apr_resume_test")).thenReturn(approvedApproval());
+        when(toolExecutor.execute(anyString(), anyString(), anyList(), eq("kb.create_note"), any()))
+                .thenReturn(ToolResult.written(Map.of("docId", "doc_resume_ok"),
+                        Map.of("kind", "kb_document", "docId", "doc_resume_ok")));
+
+        service.execute(run.getTaskRunId());
+
+        // 授权有效时审批被消费且仅执行一次写入
+        verify(authzPort, times(1)).verifyAndConsumeApproval(eq("usr_alice"), eq("apr_resume_test"),
+                eq("kb.create_note"), anyString(), any(), anyString());
+        verify(toolExecutor, times(1)).execute(anyString(), anyString(), anyList(), eq("kb.create_note"), any());
+        assertEquals("SUCCEEDED", step.getStatus());
+        assertEquals("SUCCEEDED", capturedTaskRun().getStatus());
+    }
+
     // ------------------------------------------------------------------
     // 测试替身装配
     // ------------------------------------------------------------------
+
+    /** 已进入审批挂起、审批单已批准的步骤（用于撤权/正常授权两条恢复路径）。 */
+    private static AgentStep waitingApprovalStep() {
+        AgentStep step = pendingStep("kb.create_note");
+        step.setStatus("WAITING_APPROVAL");
+        step.setApprovalId("apr_resume_test");
+        return step;
+    }
+
+    private static AuthApproval approvedApproval() {
+        AuthApproval approval = new AuthApproval();
+        approval.setApprovalId("apr_resume_test");
+        approval.setOwnerId("usr_alice");
+        approval.setTaskRunId("tsk_budget_test");
+        approval.setStepId("stp_budget_test");
+        approval.setActionType("kb.create_note");
+        approval.setTargetId("kbb_alice_default");
+        approval.setStatus("APPROVED");
+        approval.setCanonicalParamsHash(null); // 不校验指纹，聚焦授权闸门
+        approval.setExpiresAt(java.time.LocalDateTime.now(java.time.ZoneOffset.UTC).plusMinutes(5));
+        return approval;
+    }
 
     private void stubRun(TaskRun run, AgentRun agentRun, List<AgentStep> steps) {
         when(taskRunMapper.selectById(run.getTaskRunId())).thenReturn(run);

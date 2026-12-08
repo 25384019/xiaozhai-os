@@ -750,3 +750,70 @@ CREATE TABLE `music_queue_state` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='跨路由持久化音乐播放队列状态表';
 
 SET FOREIGN_KEY_CHECKS = 1;
+
+-- ============================================================================
+-- 13. Knowledge Base 增量能力（可选语义检索 / 标签 / 双向链接图谱）
+--    由 kb-upgrade 追加；仅新增表（IF NOT EXISTS），不修改上述已有 39 张表。
+--    无外键约束依赖，置于文件末尾不影响既有建表顺序。
+-- ============================================================================
+
+-- 向量索引状态表：记录每个修订的可选语义索引状态、模型版本与一致性信息
+CREATE TABLE IF NOT EXISTS `kb_vector_index` (
+  `index_id`      VARCHAR(36)  NOT NULL COMMENT '主键，向量索引状态 ID（前缀 vix_）',
+  `owner_id`      VARCHAR(36)  NOT NULL COMMENT '归属用户 ID',
+  `kb_id`         VARCHAR(36)  NOT NULL COMMENT '所属知识库 ID',
+  `doc_id`        VARCHAR(36)  NOT NULL COMMENT '所属文档 ID',
+  `revision_id`   VARCHAR(36)  NOT NULL COMMENT '所属修订 ID',
+  `revision_no`   INT          NULL     COMMENT '修订序号',
+  `vector_state`  VARCHAR(16)  NOT NULL DEFAULT 'PENDING' COMMENT '状态枚举：PENDING | INDEXED | FAILED | SKIPPED | DELETED',
+  `model_version` VARCHAR(128) NULL     COMMENT 'Embedding 模型版本（用于版本记录与一致性核对）',
+  `dimension`     INT          NULL     COMMENT '向量维度',
+  `point_count`   INT          NULL     COMMENT '写入 Qdrant 的向量条数',
+  `retry_count`   INT          NOT NULL DEFAULT 0 COMMENT '重试次数',
+  `last_error`    VARCHAR(512) NULL     COMMENT '最近一次失败原因（截断）',
+  `created_at`    DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间（UTC）',
+  `updated_at`    DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间（UTC）',
+  PRIMARY KEY (`index_id`),
+  UNIQUE KEY `uk_kb_vector_index_revision` (`revision_id`),
+  KEY `idx_kb_vector_index_owner_state` (`owner_id`, `vector_state`),
+  KEY `idx_kb_vector_index_owner_doc` (`owner_id`, `doc_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='知识库可选语义向量索引状态表';
+
+-- 知识库标签表（按 owner 隔离）
+CREATE TABLE IF NOT EXISTS `kb_tag` (
+  `tag_id`     VARCHAR(36)  NOT NULL COMMENT '主键，标签 ID（前缀 tag_）',
+  `owner_id`   VARCHAR(36)  NOT NULL COMMENT '归属用户 ID',
+  `name`       VARCHAR(64)  NOT NULL COMMENT '标签名称',
+  `created_at` DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间（UTC）',
+  PRIMARY KEY (`tag_id`),
+  UNIQUE KEY `uk_kb_tag_owner_name` (`owner_id`, `name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='知识库标签表';
+
+-- 文档-标签关联表
+CREATE TABLE IF NOT EXISTS `kb_doc_tag` (
+  `id`         VARCHAR(36) NOT NULL COMMENT '主键，关联 ID（前缀 dtg_）',
+  `owner_id`   VARCHAR(36) NOT NULL COMMENT '归属用户 ID',
+  `doc_id`     VARCHAR(36) NOT NULL COMMENT '文档 ID',
+  `tag_id`     VARCHAR(36) NOT NULL COMMENT '标签 ID',
+  `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间（UTC）',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_kb_doc_tag` (`doc_id`, `tag_id`),
+  KEY `idx_kb_doc_tag_owner_doc` (`owner_id`, `doc_id`),
+  KEY `idx_kb_doc_tag_owner_tag` (`owner_id`, `tag_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='知识库文档-标签关联表';
+
+-- 文档双向链接表（基于正文 [[目标]] 语法解析，双向落边，不使用随机数据）
+CREATE TABLE IF NOT EXISTS `kb_doc_link` (
+  `link_id`        VARCHAR(36)  NOT NULL COMMENT '主键，链接 ID（前缀 lnk_）',
+  `owner_id`       VARCHAR(36)  NOT NULL COMMENT '归属用户 ID',
+  `kb_id`          VARCHAR(36)  NOT NULL COMMENT '所属知识库 ID',
+  `source_doc_id`  VARCHAR(36)  NOT NULL COMMENT '源文档 ID',
+  `target_doc_id`  VARCHAR(36)  NOT NULL COMMENT '目标文档 ID',
+  `target_title`   VARCHAR(255) NULL     COMMENT '目标标题（便于展示）',
+  `bidirectional`  TINYINT(1)   NOT NULL DEFAULT 1 COMMENT '是否双向链接：0 否，1 是',
+  `created_at`     DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间（UTC）',
+  PRIMARY KEY (`link_id`),
+  UNIQUE KEY `uk_kb_doc_link_src_tgt` (`source_doc_id`, `target_doc_id`),
+  KEY `idx_kb_doc_link_owner_src` (`owner_id`, `source_doc_id`),
+  KEY `idx_kb_doc_link_owner_tgt` (`owner_id`, `target_doc_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='知识库文档双向链接表';

@@ -1,0 +1,316 @@
+# =============================================================================
+# XiaoZhaiOS · 核心运行环境（core profile，默认）。
+#
+# 目标：一条命令在**本机回环**上复现可用的最小系统，且不依赖任何可选组件。
+#   docker compose up -d --build          # 核心三件套（mysql + backend + frontend）
+#
+# 设计约束（与 07 号派单逐条对应）：
+#   1. 全部镜像固定到具体版本号（禁止 :latest），来源与摘要见
+#      docs/deployment/06-VALIDATION.md 的「镜像来源与摘要」表；
+#   2. 对外发布端口**全部**绑定 127.0.0.1，不做公网暴露；
+#   3. MySQL 不发布任何宿主端口，只在 compose 内网 `data` 上可达；
+#   4. 可选组件（Qdrant / Adminer）在 docker-compose.extras.yml 里以
+#      `profiles: [extras]` 声明，核心启动**不会**拉起或依赖它们。
+#
+# 关于 profile：core 服务刻意**不带** profiles（默认集合）。若给核心也加
+#   profiles，裸 `docker compose up` 会一个服务都不起，反而破坏「可复现启动」。
+#   extras 才是需要 `--profile extras` 显式启用的那一层。
+#
+# 危险操作提示：MySQL 官方镜像的初始化脚本（/docker-entrypoint-initdb.d）
+# 只在**数据目录为空**时执行一次。schema.sql 内含 DROP TABLE，切勿把已有
+# 数据卷挂进来再指望「重新初始化」——那会丢数据。备份/恢复见 03/04 文档。
+# =============================================================================
+
+name: ${COMPOSE_PROJECT_NAME:-xiaozhaios}
+
+# -----------------------------------------------------------------------------
+# 内联配置：前端静态服务的 nginx 站点配置。
+# 用 compose 的 `configs.content` 内联，避免为部署引入额外的仓库文件。
+# 要点：SPA 回退、/api 反代到 backend、SSE 关闭缓冲。
+# 注意：nginx 自己的 $host / $uri 等必须写成 $$host / $$uri，否则会被
+#       compose 当成插值变量替换成空串（这是踩过的真实坑）。
+# -----------------------------------------------------------------------------
+configs:
+  frontend_nginx_conf:
+    content: |
+      # XiaoZhaiOS 前端静态服务（容器内 8080，非特权端口）
+      server {
+        listen 8080;
+        server_name _;
+
+        root /usr/share/nginx/html;
+        index index.html;
+
+        charset utf-8;
+        server_tokens off;
+        # 与后端 multipart 上限对齐（application.yml：单文件 50MB / 请求 55MB）。
+        # nginx 默认只有 1MB，不放开会在上传时先被 413 拦掉。
+        client_max_body_size 55m;
+
+        # 基础安全响应头（不依赖是否同源，都可以安全加）
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy no-referrer always;
+        add_header X-Frame-Options SAMEORIGIN always;
+
+        # 构建产物带内容哈希的资源可长缓存
+        location ~* \.(?:js|css|woff2?|ttf|otf|png|jpe?g|gif|svg|webp|ico)$ {
+          expires 30d;
+          add_header Cache-Control "public, immutable";
+          # 同上：location 内 add_header 覆盖 server 级，nosniff 要重复写。
+          # 静态资源里可能有用户上传的 svg，缺了它会退化成内容嗅探。
+          add_header X-Content-Type-Options nosniff always;
+          try_files $$uri =404;
+        }
+
+        # 容器健康检查用，不写访问日志
+        location = /healthz {
+          access_log off;
+          add_header Content-Type text/plain;
+          return 200 "ok\n";
+        }
+
+        # API 反向代理：只走内部 edge 网络，后端不对外发布
+        location /api/ {
+          proxy_pass http://backend:8080;
+          proxy_http_version 1.1;
+          proxy_set_header Host              $$host;
+          proxy_set_header X-Real-IP         $$remote_addr;
+          proxy_set_header X-Forwarded-For   $$proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $$scheme;
+          # SSE（聊天流、任务事件流）必须关闭缓冲与缓存，否则会被攒批
+          proxy_buffering    off;
+          proxy_cache        off;
+          proxy_read_timeout 3600s;
+          proxy_send_timeout 3600s;
+          # location 内一旦写 add_header 就不再继承 server 级，这里要重复一遍。
+          add_header X-Content-Type-Options nosniff always;
+          add_header Referrer-Policy no-referrer always;
+          add_header X-Frame-Options SAMEORIGIN always;
+          # 部署侧缓解（非根因修复）：文件下载接口 Content-Disposition 固定为
+          # inline，若上传了 text/html 或 svg，同源下浏览器可能当页面渲染，
+          # 形成存储型 XSS（安全审计 M-1）。CSP sandbox 让这类响应即使被
+          # 当成文档渲染也没有脚本执行/同源访问能力。根因修复在后端，见
+          # docs/deployment/06-VALIDATION.md 的安全说明。
+          add_header Content-Security-Policy "sandbox" always;
+        }
+
+        # 单页应用回退：刷新 /kb、/tasks 这类前端路由不 404
+        location / {
+          try_files $$uri $$uri/ /index.html;
+        }
+      }
+
+services:
+
+  # ===========================================================================
+  # MySQL（核心权威库；不发布宿主端口）
+  # 镜像来源：Docker Hub 官方库 library/mysql:8.4.5（8.4 LTS 线）
+  #   摘要 sha256:679e7e924f38a3cbb62a3d7df32924b83f7321a602d3f9f967c01b3df18495d6
+  #   （manifest list；amd64 子清单 sha256:bd045a5ea8c8d25f497731fea5c50c3aceae7bb22bff543c424bb60052d55840）
+  # 选 8.4 而非 9.x：9.x 是创新版，生产/复现环境用 LTS 更稳；schema.sql 用的
+  #   是 utf8mb4_0900_ai_ci / JSON / CHECK，8.4 全部支持。
+  # ===========================================================================
+  mysql:
+    image: ${MYSQL_IMAGE:-mysql:8.4.5}
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      # 与应用连接串的 forceConnectionTimeZoneToSession=true 配合，统一 UTC
+      - --default-time-zone=+00:00
+      - --max-connections=200
+    environment:
+      TZ: ${TZ:-UTC}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-xiaozhaios}
+      MYSQL_USER: ${DB_USERNAME:-xiaozhaios}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD 未设置：请先 cp .env.example .env 并填写（不再回退到内置弱口令）}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD 未设置：请先 cp .env.example .env 并填写}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # 初始化脚本：仅在数据卷为空时按文件名顺序执行一次
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./sql/seed_demo.sql:/docker-entrypoint-initdb.d/02-seed-demo.sql:ro
+    networks:
+      - data
+    # 刻意不写 ports：数据库不对宿主暴露，只能由 backend 在内网上访问。
+    # 需要本机直连调试时用 docker-compose.extras.yml 的 Adminer，或临时
+    # `docker compose exec mysql mysql -uroot -p`，不要改这里发布 0.0.0.0。
+    healthcheck:
+      test:
+        - CMD-SHELL
+        # $$ 是 compose 转义，容器内拿到的是 $MYSQL_ROOT_PASSWORD
+        - mysqladmin ping -h 127.0.0.1 -u root -p"$$MYSQL_ROOT_PASSWORD" --silent
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 45s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # 用 mem_limit（Compose v2 本地模式确定生效）而不是 deploy.resources，
+    # 后者在非 swarm 场景的语义依版本而异。
+    mem_limit: 1g
+
+  # ===========================================================================
+  # 后端（Spring Boot 3.3.5 / Java 17）
+  # 基础镜像来源：library/maven:3.9.9-eclipse-temurin-17（构建阶段）
+  #              library/eclipse-temurin:17.0.13_11-jre-jammy（运行阶段）
+  #   运行镜像摘要 sha256:7b8b90b35214757840f79fc78794bf4b06cb6ac92a8853429de16366e837c302
+  # 构建用内联 Dockerfile（compose build.dockerfile_inline），不额外引入
+  # Dockerfile 文件；后端源码目录只读挂载语义由镜像构建 COPY 保证。
+  # ===========================================================================
+  backend:
+    build:
+      context: .
+      dockerfile_inline: |
+        # ---- 构建阶段：离线不可用，这里显式联网解析依赖 ----
+        FROM maven:3.9.9-eclipse-temurin-17 AS build
+        WORKDIR /build
+        # 先只拷 pom，把依赖层单独缓存，改代码不必重下依赖
+        COPY backend/pom.xml ./pom.xml
+        RUN mvn -B -q -DskipTests dependency:go-offline || true
+        COPY backend/src ./src
+        # -DskipTests：单元测试在 CI/开发容器里跑；镜像构建只保证可打包
+        RUN mvn -B -DskipTests package
+        # 产出 xiaozhaios-backend-0.1.0-SNAPSHOT.jar（spring-boot repackage）
+
+        # ---- 运行阶段：只要 JRE ----------------------------------------
+        FROM eclipse-temurin:17.0.13_11-jre-jammy
+        # curl 仅用于容器健康检查（探测 /api/v1/sys/health）
+        RUN apt-get update \
+         && apt-get install -y --no-install-recommends curl \
+         && rm -rf /var/lib/apt/lists/*
+        # 非 root 运行：storage 卷的属主需要与之一致
+        RUN groupadd --system --gid 10001 xiaozhai \
+         && useradd --system --uid 10001 --gid 10001 --home-dir /var/lib/xiaozhaios xiaozhai \
+         && mkdir -p /var/lib/xiaozhaios/storage \
+         && chown -R 10001:10001 /var/lib/xiaozhaios
+        WORKDIR /app
+        COPY --from=build /build/target/*.jar /app/app.jar
+        USER 10001:10001
+        EXPOSE 8080
+        ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -Dfile.encoding=UTF-8 -Duser.timezone=UTC"
+        ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+    image: ${COMPOSE_PROJECT_NAME:-xiaozhaios}-backend:0.1.0
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-UTC}
+      # 与 application.yml 的查询参数保持一致（尤其 forceConnectionTimeZoneToSession）
+      DB_URL: ${DB_URL:-jdbc:mysql://mysql:3306/xiaozhaios?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&useSSL=false&allowPublicKeyRetrieval=true}
+      DB_USERNAME: ${DB_USERNAME:-xiaozhaios}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD 未设置：请先 cp .env.example .env 并填写}
+      APP_STORAGE_ROOT: ${APP_STORAGE_ROOT:-/var/lib/xiaozhaios/storage}
+      # 刻意用 :? 而不是 :-：缺主密钥时 compose 直接拒绝启动（fail-closed），
+      # 不允许回退到 application.yml 的内置开发密钥去加密真实供应商密钥。
+      # 主控 S-1 裁定：生产 profile 下默认密钥必须启动失败；这里在部署层
+      # 提前把「没配置」变成「起不来」。
+      APP_MASTER_KEY: ${APP_MASTER_KEY:?APP_MASTER_KEY 未设置：请先 cp .env.example .env 并填入 ≥32 字节随机值（openssl rand -base64 48）}
+      APP_OUTBOUND_ALLOWLIST: ${APP_OUTBOUND_ALLOWLIST:-}
+      # 生产 profile 下主密钥若仍为内置默认值应由后端 fail-fast（主控 S-1 裁定，
+      # 由 sec-crypto 在代码侧实现）。部署侧只需保证不主动把本该生产的实例
+      # 跑成默认 profile：要开生产就显式 SPRING_PROFILES_ACTIVE=prod。
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
+    volumes:
+      - storage:/var/lib/xiaozhaios/storage
+    networks:
+      - data
+      - edge
+    # 后端不发布宿主端口：唯一入口是 frontend 的 /api 反代。
+    # 需要直连调试时用 docker compose port 或临时 up 时加 --publish，
+    # 且记得只发布到 127.0.0.1。
+    read_only: true
+    tmpfs:
+      # Spring / Tomcat / JDK 需要可写临时目录
+      - /tmp:size=256m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS --max-time 3 http://127.0.0.1:8080/api/v1/sys/health >/dev/null || exit 1
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    mem_limit: 1g
+
+  # ===========================================================================
+  # 前端（Vue 3 静态产物 + nginx）
+  # 基础镜像来源：library/node:22.11.0-alpine3.20（构建阶段）
+  #              library/nginx:1.27.3-alpine（运行阶段）
+  #   运行镜像摘要 sha256:814a8e88df978ade80e584cc5b333144b9372a8e3c98872d07137dbf3b44d0e4
+  # 对外唯一入口；/api 反代到 backend，SSE 直通。
+  # ===========================================================================
+  frontend:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM node:22.11.0-alpine3.20 AS build
+        WORKDIR /app
+        # 依赖层缓存：先 lockfile 再源码
+        COPY frontend/package.json frontend/package-lock.json ./
+        RUN npm ci --no-audit --no-fund
+        COPY frontend/ ./
+        # 项目脚本内含 vue-tsc 类型检查，类型不过则镜像构建失败（这是期望行为）
+        RUN npm run build
+
+        FROM nginx:1.27.3-alpine
+        COPY --from=build /app/dist /usr/share/nginx/html
+        # 站点配置由 compose configs 挂载到 conf.d
+        EXPOSE 8080
+        HEALTHCHECK --interval=15s --timeout=3s --retries=6 \
+          CMD wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1
+    image: ${COMPOSE_PROJECT_NAME:-xiaozhaios}-frontend:0.1.0
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-UTC}
+    ports:
+      # 只发布到宿主机回环，不对外网卡暴露
+      - "${FRONTEND_BIND:-127.0.0.1:5173}:8080"
+    configs:
+      - source: frontend_nginx_conf
+        target: /etc/nginx/conf.d/default.conf
+        mode: 0444
+    networks:
+      - edge
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# -----------------------------------------------------------------------------
+# 网络：edge（前端↔后端）、data（后端↔MySQL/可选组件）。
+# 显式 name 让 extras 覆盖文件能引用同一网络，不因文件名不同产生两套网络。
+# data 设 internal: true = 无出站能力；MySQL 只需要被 backend 访问。
+# 后端要访问外部 AI 供应商（受 APP_OUTBOUND_ALLOWLIST 约束），因此额外接
+# 非 internal 的 edge 网络获得出站能力——这是「必要」的例外，已在文档说明。
+# -----------------------------------------------------------------------------
+networks:
+  edge:
+    name: ${COMPOSE_PROJECT_NAME:-xiaozhaios}-edge
+  data:
+    name: ${COMPOSE_PROJECT_NAME:-xiaozhaios}-data
+    internal: true
+
+volumes:
+  mysql_data:
+    name: ${COMPOSE_PROJECT_NAME:-xiaozhaios}-mysql-data
+  storage:
+    name: ${COMPOSE_PROJECT_NAME:-xiaozhaios}-storage

@@ -1,5 +1,6 @@
 package com.xiaozhaios.sys.service;
 
+import com.xiaozhaios.kernel.audit.AuditSanitizer;
 import com.xiaozhaios.kernel.port.in.AuditPort;
 import com.xiaozhaios.kernel.util.IdGenerator;
 import com.xiaozhaios.kernel.web.TraceIdFilter;
@@ -11,7 +12,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -84,25 +84,14 @@ public class AuditService implements AuditPort {
         return value == null || value.isBlank() ? fallback : value;
     }
 
-    /** 脱敏：只保留标量值，且字符串截断到 200 字符 */
+    /**
+     * 脱敏：先按敏感键名黑名单整体掩码，再做类型归一与长度截断（M-8）。
+     *
+     * <p>具体规则与覆盖范围见 {@link AuditSanitizer}：键名大小写/下划线/驼峰都归一化比较，
+     * 嵌套 Map/List/数组逐层处理，命中即整体替换为 {@code ***REDACTED***}；非敏感字符串
+     * 仍截断到 200 字符（保持原有行为，防止整篇正文进审计表）。</p>
+     */
     private Map<String, Object> sanitize(Map<String, Object> meta) {
-        Map<String, Object> result = new LinkedHashMap<>();
-        if (meta == null) {
-            return result;
-        }
-        meta.forEach((key, value) -> {
-            if (value == null) {
-                return;
-            }
-            if (value instanceof String text) {
-                result.put(key, text.length() > 200 ? text.substring(0, 200) : text);
-            } else if (value instanceof Number || value instanceof Boolean) {
-                result.put(key, value);
-            } else {
-                String text = String.valueOf(value);
-                result.put(key, text.length() > 200 ? text.substring(0, 200) : text);
-            }
-        });
-        return result;
+        return AuditSanitizer.sanitize(meta);
     }
 }

@@ -88,12 +88,51 @@ public class GlobalExceptionHandler {
                 .body(body);
     }
 
-    @ExceptionHandler({ConstraintViolationException.class, HttpMessageNotReadableException.class, IllegalArgumentException.class})
-    public ResponseEntity<ErrorResponse> handleBadRequest(Exception ex) {
+    /**
+     * 客户端可归因的 400 类异常。
+     *
+     * <p><b>M-9 修复</b>：此前把 {@code ex.getMessage()} 原样返回客户端。经
+     * {@code IllegalArgument@Exception} 兜底的那些异常，消息里可能带服务端绝对路径、
+     * SQL 片段、类名或其它内部实现细节（例如 "Path [D:\...\storage\x] not found"）。</p>
+     *
+     * <p>现在的处理：</p>
+     * <ul>
+     *   <li>{@link ConstraintViolationException} 与 {@link MethodArgumentNotValidException}
+     *       一样属于**用户输入校验**，其消息由 Bean Validation 注解产生，天然面向用户，
+     *       可安全回传（但我们仍做长度收敛）。</li>
+     *   <li>{@code HttpMessageNotReadableException}（JSON 解析失败）只回固定文案 +
+     *       traceId，原始解析异常进日志。</li>
+     *   <li>{@link IllegalArgumentException} 一律回「请求参数非法」固定文案，
+     *       原始消息只进日志（这是最常泄露内部路径的一类）。</li>
+     * </ul>
+     */
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ErrorResponse> handleConstraintViolation(ConstraintViolationException ex) {
         String traceId = TraceIdFilter.currentTraceId();
+        log.warn("Constraint violation [traceId={}]: {}", traceId, ex.getMessage());
         ErrorResponse body = ErrorResponse.of(
                 ErrorCode.VALIDATION_ERROR.name(),
-                ex.getMessage() != null ? ex.getMessage() : ErrorCode.VALIDATION_ERROR.getDefaultMessage(),
+                ErrorCode.VALIDATION_ERROR.getDefaultMessage(),
+                traceId,
+                false
+        );
+        return ResponseEntity.badRequest()
+                .header(TraceIdFilter.HEADER_TRACE_ID, traceId)
+                .body(body);
+    }
+
+    /**
+     * 请求体无法解析 / 参数非法：只回稳定错误码与通用文案。
+     *
+     * <p>原始异常（含可能的服务端路径、类名、栈片段）只写日志，并按 traceId 关联。</p>
+     */
+    @ExceptionHandler({HttpMessageNotReadableException.class, IllegalArgumentException.class})
+    public ResponseEntity<ErrorResponse> handleBadRequest(Exception ex) {
+        String traceId = TraceIdFilter.currentTraceId();
+        log.warn("Bad request rejected [traceId={}] type={}", traceId, ex.getClass().getSimpleName(), ex);
+        ErrorResponse body = ErrorResponse.of(
+                ErrorCode.VALIDATION_ERROR.name(),
+                ErrorCode.VALIDATION_ERROR.getDefaultMessage(),
                 traceId,
                 false
         );

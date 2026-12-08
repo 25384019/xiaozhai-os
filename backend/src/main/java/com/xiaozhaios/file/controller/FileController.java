@@ -74,21 +74,38 @@ public class FileController {
             @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey)
             throws IOException {
         String ownerId = CurrentUserContext.requireUserId();
-        // 幂等指纹 = 文件内容摘要 + 目标参数，保证"同 key 同内容"才视为重复请求
+        // 幂等指纹 = 文件内容摘要 + 目标参数，保证"同 key 同内容"才视为重复请求。
+        // 安全修复（M-7）：摘要改为流式读取，避免 readAllBytes 把最大 50MB 的文件全量读进堆内存
+        // （并发上传时可直接打爆堆）。分块大小 8KB，内存占用与文件大小无关。
         byte[] payload = (String.valueOf(workspaceId) + '|' + String.valueOf(folderId) + '|'
                 + file.getOriginalFilename() + '|' + file.getSize() + '|')
                 .getBytes(java.nio.charset.StandardCharsets.UTF_8);
-        byte[] contentDigest;
-        try (var in = file.getInputStream()) {
-            contentDigest = java.security.MessageDigest.getInstance("SHA-256").digest(in.readAllBytes());
-        } catch (java.security.NoSuchAlgorithmException ex) {
-            throw new IllegalStateException("SHA-256 不可用", ex);
-        }
+        byte[] contentDigest = streamingSha256(file);
         byte[] combined = new byte[payload.length + contentDigest.length];
         System.arraycopy(payload, 0, combined, 0, payload.length);
         System.arraycopy(contentDigest, 0, combined, payload.length, contentDigest.length);
         return idempotencyService.execute(ownerId, "file.upload", idempotencyKey, combined,
                 () -> fileService.upload(file, workspaceId, folderId));
+    }
+
+    /**
+     * 流式计算文件 SHA-256（不缓存整文件内容）。
+     * 配额（50MB）仍由 {@code FileService.upload} 与 multipart 配置把关，这里只读不落盘。
+     */
+    private byte[] streamingSha256(MultipartFile file) throws IOException {
+        try {
+            java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] buffer = new byte[8192];
+            try (var in = file.getInputStream()) {
+                int read;
+                while ((read = in.read(buffer)) != -1) {
+                    digest.update(buffer, 0, read);
+                }
+            }
+            return digest.digest();
+        } catch (java.security.NoSuchAlgorithmException ex) {
+            throw new IllegalStateException("SHA-256 不可用", ex);
+        }
     }
 
     @DeleteMapping("/{fileId}")
@@ -108,11 +125,17 @@ public class FileController {
         String contentType = object.getDetectedMimeType() != null
                 ? object.getDetectedMimeType() : object.getMimeType();
         long length = object.getSizeBytes() == null ? java.nio.file.Files.size(path) : object.getSizeBytes();
+        // 安全修复（SECURITY-REVIEW M-1）：只有白名单内的安全类型（位图 / PDF / 音频）允许 inline 回放，
+        // HTML / SVG / 未知类型一律强制 attachment，防止同源存储型 XSS。
+        boolean inline = com.xiaozhaios.file.service.MimeSniffer.isSafeInline(contentType);
+        String disposition = inline ? "inline" : "attachment";
         // Header 只放 ASCII：中文文件名走 RFC 5987 的 filename* 参数，避免容器拒绝非 ISO-8859-1 头
         response.setHeader("Content-Disposition",
-                "inline; filename=\"download\"; filename*=UTF-8''"
+                disposition + "; filename=\"download\"; filename*=UTF-8''"
                         + java.net.URLEncoder.encode(sanitizeHeader(object.getDisplayName()),
                         java.nio.charset.StandardCharsets.UTF_8));
+        // 纵深防御：即使浏览器收到奇怪的 Content-Type 也不做内容嗅探
+        response.setHeader("X-Content-Type-Options", "nosniff");
         RangeFileSender.send(request, response, path, contentType, length);
     }
 

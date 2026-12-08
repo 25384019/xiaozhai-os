@@ -10,6 +10,8 @@ import com.xiaozhaios.extension.mapper.ExtToolUserStateMapper;
 import com.xiaozhaios.kernel.exception.BizException;
 import com.xiaozhaios.kernel.exception.ErrorCode;
 import com.xiaozhaios.kernel.util.IdGenerator;
+import com.xiaozhaios.extension.spi.ToolVisibilityPort;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,17 +27,61 @@ import java.util.Map;
  *
  * <p>安全边界：本服务**从不写 ext_tool_definition**，只写 ext_tool_user_state，
  * 因此任何用户都无法篡改全局工具的风险等级或 Schema。</p>
+ *
+ * <p><b>外部工具（mcp.*）的用户隔离</b>：{@code ext_tool_definition} 是全局表（无 owner 列），
+ * 而 MCP 工具是「某个用户自己接入的服务端」发现的。若只按前缀直通，
+ * A 接入的工具就会出现在 B 的目录里。因此通过可选的 {@link ToolVisibilityPort}
+ * 再做一次「这个工具对这个用户可见吗」的判定；取不到实现时
+ * <b>fail-closed</b>（mcp.* 一律不可见），绝不默认放行。</p>
  */
 @Service
 public class ToolCatalogService {
 
     private final ExtToolDefinitionMapper definitionMapper;
     private final ExtToolUserStateMapper userStateMapper;
+    /** 外部工具可见性判定口；MCP 模块未装配时为 null → mcp.* 一律不可见。 */
+    private final ObjectProvider<ToolVisibilityPort> visibilityProvider;
 
     public ToolCatalogService(ExtToolDefinitionMapper definitionMapper,
                               ExtToolUserStateMapper userStateMapper) {
+        this(definitionMapper, userStateMapper, null);
+    }
+
+    /**
+     * Spring 装配入口。
+     *
+     * <p>类上有两个构造器时必须显式指定用哪个，否则 Spring 会因为没有默认构造器
+     * 直接启动失败（实测：{@code NoSuchMethodException: <init>()}）。
+     * 标在参数更多的那一个上，保留两参构造器给既有单测直接用。</p>
+     */
+    @org.springframework.beans.factory.annotation.Autowired
+    public ToolCatalogService(ExtToolDefinitionMapper definitionMapper,
+                              ExtToolUserStateMapper userStateMapper,
+                              ObjectProvider<ToolVisibilityPort> visibilityProvider) {
         this.definitionMapper = definitionMapper;
         this.userStateMapper = userStateMapper;
+        this.visibilityProvider = visibilityProvider;
+    }
+
+    /**
+     * 该工具定义对当前用户是否可见（供目录、查找、启停三处共用口径）。
+     *
+     * <p>非外部工具键恒为可见；外部工具键必须有实现且判定通过。</p>
+     */
+    public boolean isVisibleTo(String ownerId, String toolKey, String toolVersion) {
+        if (!ToolVisibilityPort.isExternalToolKey(toolKey)) {
+            return true;
+        }
+        ToolVisibilityPort port = visibilityProvider == null ? null : visibilityProvider.getIfAvailable();
+        if (port == null) {
+            return false;
+        }
+        try {
+            return port.visibleTo(ownerId, toolKey, toolVersion);
+        } catch (RuntimeException ex) {
+            // 判定异常时按不可见处理（fail-closed），不因读不到状态就泄露工具
+            return false;
+        }
     }
 
     /**
@@ -56,6 +102,10 @@ public class ToolCatalogService {
 
         List<ToolCatalogItem> all = new ArrayList<>(definitions.size());
         for (ExtToolDefinition def : definitions) {
+            // 外部工具必须同时满足「对该用户可见」，否则不出现在目录里
+            if (!isVisibleTo(ownerId, def.getToolKey(), def.getToolVersion())) {
+                continue;
+            }
             boolean enabled = userStates.getOrDefault(stateKey(def.getToolKey(), def.getToolVersion()), Boolean.TRUE);
             all.add(new ToolCatalogItem(def.getToolKey(), def.getToolVersion(), enabled,
                     def.getRiskLevel(), def.getInputSchema(), def.getOutputSchema()));
@@ -84,6 +134,11 @@ public class ToolCatalogService {
         }
         if (enabled == null) {
             throw new BizException(ErrorCode.VALIDATION_ERROR, "enabled 不能为空");
+        }
+        // 外部工具：先做可见性判定，不可见的工具按「不存在」处理（统一 404 隐身），
+        // 避免通过 PATCH 探测别人接入了哪些 MCP 工具。
+        if (!isVisibleTo(ownerId, toolKey, toolVersion)) {
+            throw BizException.notFoundOrUnauthorized();
         }
         ExtToolDefinition definition = definitionMapper.selectOne(
                 new LambdaQueryWrapper<ExtToolDefinition>()
@@ -137,6 +192,24 @@ public class ToolCatalogService {
         return views;
     }
 
+    /**
+     * 某用户可见的 ACTIVE 工具定义（供 Agent 规划器生成 ToolSpec）。
+     *
+     * <p>关键点：规划器只能看到<b>当前用户</b>可用的工具。
+     * 用无 owner 的重载会让 A 接入的 MCP 工具进入 B 的规划上下文——
+     * 模型会据此规划出 B 根本无法执行的步骤。</p>
+     */
+    public List<ToolDefinitionView> listActiveDefinitions(String ownerId) {
+        List<ToolDefinitionView> all = listActiveDefinitions();
+        List<ToolDefinitionView> visible = new ArrayList<>(all.size());
+        for (ToolDefinitionView view : all) {
+            if (isVisibleTo(ownerId, view.toolKey(), view.toolVersion())) {
+                visible.add(view);
+            }
+        }
+        return visible;
+    }
+
     /** 按 toolKey + toolVersion 查 ACTIVE 定义；不存在返回 null（调用方决定降级策略）。 */
     public ToolDefinitionView findActive(String toolKey, String toolVersion) {
         if (toolKey == null || toolKey.isBlank()) {
@@ -150,6 +223,25 @@ public class ToolCatalogService {
         }
         wrapper.orderByDesc(ExtToolDefinition::getToolVersion).last("LIMIT 1");
         return toView(definitionMapper.selectOne(wrapper));
+    }
+
+    /**
+     * 按 owner 查 ACTIVE 定义：外部工具还对 owner 不可见时返回 null。
+     *
+     * <p>与 {@link #findActive(String, String)} 分开而不是直接改进原方法：
+     * 原方法有两处既有调用（Agent 执行器 / 内置执行器写操作判定），
+     * 它们的语义是「这个工具定义本身存不存在」，不该被可见性改写；
+     * 需要安全语义的调用点显式用本方法，意图更清楚。</p>
+     */
+    public ToolDefinitionView findActiveForOwner(String ownerId, String toolKey, String toolVersion) {
+        ToolDefinitionView view = findActive(toolKey, toolVersion);
+        if (view == null) {
+            return null;
+        }
+        if (!isVisibleTo(ownerId, view.toolKey(), view.toolVersion())) {
+            return null;
+        }
+        return view;
     }
 
     /** 用户是否启用了该工具（无用户级记录时默认启用）。 */
